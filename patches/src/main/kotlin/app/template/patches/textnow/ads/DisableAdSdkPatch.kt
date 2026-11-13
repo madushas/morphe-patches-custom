@@ -1,10 +1,14 @@
 package app.template.patches.textnow.ads
 
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.template.patches.shared.Constants.TEXTNOW_COMPATIBILITY
+import app.template.patches.shared.clearBody
 import app.template.patches.shared.requireProgress
 import app.template.patches.shared.returnFalseSuspend
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 /**
  * TextNow 26.45.0.0 initialises **every partner ad SDK through one strategy list**:
@@ -63,5 +67,45 @@ val textnowDisableAdSdkPatch = bytecodePatch(
             )
         }
         requireProgress(classes, gated, "TextNow partner ad-SDK isEnabled() gates")
+
+        // ── Layer 3: the app's own ad banner (the "Ads pay for your 5G" panel) ──
+        // The partner SDKs are dead now, but TextNow renders its own showroom banner
+        // (a Composable taking (onClick: Function0, Modifier, Composer, changed, mask)).
+        // It is uniquely identified by the CALL SITE: the only Function0+Modifier+
+        // Composer+int+int →V method invoked from the showroom presentation classes.
+        // Gating it there is obfuscation-resilient (no hardcoded R8 name).
+        var bannerClass: String? = null
+        classDefForEach { classDef ->
+            if (!classDef.type.startsWith("Lcom/textnow/onboarding/showroom/")) return@classDefForEach
+            classDef.methods.forEach { method ->
+                method.implementation?.instructions?.toList()?.forEach { ins ->
+                    if (ins is ReferenceInstruction && ins.reference is MethodReference) {
+                        val r = ins.reference as MethodReference
+                        if (r.name == "c" && r.returnType == "V" &&
+                            r.parameterTypes.size == 5 &&
+                            r.parameterTypes[0] == "Lkotlin/jvm/functions/Function0;" &&
+                            r.parameterTypes[1] == "Landroidx/compose/ui/Modifier;"
+                        ) {
+                            bannerClass = r.definingClass
+                        }
+                    }
+                }
+            }
+        }
+        val banner = bannerClass ?: throw PatchException(
+            "TextNow ad SDK: showroom ad-banner composable not found — no Function0+Modifier+" +
+                "Composer+II →V call from com.textnow.onboarding.showroom.*. Re-audit the " +
+                "showroom presentation classes.",
+        )
+        val bannerMutable = mutableClassDefBy(banner)
+        var bannerNoOped = 0
+        bannerMutable.methods
+            .filter { it.name == "c" && it.parameterTypes.size == 5 && it.returnType == "V" }
+            .forEach { m ->
+                m.clearBody()
+                m.addInstructions(0, "return-void")
+                bannerNoOped++
+            }
+        requireProgress(1, bannerNoOped, "showroom ad-banner composable")
     }
 }

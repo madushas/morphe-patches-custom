@@ -12,6 +12,13 @@ import org.w3c.dom.Element
  *
  * Firebase core (`FirebaseInitProvider`, `ComponentDiscoveryService`) and FCM push
  * are deliberately **not** in this list — push must keep working.
+ *
+ * Facebook's **`FacebookInitProvider` is deliberately NOT disabled either**: it is the
+ * app's only FacebookSdk initializer (TextNow never calls `FacebookSdk.sdkInitialize()`
+ * itself — disabling it crashed "Continue with Facebook" with
+ * "The SDK has not been initialized", verified on device). Facebook tracking is
+ * suppressed instead via the `AutoLogAppEventsEnabled` /
+ * `AdvertiserIDCollectionEnabled` opt-out meta-data below.
  */
 private val TRACKER_COMPONENTS = listOf(
     // Google Analytics for Firebase (measurement pipeline).
@@ -21,8 +28,6 @@ private val TRACKER_COMPONENTS = listOf(
     "com.google.android.gms.measurement.AppMeasurementInstallReferrerReceiver",
     // AppsFlyer attribution (install referrer capture).
     "com.appsflyer.referrer.INSTALL_PROVIDER",
-    // Facebook auto-initialisation (app-events + codeless tracking).
-    "com.facebook.internal.FacebookInitProvider",
 )
 
 /** Firebase / Google-Analytics / Facebook collection opt-outs. */

@@ -13,9 +13,47 @@
 | Patch | Default | What it does |
 |---|---|---|
 | **Remove ads** | ✅ | Disables the ad-network components the manifest declares (Facebook Audience Network, Amazon APS/DTB) and strips the ad-ID / ad-services / install-referrer permissions. |
-| **Disable ad SDK** | ✅ | Forces `isEnabled()` → false on all seven partner ad-SDK initializers (see below). |
+| **Disable ad SDK** | ✅ | Forces `isEnabled()` → false on all seven partner ad-SDK initializers, **and removes the app's own "Ads pay for your 5G" showroom banner** (see below). |
 | **Disable trackers** | ✅ | No-ops AppsFlyer's implementation entry points (`start`, `logEvent`). |
-| **Disable tracker components** | ✅ | Disables Firebase measurement, the AppsFlyer install-referrer provider and Facebook auto-init, and sets the Firebase/GA/Facebook opt-outs. FCM push is kept. |
+| **Disable tracker components** | ✅ | Disables Firebase measurement and the AppsFlyer install-referrer provider, and sets the Firebase/GA/Facebook opt-outs. **FCM push and `FacebookInitProvider` are kept** (see the login note). |
+
+## The app's own ad panel ("Ads pay for your 5G")
+
+The partner SDKs being dead stops *programmatic* ads, but TextNow also draws its own
+**showroom banner** ("Ad — Ads pay for your 5G — $0") in the Calls/Chats screens. It is a
+Compose composable `(onClick: Function0, Modifier, Composer, int, int) → V`, invoked from
+the `com.textnow.onboarding.showroom.*` presentation classes. `Disable ad SDK` finds it by
+that **call relationship** (not by its R8 name) and empties it, so no ad panel renders.
+
+Verified: with the gate the banner is absent from the view tree; without it the banner is
+present (A/B on the same device).
+
+## Login: what broke and what is inherent
+
+**Facebook, fixed:** an earlier revision disabled `com.facebook.internal.FacebookInitProvider`
+as a tracker. That provider is the app's **only** `FacebookSdk` initializer — TextNow never
+calls `FacebookSdk.sdkInitialize()` itself — so "Continue with Facebook" died with
+`The SDK has not been initialized, make sure to call FacebookSdk.sdkInitialize() first`
+(verified on device, full stack captured). It is now left **enabled**, and Facebook
+tracking is suppressed via the `AutoLogAppEventsEnabled` / `AdvertiserIDCollectionEnabled`
+opt-outs instead. Verified after the fix: the button opens the Chrome CustomTabs OAuth
+flow with 0 crashes.
+
+**If login still fails on-device**, the app shows its generic
+"An error has occurred. We are having trouble performing your request." Two candidate
+causes, and they are distinguishable:
+
+1. **Region** — TextNow's free-number service is US/Canada-only. Try a US VPN.
+2. **Re-signing** — a patched build is signed with a different key. Facebook login checks
+   the app's key hash against TextNow's registered Facebook app, and TextNow's API may
+   also check app integrity (Play Integrity is present in this build). If a US VPN does not
+   help, this is an inherent limit of re-signing — the same class of wall as Microsoft
+   Teams' Play Integrity check.
+
+Test to tell them apart: retry on a **US VPN** with the **email** path. Email works but
+Facebook does not → Facebook key-hash limit. Neither works → region or signature check.
+The patched app itself renders no error screen on a clean install (verified on a
+US-locale device).
 
 ## How 26.45.0.0 serves ads (and the chokepoints used)
 

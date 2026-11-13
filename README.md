@@ -24,7 +24,7 @@ and the app notes say so plainly instead of pretending otherwise.
 
 <!-- PATCHES_START -->
 
-> **[v0.7.0](https://github.com/madushas/morphe-patches-custom/releases/tag/v0.7.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;77 patches total
+> **[v0.7.1](https://github.com/madushas/morphe-patches-custom/releases/tag/v0.7.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;77 patches total
 
 <details>
 <summary>📦 Fitbit&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
