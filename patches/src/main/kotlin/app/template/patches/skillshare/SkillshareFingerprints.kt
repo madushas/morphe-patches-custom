@@ -103,3 +103,23 @@ val appEventSink = Fingerprint(
     returnType = "V",
     parameters = listOf("Lcom/skillshare/Skillshare/util/analytics/mixpanel/MixpanelEvent;"),
 )
+
+/**
+ * `FirebaseUserUpdater.a(AppUser)V` — assigns two Crashlytics *custom keys* from the
+ * account: `Boolean.toString(user.isMember())` and `String.valueOf(user.username)`.
+ *
+ * Two reasons to neutralise it:
+ *  1. it attaches user identity (username) and entitlement to every crash report;
+ *  2. it reads `AppUser.isMember()`, which the skillshare premium patch forces to
+ *     `true` — so that patch would otherwise advertise the patched membership state to
+ *     Crashlytics.
+ *
+ * No-op'ing it does **not** disable crash reporting itself; only the custom keys are
+ * dropped.
+ */
+val crashlyticsUserKeys = Fingerprint(
+    definingClass = "Lcom/skillshare/Skillshare/application/FirebaseUserUpdater;",
+    name = "a",
+    returnType = "V",
+    parameters = listOf("Lcom/skillshare/skillshareapi/api/models/user/AppUser;"),
+)
