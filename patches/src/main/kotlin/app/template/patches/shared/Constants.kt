@@ -29,6 +29,19 @@ object Constants {
         )
     )
 
+    val OFERHUB_COMPATIBILITY = Compatibility(
+        name = "OferHub",
+        packageName = "com.oferhub.app",
+        // Split bundle (.apks): base + 30 config splits (languages/densities).
+        apkFileType = ApkFileType.APKS,
+        appIconColor = 0xF26522,
+        // Signer of the analyzed 1.0.0 base APK (CN=Android, O=Google Inc.).
+        signatures = setOf("cf63c2f9a5117ef7ebe6a3d0fd2754d7f6b7e584b4cd39e875dd7456df67778e"),
+        targets = listOf(
+            AppTarget(version = "1.0.0", versionCode = 5, minSdk = 24)
+        )
+    )
+
     val MYDIALOG_COMPATIBILITY = Compatibility(
         name = "MyDialog",
         packageName = "net.omobio.dialogsc",
