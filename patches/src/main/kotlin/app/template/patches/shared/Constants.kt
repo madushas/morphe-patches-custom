@@ -42,6 +42,19 @@ object Constants {
         )
     )
 
+    val WE_LOVE_DEALS_COMPATIBILITY = Compatibility(
+        name = "We Love Deals",
+        packageName = "com.thina.welovedeals",
+        // Split bundle (.apks): base + 30 config splits (languages/densities).
+        apkFileType = ApkFileType.APKS,
+        appIconColor = 0xE4002B,
+        // Signer of the analyzed 1.2.0 base APK (CN=Android, O=Google Inc.).
+        signatures = setOf("eb7eaf29abbe462c70dddc9e6ddead80a9ee53fbbbb32a0e02bd4c7c2836953a"),
+        targets = listOf(
+            AppTarget(version = "1.2.0", versionCode = 87, minSdk = 24)
+        )
+    )
+
     val MYDIALOG_COMPATIBILITY = Compatibility(
         name = "MyDialog",
         packageName = "net.omobio.dialogsc",
