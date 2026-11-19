@@ -42,6 +42,19 @@ object Constants {
         )
     )
 
+    val PLURALSIGHT_COMPATIBILITY = Compatibility(
+        name = "Pluralsight",
+        packageName = "com.pluralsight",
+        // Split bundle (.apks) extracted from the Play store.
+        apkFileType = ApkFileType.APKS,
+        appIconColor = 0xF05A28,
+        // Signer of the analyzed 2026.11.05 base APK (CN=Android, O=Google Inc.).
+        signatures = setOf("8f7fc4fb327d54d6669dad0715f792fded4d353ffc6055b9750524b76ae31bcf"),
+        targets = listOf(
+            AppTarget(version = "2026.11.05", versionCode = 903935, minSdk = 32)
+        )
+    )
+
     val WE_LOVE_DEALS_COMPATIBILITY = Compatibility(
         name = "We Love Deals",
         packageName = "com.thina.welovedeals",
