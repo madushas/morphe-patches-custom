@@ -43,8 +43,26 @@ import app.template.patches.shared.gms.gmsCorePatch
  *     (For contrast: TextNow uses Credential Manager ×259 modules + Play Integrity, so it
  *     is *not* fixable this way; Fitbit uses classic sign-in, so it is.)
  *
- * Off by default: it changes how the app talks to Google Play Services, so it should be
- * chosen deliberately by users who run MicroG.
+ * It changes how the app talks to Google Play Services, so it only makes sense for users
+ * who run MicroG — but see below for why that is the default rather than the exception.
+ *
+ * ## Why this is enabled by default (as of 2026-11-20)
+ *
+ * Fitbit's login is **Google Sign-In only** — verified in the 5.11.1 dex:
+ *   - no email/password login (`EmailSignIn` / `password_login` = 0 hits),
+ *   - no Facebook login (`com/facebook/login` = 0 hits),
+ *   - no Firebase auth (`com/firebase/auth` = 0 hits),
+ *   - no WebView-based login (`WebViewLogin` / `AuthorizationWebView` = 0 hits),
+ *   - Google Sign-In present (`GoogleSignInOptions`, `GoogleSignInClient`) and GMS auth
+ *     integrated across 213 files; the only auth component in the manifest is
+ *     `…phringest.impl.oauth.OauthDeepLink`.
+ *
+ * Since Morphe always re-signs and GMS verifies the calling certificate, a Fitbit build
+ * without this patch **cannot sign in at all** — the patch is not an optional extra for
+ * this app, it is what makes a patched build usable. If MicroG is absent the patched
+ * build shows the framework's "install MicroG" dialog instead of a silent sign-in dead
+ * end, which is strictly better UX than a broken login button. (TextNow, by contrast,
+ * has several login methods, so it keeps the patch off by default.)
  */
 @Suppress("unused")
 val fitbitGmsCoreSupportPatch = bytecodePatch(
@@ -55,7 +73,9 @@ val fitbitGmsCoreSupportPatch = bytecodePatch(
         "Photos. Requires MicroG installed and the 'Provide Original app certificate' " +
         "patch. Works with classic Google Sign-In (which this app uses). Does not affect " +
         "Credential Manager or Play Integrity checks, which are decided by Google's servers.",
-    default = false,
+    // Google Sign-In is this app's only login path (see KDoc), so a re-signed build
+    // without it cannot sign in at all.
+    default = true,
 ) {
     compatibleWith(FITBIT_COMPATIBILITY)
     // Order matters: the seed must be applied before the GmsCore resource patch reads the
