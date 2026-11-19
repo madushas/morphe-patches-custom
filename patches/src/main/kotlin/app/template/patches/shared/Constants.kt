@@ -16,6 +16,19 @@ object Constants {
         targets = listOf(AppTarget(version = "2.135.1", versionCode = 2709))
     )
 
+    val SKILLSHARE_COMPATIBILITY = Compatibility(
+        name = "Skillshare",
+        packageName = "com.skillshare.Skillshare",
+        // Single signed APK (no split splits), minSdk 21 / targetSdk 36.
+        apkFileType = ApkFileType.APK,
+        appIconColor = 0x00C06F,
+        // Signer of the analyzed 5.4.81 build (CN=fuze.cc).
+        signatures = setOf("da27959206fe1efefc8cbeb8922f6ff3a88f615135e663afef9fdfd82b83aaf4"),
+        targets = listOf(
+            AppTarget(version = "5.4.81", versionCode = 7706, minSdk = 21)
+        )
+    )
+
     val MYDIALOG_COMPATIBILITY = Compatibility(
         name = "MyDialog",
         packageName = "net.omobio.dialogsc",
@@ -75,11 +88,16 @@ object Constants {
         appIconColor = 0x000000,
         signatures = setOf("08c2c1b48f633287e72f1f29f0fe664348b3fce4c12ddc8cafa66494268d9427"),
         targets = listOf(
-            AppTarget(
-                version = "14.12.1",
-                versionCodes = mapOf(SupportedAbi.ARM64_V8A to 2026110512),
-                minSdk = 29,
-            ),
+            // 14.4.0 is the supported target: its PairIP uses **method extraction**, which is
+            // fully recoverable from the DEX (see tools/pairip/gen_methods_from_dex.py and
+            // resources/adidas40/depairip_methods.tsv). Verified on device: boots to the real
+            // OnboardingActivity, 0 fatals, dark mode active.
+            //
+            // 14.12.1 is deliberately NOT listed. It runs the PairIP **full VM**, whose
+            // Application.onCreate / DI setup were virtualized — those bodies do not exist in
+            // the DEX, and the startup program (which would restore them) SIGSEGVs any
+            // re-signed build. Patching 14.12.1 therefore always ends in an NPE in
+            // MainActivity, so offering it would only hand users a crashing app.
             AppTarget(
                 version = "14.4.0",
                 versionCodes = mapOf(SupportedAbi.ARM64_V8A to 2026011603),
@@ -101,6 +119,36 @@ object Constants {
         )
     )
 
+    /**
+     * Google app (internal name "Velvet") — the real Gemini/Search application. The Play-store
+     * "Gemini" app (`com.google.android.apps.bard`) only routes into this one; see docs/gemini.md.
+     *
+     * Ships as a system priv-app, so the patched build is installed as a **clone** under a new
+     * package name (see the googleapp/clone patch) — the original stays in place.
+     *
+     * Play signing-key ROTATION: the current signer (minSdk 33+) cert is [GOOGLE_APP_SIGNATURE];
+     * the legacy signer (minSdk 24–32) is f0fd6c5b…  Both are Google's.
+     */
+    val GOOGLE_APP_COMPATIBILITY = Compatibility(
+        name = "Google app (Gemini)",
+        packageName = "com.google.android.googlequicksearchbox",
+        // APKM bundle: base (253 MB, 14 dex) + 6 density splits + 3 feature modules.
+        apkFileType = ApkFileType.APKS,
+        appIconColor = 0x4285F4,
+        // Current Play signer (minSdk 33+), "CN=Android, O=Google Inc.".
+        signatures = setOf("7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053"),
+        targets = listOf(
+            AppTarget(
+                version = "17.74.20.ve.arm64",
+                versionCodes = mapOf(SupportedAbi.ARM64_V8A to 301834626),
+                minSdk = 32,
+                // NOT released: a 253 MB Google system app must be verified on real hardware
+                // (integrity/sign-in per request) before it ships. See docs/googleapp.md.
+                isExperimental = true,
+            ),
+        ),
+    )
+
     val FITBIT_COMPATIBILITY = Compatibility(
         name = "Fitbit",
         packageName = "com.fitbit.FitbitMobile",
@@ -116,18 +164,6 @@ object Constants {
                 versionCodes = mapOf(SupportedAbi.ARM64_V8A to 1104134730),
                 minSdk = 30,
             )
-        )
-    )
-
-    val TEAMS_COMPATIBILITY = Compatibility(
-        name = "Microsoft Teams",
-        packageName = "com.microsoft.teams",
-        // XAPK bundle: base + config.arm64_v8a / mdpi / en splits.
-        apkFileType = ApkFileType.APKS,
-        appIconColor = 0x5059C9,
-        signatures = setOf("d49b848e0580370b89c4da712b8da7296782e866bcbfb58ccd873fd954725985"),
-        targets = listOf(
-            AppTarget(version = "1416/1.0.0.2026202302", versionCode = 2026202325, minSdk = 30)
         )
     )
 
