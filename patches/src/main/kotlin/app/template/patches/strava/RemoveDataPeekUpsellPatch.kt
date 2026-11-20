@@ -83,7 +83,8 @@ import com.android.tools.smali.dexlib2.AccessFlags
 //       explicit sub-preview-banner / subscriber-feature-header /
 //       recap-progress-entrypoint / yis-2026 / year-in-sport-2026 / runna-banner
 //       names) → new server types are covered automatically;
-//   (b) NEW chokepoint 2b: ww4.a(FragmentManager, SubscriptionsUpsellLocation)V
+//   (b) NEW chokepoint 2b: the subscription bottom-sheet target centralized in
+//       StravaTargets.upsellSheet (Lww4; on 486.9/486.11, Lh95; on 490.15)
 //       is the single method that shows EVERY subscription bottom-sheet upsell;
 //   (c) NEW 2c: dedicated upsell screens (YearInSportUpsellActivity,
 //       BestEffortsDataPeekUpsellActivity, DeviceConnectUpsellActivity) get a
@@ -282,9 +283,9 @@ private const val MAPS_GATE_SMALI = """
 """
 
 // v4: the subscription **bottom-sheet** upsells ("Unlock our best training tools"
-// half-sheets). Every one of them is shown by the single method
-//   ww4.a(FragmentManager, SubscriptionsUpsellLocation)V
-// which maps an upsell location to a BottomSheetUpsell enum and instantiates
+// half-sheets). Every one of them is shown by the single target centralized in
+// StravaTargets.upsellSheet (Lww4; on 486.9/486.11, Lh95; on 490.15), which maps
+// an upsell location to a BottomSheetUpsell enum and instantiates
 // BottomSheetUpsellDialogFragment. Returning early here removes the whole family
 // (one chokepoint instead of the 20+ call sites). .locals 4 → v0-v2 dead at entry.
 private const val UPSELL_SHEET_GATE = """
@@ -669,10 +670,11 @@ val removeDataPeekUpsellPatch = bytecodePatch(
 
         // 6) Performance Predictions home banner ("Your predictions are
         // ready / Start a free trial …"): NOT modular-UI — a native
-        // composable (fg60.c, Rive text "Performance Predictions") fed by
-        // RaceBannerRepository.getSuggestedRaces. Gate the renderer
-        // directly; default HIDE. fg60.c is .locals 29 — v0-v3 free at
-        // entry. Pref: morphe.hide.performance-predictions-banner.
+        // composable (StravaTargets.predictionsRenderer: Lfg60; on
+        // 486.9/486.11, Lw080; on 490.15; Rive text "Performance Predictions")
+        // fed by RaceBannerRepository.getSuggestedRaces. Gate the renderer
+        // directly; default HIDE. Pref:
+        // morphe.hide.performance-predictions-banner.
         mutableStravaMethod(
             resolveStravaMethod(
                 "Strava performance-predictions renderer",
@@ -703,8 +705,9 @@ val removeDataPeekUpsellPatch = bytecodePatch(
         // .getSuggestedRaces (.locals 0, 3-instruction delegate, no
         // try-blocks). When the hide-pref is set, park the coroutine on
         // COROUTINE_SUSPENDED and never resume: the flow never emits, so
-        // the feed never receives banner state. (fg60.c is the static
-        // preview card with baked text; THIS is the live server banner.)
+        // the feed never receives banner state. (The predictions renderer is
+        // the static preview card with baked text; THIS is the live server
+        // banner.)
         // Original body is left intact and reached via the :morphe_show
         // fall-through when the user re-enables the banner.
         val raceTarget = resolveStravaMethod(
