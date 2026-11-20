@@ -220,14 +220,20 @@ val removeTelemetryPatch = bytecodePatch(
             }
 
         // ── First-party Strava analytics gateway ──────────────────────────
-        // AnalyticsEventEntry Room DAO (wy0) insert c(Lnz0;)V — events are
-        // never persisted, so the periodic flush ships an empty queue. The
-        // Room callers just continue (insert is fire-and-forget).
-        mutableClassDefBy("Lwy0;")
+        // AnalyticsEventEntry Room DAO insert — events are never persisted,
+        // so the local cache stays empty. The Room callers just continue
+        // (insert is fire-and-forget). Resolve the concrete DAO overload
+        // exactly; the abstract DAO interface has the same method shape.
+        val analyticsDao = resolveStravaMethod(
+            "Strava telemetry AnalyticsEventEntry DAO",
+            StravaTargets.telemetryDao,
+        )
+        mutableClassDefBy(analyticsDao.classDef)
             .methods
             .first {
-                it.name == "c" && it.returnType == "V" &&
-                    it.parameters.size == 1 && it.parameters[0].type == "Lnz0;"
+                it.name == analyticsDao.method.name &&
+                    it.returnType == analyticsDao.method.returnType &&
+                    it.parameterTypes == analyticsDao.method.parameterTypes
             }
             .apply {
                 clearBody()
