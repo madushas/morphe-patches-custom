@@ -127,20 +127,26 @@ object Constants {
         appIconColor = 0x000000,
         signatures = setOf("08c2c1b48f633287e72f1f29f0fe664348b3fce4c12ddc8cafa66494268d9427"),
         targets = listOf(
-            // 14.4.0 is the supported target: its PairIP uses **method extraction**, which is
-            // fully recoverable from the DEX (see tools/pairip/gen_methods_from_dex.py and
-            // resources/adidas40/depairip_methods.tsv). Verified on device: boots to the real
-            // OnboardingActivity, 0 fatals, dark mode active.
+            // 14.4.0 is the device-verified target: its PairIP uses **method extraction**,
+            // which is fully recoverable from the DEX (see tools/pairip/gen_methods_from_dex.py
+            // and resources/adidas40/depairip_methods.tsv). Verified on device: boots to the
+            // real OnboardingActivity, 0 fatals, dark mode active.
             //
-            // 14.12.1 is deliberately NOT listed. It runs the PairIP **full VM**, whose
-            // Application.onCreate / DI setup were virtualized — those bodies do not exist in
-            // the DEX, and the startup program (which would restore them) SIGSEGVs any
-            // re-signed build. Patching 14.12.1 therefore always ends in an NPE in
-            // MainActivity, so offering it would only hand users a crashing app.
+            // 14.12.1 runs the PairIP **full VM**: Application.onCreate / DI setup were
+            // virtualized, so those bodies do not exist in the DEX and the VM has to stay
+            // alive. The patch that supports it keeps VMRunner running, neutralises the
+            // Java licence/signature surface and rewrites libpairipcore.so's abort stub so
+            // the VM's integrity check can no longer kill the process. See
+            // patches/adidas/pairip/BypassPairIpPatch.kt for the full map.
             AppTarget(
                 version = "14.4.0",
                 versionCodes = mapOf(SupportedAbi.ARM64_V8A to 2026011603),
                 minSdk = 28,
+            ),
+            AppTarget(
+                version = "14.12.1",
+                versionCodes = mapOf(SupportedAbi.ARM64_V8A to 2026110512),
+                minSdk = 29,
             ),
         )
     )

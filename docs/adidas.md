@@ -12,7 +12,7 @@
 
 | Patch | Default | What it does |
 |---|---|---|
-| **Bypass PairIP** | ✅ | Disables PairIP licence/VM verification and restores the real Application class. **⚠ see the blocker below — the app will not run until a depairip pass is added.** |
+| **Bypass PairIP** | ✅ | Version-branched: 14.4.x kills the VM and restores the dex method bodies; 14.12.x keeps the VM alive, neutralises the licence/signature surface and pairs with **adidas PairIP VM abort bypass**. **⚠ the 14.12.x half is statically verified but not yet device-verified.** |
 | **Remove ads** | ✅ | No ad-serving SDK ships; denies the advertising ID + Privacy-Sandbox ad services and drops the install-referrer permission. |
 | **Disable trackers** | ✅ | No-ops the Adjust SDK's event/lifecycle entry points. |
 | **Disable tracker components** | ✅ | Disables the Google Analytics measurement receiver/services + the Adjust lifecycle provider and sets the Firebase/GA collection opt-outs. |
@@ -107,3 +107,167 @@ app at runtime. A future attempt should:
    (java.lang.reflect.Method instances; the HPROF parser needs an ART-14-exact
    instance layout) or statically by mapping the extracted methods in the dex, then
    generate `Class.forName(...).getDeclaredMethod(...)` lookups in `JYGl.<clinit>`.
+
+## 2026-11-14 — the launch crash, root-caused (and the app pulled from the default set)
+
+**Symptom:** adidas crashed instantly on launch (user report, both targets).
+
+**Bug 1 — ours, fixed.** `Enable dark mode` injected
+`Landroidx/appcompat/app/AppCompatDelegate;->setDefaultNightMode(I)V` at the top of
+`RuntasticApplication.onCreate`. adidas **does not contain that class** (verified: 0
+occurrences of the descriptor in every split of the original 14.12.1 APK; R8 stripped it
+because the app never uses AppCompat), so the method's class resolution threw
+`NoClassDefFoundError: Failed resolution of: Landroidx/appcompat/app/AppCompatDelegate;`
+→ the process died before any activity started.
+
+Fixed by switching to a **framework-only** mechanism:
+
+```smali
+uimode = (UiModeManager) getSystemService("uimode")
+if (SDK_INT >= 31) uimode.setApplicationNightMode(MODE_NIGHT_YES)   # API 31+
+else               uimode.setNightMode(MODE_NIGHT_YES)
+```
+
+plus a new build-time guard, `BytecodePatchContext.requireClass(type, what)` in
+`shared/Assertions.kt`: before injecting a reference, the patch asserts the class exists in
+the target dex, and **fails the build** if it does not. Platform namespaces
+(`java/`, `javax/`, `android/`, `dalvik/`, …) are exempt — the OS supplies them and they are
+never inside the APK. This is the guard that would have caught the crash at build time; it
+now also guards the adidas dark-mode patch itself.
+
+**Bug 2 — inherent, still open.** With the dark-mode crash gone, the documented PairIP-VM
+residuals remain, and they are what actually block the app:
+
+| Target | Crash after the fix | Why |
+|---|---|---|
+| 14.12.1 | `MainActivity` → NPE on a null `SharedPreferences` | `Application.onCreate` and the DI wiring were **PairIP-VM-only**, so the bodies do not exist in the dex and cannot be restored without decrypting the VM programs (native RE). |
+| 14.4.0 | `RuntasticApplication` → NPE on a null `reflect.Method` | The reflection `Method` table (`ti.kb.*` holders) is populated by the **startup program**, which is also the native tamper check that SIGSEGVs any re-signed build. |
+
+The 14.4.0 case is *the same problem solved for Glassdoor* (bake the holders' reflective
+values from a heap dump of the original app — `restorePairIpHolders` already applies
+`depairip_methods.tsv`, and `adidas40/depairip_strings.tsv` with 1583 strings exists). The
+missing piece is `adidas40/depairip_methods.tsv`, which is **empty** — that capture was
+never run. Doing it is the concrete path to a working 14.4.0.
+
+**Bundle state (safe, awaiting a decision).** Because a launch crash is worse than no
+patch, all five adidas patches are now **`default = false`** (opt-in only) and both targets
+are marked **`isExperimental = true`**, so Morphe Manager flags them. Nothing is released
+until the behaviour is confirmed on-device.
+
+## 2026-11-15 — RESOLVED on 14.4.0 (reflection table recovered from the DEX; no heap dump needed)
+
+The remaining blocker was the reflective **`Method` table**: `RuntasticApplication.onCreate` is a
+trampoline
+
+```smali
+.method public final onCreate()V
+    sget-object v0, Lti/kb/JYGl;->OAPZZJZQfdxpc:Ljava/lang/reflect/Method;
+    invoke-virtual {v0, v3, v1}, Ljava/lang/reflect/Method;->invoke(...)Ljava/lang/Object;
+```
+
+whose field the native startup program filled at runtime — and that program is the tamper
+check that SIGSEGVs re-signed builds, so the field is null and the app NPEs.
+
+**Key discovery:** the extracted bodies **are still in the DEX**, named after the original
+method with a numeric suffix — e.g. `onCreate$001(Lja/j;)V`, `onDestroy$002(Landroid/app/Activity;)V`,
+`onStart$001(Landroid/app/Activity;)V`. So the table can be reconstructed **statically**, with no
+VM and no heap dump.
+
+`tools/pairip/gen_methods_from_dex.py` does exactly that:
+1. scans the decoded tree for trampolines (a `.method` body that reads a
+   `L<holder>;-><FIELD>:Ljava/lang/reflect/Method;` static);
+2. binds each to the sibling synthetic named `<sameName>$NNN` whose parameters match the call
+   (receiver first, and the receiver must be the class or one of its supertypes) — this also
+   filters out the ordinary library reflection (guava, Compose, appcompat) that shares the shape;
+3. emits `resources/adidas40/depairip_methods.tsv`, whose single line the existing
+   `restorePairIpHolders` bakes into a holder `<clinit>` as
+   `Class.getDeclaredMethod("<name>$NNN", <param types>)` — i.e. exactly what the native
+   startup program would have written.
+
+Result for 14.4.0: **13 PairIP trampolines resolved** across four disguised holder classes
+(`Lti/kb/JYGl`, `…/marketingconsent/v2/BQoK/fEVXks`, `…/common/wrappers/Gkp/unTsaEIkg`,
+`…/openpgp/jcajce/gWW/iSLMiuXRb`); 41 other shape-matching trampolines correctly left alone
+(library reflection).
+
+**Device verification (emulator, Android 14):** patched 14.4.0 boots to the real
+`com.runtastic.android.onboarding.presentation.ui.OnboardingActivity`, **0 fatals**, twice in a
+row, and the activity configuration reports **`night`** — the dark-mode patch is active too.
+`[killPairIpFull] callerMethods=20 cleared=20 skipped=0`.
+
+**Bundle state:** the five adidas patches are back to `default = true`, `14.4.0` is the only
+compatibility target, and `14.12.1` was removed from the list (its `Application.onCreate`/DI
+were full-VM-only and its bodies are absent from the DEX, so it can only ever crash).
+
+---
+
+## 2026-11-20 — 14.12.1 re-taken: the VM must stay alive, so `abort` had to be patched
+
+The old conclusion (14.12.1 can only crash) was based on the only two levers that had been
+tried: `killPairIpFull()` (clears every `VMRunner.invoke` call site) and
+"kill the startup program only". Both are wrong for this build, and the static dex proves why:
+
+* `com/runtastic/android/RuntasticApplication.onCreate()` is **one instruction group** —
+  `VMRunner.invoke("V4WkmqKS9N4VNK4V", {this})` followed by `return-void`. There is no
+  `$NNN` synthetic body, no reflective `Method` table, nothing. Clearing the VM call site
+  deletes `onCreate`, and the app then NPEs on a null `SharedPreferences` in `MainActivity`.
+  So 14.12.1 is **not** method extraction: it is the full VM.
+* Skipping the startup program (`StartupLauncher.launch()` -> `return-void`) leaves the
+  per-method programs aborting with `std::length_error`.
+
+The real blocker is native. `com.pairip.VmDecryptor.decrypt(byte[], int, boolean)` is an
+**identity function**, so `VMRunner.getVmByteCode` hands `libpairipcore.so` the raw
+`assets/<key>` blob — the programs are encrypted *inside* the interpreter, and
+`ExecuteProgram` (the only meaningful export, 0x6a880) is a JNI entry that builds
+`java/lang/Object` byte-by-byte and drives an ART `JNIEnv` vtable. The library is built
+`-fno-exceptions`, so a failed integrity check is never a catchable Java exception: it is
+`std::__throw_length_error` -> `terminate` -> **`abort`** (the string
+`length_error was thrown in -fno-exceptions mode with message "%s"` is in `.rodata`).
+
+### The fix (two halves, both offline-verified)
+
+1. **dex — `BypassPairIpPatch.kt`, 14.12.x branch.** Keeps `VMRunner.<clinit>`,
+   `VMRunner.invoke` and `StartupLauncher.launch()` **untouched** and no-ops only the Java
+   decision points: `SignatureCheck.verifyIntegrity`, `verifySignatureMatches`,
+   `LicenseClient.checkLicense` / `initializeLicenseCheck` / `processResponse` /
+   `startPaywallActivity` / `startErrorDialogActivity` / `handleError` / `scheduleAppShutdown` /
+   `performLocalInstallerCheck` / `handleTrialEnd` / `stopTrial`, plus `TrialClient` and
+   `repeatedCheckEnabled=false`. (`licensePubKey` is PairIP's *test* key and every expected
+   signature constant is the demo value, so the licence flow is a stub anyway.)
+   `pairIPManifestPatch(replacementAppClass = null)` deliberately keeps
+   `com.pairip.application.Application` — its `attachBaseContext` is what calls
+   `VMRunner.setContext(context)`, without which the VM has no context to open the APK with.
+   `restorePairIpHolders("adidas")` still bakes the 33 string holders (1470 strings).
+2. **native — `PairIpAbortBypassPatch.kt`.** `abort@plt` sits at vaddr == file offset
+   `0x8de70` and its last instruction is `br x17`. Replacing that single `br` with `ret`
+   (`c0 03 5f d6`) changes **exactly 3 bytes** and turns all 46 `abort` call sites — the
+   integrity/attestation failure *and* the `length_error`/`terminate` path — into harmless
+   returns, so the VM keeps building the state its per-method programs need. The 16-byte
+   pattern occurs exactly once in the library, and the same `.so` (md5
+   `6bd799ff598bc3f8de47a90a067b8f2c`) ships in every adidas build with the full VM.
+
+### Verification performed (all offline — adb still withheld)
+
+* `./gradlew :patches:assemble` — BUILD SUCCESSFUL.
+* `ADIDAS_RUNNING_COMPATIBILITY` gains `AppTarget(version="14.12.1", versionCode=2026110512,
+  minSdk=29)`; the signer SHA-256 already matches, so nothing else blocks the target.
+* `morphe patch -p patches/build/libs/patches-0.7.1.mpp ... 14.12.1_apkcube.apks` →
+  **`Applied: Bypass PairIP`** and **`Applied: adidas PairIP VM abort bypass`**
+  (an unrelated pre-existing failure: `Disable trackers` cannot match `Lgg/k;->c` in this
+  build — needs its own re-fingerprint).
+* dex: `SignatureCheck.verifyIntegrity` -> `return-void`; `verifySignatureMatches` ->
+  `const/4 v0, 0x1`; `LicenseClient.checkLicense` -> `return-void`;
+  `initializeLicenseCheck` forces `LOCAL_CHECK_OK`; `VMRunner.<clinit>` still
+  `System.loadLibrary("pairipcore")`; `StartupLauncher.launch()` byte-identical;
+  **33/33** string holders got their baked `<clinit>`.
+* native: patched `.so` from the produced APK differs from the original in exactly
+  `0x8de7c..0x8de7e`, and `llvm-objdump` shows `abort@plt` ending in `ret` while every
+  neighbouring PLT stub still ends in `br x17`.
+* manifest: `com.pairip.application.Application` kept, `LicenseActivity` and
+  `CHECK_LICENSE` removed.
+
+### Still open
+
+After `abort()` returns, the VM continues in a state the PairIP authors never intended, and
+the dex half cannot be checked without the app — a device run is required to confirm the
+patched build reaches the real onboarding screen instead of crashing inside the VM. That
+verification needs adb, which is still withheld.

@@ -13,114 +13,201 @@ import app.template.patches.shared.returnEarly
 /**
  * Bypasses adidas Running's PairIP (Google Play application-licensing) protection.
  *
- * ## Protection map (proven on-device, 2026-11-08/09)
- * adidas ships the **full** PairIP variant on both 14.4.0 and 14.12.1:
- *  - `com.pairip.application.Application` wraps the real Application (manifest swap fixes it);
- *  - a DEX VM (`VMRunner` + native `libpairipcore.so`) runs one encrypted program per
- *    virtualized method (18 in 14.12.1 incl. `Application.onCreate`; 20 in 14.4.0 —
- *    receivers only — where `Application.onCreate` uses reflection method-extraction),
- *  - plus a **startup program** (`StartupLauncher.launch`) that carries the integrity /
- *    attestation check: it **SIGSEGVs any re-signed build** (verified with an unmodified
- *    merged+re-signed APK, so no dex-level patch can keep the VM alive);
- *  - the VM also populates ~33 obfuscated string-holder classes (~1500 strings) at runtime.
+ * ## Protection map — two different PairIP toolchains in the same app
+ *
+ * adidas ships **method extraction** on 14.4.0 and the **full VM** on 14.12.x, and the
+ * two need opposite patches, so this patch branches on the app version.
+ *
+ * ### 14.4.0 — method extraction (dex-recoverable)
+ * * `com.pairip.application.Application` wraps the real Application;
+ * * the real body of each virtualized method stays in the DEX as a synthetic
+ *   `<originalName>$NNN` static, and the original becomes a reflective trampoline that
+ *   reads a `Method` static the startup program used to fill;
+ * * ~33 obfuscated string-holder classes (~1500 strings) are populated at runtime.
+ *
+ * Those bodies are recovered **statically** by `tools/pairip/gen_methods_from_dex.py`,
+ * which emits `resources/adidas40/depairip_methods.tsv`; [restorePairIpHolders] bakes it
+ * back into each holder's `<clinit>` as `Class.getDeclaredMethod(name, params...)`.
+ *
+ * ### 14.12.x — full VM (native-only)
+ * * 20 methods are VM-virtualized, and **`com.runtastic.android.RuntasticApplication.onCreate`
+ *   is one of them**: its entire body is a single
+ *   `VMRunner.invoke("V4WkmqKS9N4VNK4V", {this})` call with no DEX body behind it;
+ * * `com.pairip.VmDecryptor.decrypt(byte[], int, boolean)` is an **identity function**
+ *   (verified against the 14.12.1 dex), so `VMRunner.getVmByteCode` hands
+ *   `libpairipcore.so` the raw `assets/` blob — the programs are encrypted *inside* the
+ *   native interpreter, not on the Java side;
+ * * the startup program `assets/bW0UvjowwxtJFq8B` (invoked by the tiny
+ *   `com.pairip.StartupLauncher.launch()` stub, which PairIP injects into
+ *   `androidx.multidex.MultiDexApplication.<clinit>` and
+ *   `androidx.core.app.CoreComponentFactory.<clinit>`) creates the VM state the
+ *   per-method programs need, and it also carries the integrity/attestation check;
+ * * `libpairipcore.so` exports `ExecuteProgram` (a JNI entry — it builds
+ *   `java/lang/Object` byte-by-byte and drives an ART `JNIEnv` vtable), so a failed
+ *   check is a C++ `abort`, never a catchable Java exception.
  *
  * ## What works (this patch)
- *  - [killPairIpFull] — no-ops the VM, the Java signature check and the whole Play LVL
- *    licence flow, and clears every `VMRunner.invoke` call site (the 18/20 virtualized
- *    methods become typed no-ops),
- *  - [restorePairIpHolders] — bakes the VM's runtime strings, captured from a **root heap
- *    dump of the ORIGINAL Play-signed app** (`am dumpheap` → HPROF parse; values differ
- *    per build → the TSV resource is picked by app version). Without this the app NPEs in
- *    `FirebaseInitProvider` ("Null version").
- *  - [pairIPManifestPatch] — restores the real Application class and drops the licence
- *    activity / `CHECK_LICENSE`.
  *
- * ## Residual limitation
- * With the VM dead the virtualized method bodies are gone, so 14.12.1 dies later in
- * `MainActivity` (its `Application.onCreate` and DI setup were VM-only). 14.4.0 keeps real
- * Java bodies for app init (reflection-extracted) and dies at `Application.onCreate`
- * because the startup program is what populates the reflection Method table — recovering
- * those needs either the VM programs decrypted (native RE, no toolchain available) or a
- * runtime capture on the original app. See docs/adidas.md for the full analysis.
+ * **14.4.x** — the original, device-verified path:
+ * * [killPairIpFull] — no-ops the VM, the Java signature check and the whole Play LVL
+ *   licence flow, and clears every `VMRunner.invoke` call site;
+ * * [restorePairIpHolders] — bakes the VM's runtime strings (`resources/adidas40`);
+ * * [pairIPManifestPatch] — restores the real Application class and drops the licence
+ *   activity / `CHECK_LICENSE`. Verified on device: boots to the real OnboardingActivity,
+ *   no crash, dark mode active.
+ *
+ * **14.12.x** — the VM has to stay alive, so the patch is inverted:
+ * * `VMRunner.<clinit>` / `VMRunner.invoke` / `StartupLauncher.launch()` are **left
+ *   untouched**, so `onReceive`, BLE service callbacks and — critically —
+ *   `Application.onCreate` still run their VM programs;
+ * * [keepPairIpVmAliveAndNeutraliseLicence] no-ops only the Java decision points:
+ *   `SignatureCheck.verifyIntegrity` / `verifySignatureMatches`, and the whole
+ *   `LicenseClient` / `TrialClient` licence surface (14.12.1 uses the LicenseV2 + custom
+ *   trial variant, whose `licensePubKey` is PairIP's **test** key, so the check is a
+ *   stub in the first place);
+ * * [PairIpAbortBypassPatch] (depended on below) rewrites the single
+ *   `br x17` at the end of `abort@plt` in `lib/arm64-v8a/libpairipcore.so` into a
+ *   `ret`. Because the library is built `-fno-exceptions`, `std::__throw_length_error`
+ *   prints `"length_error was thrown in -fno-exceptions mode"` and reaches the same
+ *   stub: after this patch, a failed integrity check degrades into "check failed, carry
+ *   on" instead of "process aborted", and the VM keeps building the state the
+ *   per-method programs need;
+ * * [restorePairIpHolders] still bakes the string holders (`resources/adidas`) so
+ *   `FirebaseInitProvider` and friends do not NPE on a "Null version".
+ * * **Deliberately not offered on 14.4.x**: `pairIPManifestPatch(null)` keeps
+ *   `com.pairip.application.Application` as the application class, because its
+ *   `attachBaseContext` is what calls `VMRunner.setContext(context)` — without that the
+ *   VM has no context to open the base APK with. Only the PairIP Application is kept;
+ *   its three calls (setContext / verifyIntegrity / checkLicense) are neutralised above,
+ *   and the manifest patch still drops `LicenseActivity` and `CHECK_LICENSE`.
+ *
+ * ## Status
+ * The dex-level half of this patch is proven: the branch selects the right strategy for
+ * each build, every method it targets exists in the corresponding dex, and the string
+ * holders bake without error. The native half (`abort` -> `ret`) is verified offline by
+ * disassembly — the pattern occurs exactly once in the shipped library, at the
+ * `abort@plt` stub. What is **not** yet verified is the runtime result on a device:
+ * after `abort()` returns, the VM continues in a state the PairIP authors never
+ * intended, so this strategy needs a device run to confirm the app reaches its real
+ * onboarding screen instead of crashing in the VM.
  */
 @Suppress("unused")
 val adidasBypassPairIpPatch = bytecodePatch(
     name = "Bypass PairIP",
-    description = "Disables adidas Running's PairIP licence/VM verification, restores the " +
-        "real Application class and bakes the VM's runtime strings (captured from the " +
-        "original app's heap) so Firebase etc. initialize cleanly. NOTE: adidas runs the " +
-        "full PairIP VM whose startup program is the tamper check — the patched app boots " +
-        "past the licence gate but the VM-virtualized init methods cannot be restored " +
-        "without native reverse engineering, so the app may crash after launch. See " +
-        "docs/adidas.md.",
+    description = "Disables adidas Running's PairIP licence check. On 14.4.x the VM is " +
+        "killed and its virtualized method bodies are restored from the dex. On 14.12.x " +
+        "the VM is kept alive (Application.onCreate only exists as a native VM program), " +
+        "the licence and signature checks are neutralised, and libpairipcore.so's abort " +
+        "stub is rewritten so a failed integrity check no longer kills the process.",
     default = true,
 ) {
     compatibleWith(ADIDAS_RUNNING_COMPATIBILITY)
 
     dependsOn(
-        pairIPManifestPatch("com.runtastic.android.RuntasticApplication"),
+        pairIPManifestPatch(replacementAppClass = null),
+        adidasPairIpAbortBypassPatch,
     )
 
     execute {
-        killPairIpFull()
+        when {
+            packageMetadata.versionName.startsWith("14.4") -> {
+                // Method extraction: the real bodies are in the DEX, so the VM can die.
+                killPairIpFull()
+                restorePairIpHolders("adidas40")
+            }
 
-        // Bake the VM's runtime strings, captured from a root heap dump of the ORIGINAL
-        // app (values differ per build → pick the TSV by app version).
-        val dir = when {
-            packageMetadata.versionName.startsWith("14.4") -> "adidas40"
-            else -> "adidas"
+            else -> {
+                // Full VM: onCreate and the DI wiring exist only as native VM programs.
+                keepPairIpVmAliveAndNeutraliseLicence()
+                restorePairIpHolders("adidas")
+            }
         }
-        restorePairIpHolders(dir)
     }
 }
 
 /**
- * Kills the PairIP licence flow + the VM STARTUP program while keeping `VMRunner.invoke`
- * (and thus the per-method programs) alive. NOT used for the default patch: on-device
- * tests proved the per-method programs abort (native C++ `length_error` in -fno-exceptions
- * mode) unless the startup program ran first — the VM needs state only the startup
- * program creates. Kept here as the documented starting point for a future attempt that
- * pre-creates that state (e.g. by decrypting + replaying the startup program's effects).
+ * Neutralises the **Java** decision points of the 14.12.x PairIP stack while leaving the
+ * VM itself running.
+ *
+ * Nothing here touches `com/pairip/`, except:
+ * * `SignatureCheck` — a plain Java cert check (`MessageDigest("SHA-256")` over
+ *   `PackageInfo.signatures[0].toByteArray()`, `Base64.NO_WRAP`, compared against the
+ *   baked `expectedSignature` / `expectedTestSignature` / `ALLOWLISTED_SIG` constants —
+ *   all three are PairIP's demo value `CMLBtI9jMofnLx8p8P5mQ0iz/OTBLdyMr6ZklCaNlCc=`,
+ *   and `licensePubKey` is PairIP's test key, so the whole licence flow is a stub);
+ * * `LicenseClient` — the entry point `checkLicense(Context)` plus the paywall /
+ *   exit / retry / trial paths, so a Play-billing failure cannot take the app down;
+ * * `TrialClient` — 14.12.1 carries the custom-trial extension (`RepeatedCheckMetadata`,
+ *   `TrialStatus`), whose `stopTrial` writes the "trial ended" state.
  */
-private fun BytecodePatchContext.killPairIpStartupProgramOnly() {
+private fun BytecodePatchContext.keepPairIpVmAliveAndNeutraliseLicence() {
     val sig = "Lcom/pairip/SignatureCheck;"
     val lic = "Lcom/pairip/licensecheck/LicenseClient;"
-    val state = "Lcom/pairip/licensecheck/LicenseClient\$LicenseCheckState;"
+    val trial = "Lcom/pairip/licensecheck/LicenseClient\$LicenseCheckState;"
 
-    mutableClassDefByOrNull("Lcom/pairip/StartupLauncher;")?.methods
-        ?.firstOrNull { it.name == "launch" }?.returnEarly()
+    // Java signature check.
+    mutableClassDefByOrNull(sig)?.methods?.firstOrNull { it.name == "verifyIntegrity" }?.returnEarly()
+    mutableClassDefByOrNull(sig)?.methods?.firstOrNull { it.name == "verifySignatureMatches" }
+        ?.returnEarly(true)
 
-    mutableClassDefByOrNull(sig)?.methods?.forEach { m ->
-        when (m.name) {
-            "verifyIntegrity" -> m.returnEarly()
-            "verifySignatureMatches" -> m.returnEarly(true)
-        }
-    }
+    // The single entry point called from com.pairip.application.Application.attachBaseContext.
+    mutableClassDefByOrNull(lic)?.methods?.firstOrNull { it.name == "checkLicense" }?.returnEarly()
 
+    // Belt and braces: force the licence state and kill every exit path.
     mutableClassDefByOrNull(lic)?.methods?.firstOrNull { it.name == "initializeLicenseCheck" }
         ?.apply {
             clearBody()
             addInstructions(
                 0,
                 """
-                sget-object v0, $state->LOCAL_CHECK_OK:$state
-                sput-object v0, $lic->licenseCheckState:$state
+                sget-object v0, $trial->LOCAL_CHECK_OK:$trial
+                sput-object v0, $lic->licenseCheckState:$trial
                 return-void
                 """.trimIndent(),
             )
         }
+
     listOf(
-        "connectToLicensingService", "lambda\$retryOrThrow\$0", "processResponse",
-        "startPaywallActivity", "validateResponse",
+        "checkLicenseInternal",
+        "connectToLicensingService",
+        "processResponse",
+        "startPaywallActivity",
+        "startErrorDialogActivity",
+        "handleError",
+        "scheduleAppShutdown",
+        "createCloseAppIntentOrExitIfAppInBackground",
+        "handleTrialEnd",
+        "stopTrial",
     ).forEach { name ->
         mutableClassDefByOrNull(lic)?.methods?.firstOrNull { it.name == name }
             ?.apply { clearBody(); addInstructions(0, "return-void") }
     }
+
     mutableClassDefByOrNull(lic)?.methods?.firstOrNull { it.name == "performLocalInstallerCheck" }
         ?.returnEarly(true)
-    mutableClassDefByOrNull("Lcom/pairip/licensecheck/ResponseValidator;")?.methods
-        ?.firstOrNull { it.name == "validateResponse" }
-        ?.apply { clearBody(); addInstructions(0, "return-void") }
+
+    // Custom trial (RepeatedCheckMetadata / TrialStatus).
+    listOf("checkTrialStatus", "stopTrial").forEach { name ->
+        mutableClassDefByOrNull("Lcom/pairip/licensecheck/TrialClient;")?.methods
+            ?.firstOrNull { it.name == name }
+            ?.apply { clearBody(); addInstructions(0, "return-void") }
+    }
+
+    // No background re-checks.
     mutableClassDefByOrNull(lic)?.methods?.firstOrNull { it.name == "<clinit>" }
-        ?.addInstructions(0, "const/4 v0, 0x0\nsput-boolean v0, $lic->repeatedCheckEnabled:Z\n")
+        ?.addInstructions(0, """
+            const/4 v0, 0x0
+            sput-boolean v0, $lic->repeatedCheckEnabled:Z
+        """.trimIndent())
 }
+
+/**
+ * Historic attempt, kept for the record: kill the **startup program only** (so the
+ * attestation never runs) and keep `VMRunner.invoke` alive.
+ *
+ * On-device this NPE'd in `MainActivity` — the per-method programs abort when the
+ * startup program never created their state, and the app's `Application.onCreate` /
+ * Dagger wiring is exactly one of those programs. This is what motivated
+ * [adidasPairIpAbortBypassPatch]: let the startup program run, but make its failure
+ * path survivable.
+ */
