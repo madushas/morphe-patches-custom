@@ -337,12 +337,12 @@ val removeDataPeekUpsellPatch = bytecodePatch(
 
     execute {
         // 1) Dispatcher gate.
-        mutableClassDefBy("Lhts;").methods.first {
-            it.name == "a" &&
-                it.returnType == "Lcom/strava/modularframework/data/Module;" &&
-                it.parameters.size == 1 &&
-                it.parameters[0].type == "Lcom/strava/modularframework/data/GenericLayoutModule;"
-        }.apply {
+        mutableStravaMethod(
+            resolveStravaMethod(
+                "Strava modular upsell dispatcher",
+                StravaTargets.dispatcher,
+            ),
+        ).apply {
             addInstructionsWithLabels(
                 0,
                 MODULE_GATE_SMALI.trimIndent(),
@@ -351,12 +351,12 @@ val removeDataPeekUpsellPatch = bytecodePatch(
         }
 
         // 2) Maps explore card.
-        mutableClassDefBy("Lrl60;").methods.first {
-            it.name == "d" &&
-                it.returnType == "V" &&
-                it.parameters.size == 5 &&
-                it.parameters[1].type == "Ljos;"
-        }.apply {
+        mutableStravaMethod(
+            resolveStravaMethod(
+                "Strava maps data-peek renderer",
+                StravaTargets.mapsRenderer,
+            ),
+        ).apply {
             addInstructionsWithLabels(
                 0,
                 MAPS_GATE_SMALI.trimIndent(),
@@ -405,20 +405,19 @@ val removeDataPeekUpsellPatch = bytecodePatch(
         println("Extra settings: converter-level gates wired (4 upsell converters)")
 
         // 2b) Subscription bottom-sheet upsells — ONE chokepoint (v4).
-        mutableClassDefBy("Lww4;").methods.first {
-            it.name == "a" && it.returnType == "V" &&
-                it.parameters.size == 2 &&
-                it.parameters[0].type == "Landroidx/fragment/app/FragmentManager;" &&
-                it.parameters[1].type ==
-                "Lcom/strava/subscriptions/data/models/SubscriptionsUpsellLocation;"
-        }.apply {
+        mutableStravaMethod(
+            resolveStravaMethod(
+                "Strava subscription upsell bottom sheet",
+                StravaTargets.upsellSheet,
+            ),
+        ).apply {
             addInstructionsWithLabels(
                 0,
                 UPSELL_SHEET_GATE.trimIndent(),
                 ExternalLabel("morphe_ret", getInstruction(0)),
             )
         }
-        println("Extra settings: subscription bottom-sheet upsell gate wired (ww4.a)")
+        println("Extra settings: subscription bottom-sheet upsell gate wired")
 
         // 2c) Dedicated upsell screens (v4).
         for (actClass in listOf(
@@ -530,26 +529,39 @@ val removeDataPeekUpsellPatch = bytecodePatch(
         println("Extra settings: celebration gates wired (2 activities + detail sheet)")
 
         // 3) Settings Subscriptions section.
-        val sectionRenderer = mutableClassDefBy("Lpr5;")
-            .methods
-            .first { it.name == "a" && it.returnType == "V" }
+        val sectionRenderer = mutableStravaMethod(
+            resolveStravaMethod(
+                "Strava Settings Subscriptions renderer",
+                StravaTargets.settingsRenderer,
+            ),
+        )
         sectionRenderer.apply {
             clearBody()
             addInstructions(0, "return-void")
         }
 
-        val b130 = mutableClassDefBy("Lb130;")
-            .methods
-            .first { it.name == "invoke" }
+        val settingsHeader = resolveStravaMethod(
+            "Strava Settings Subscriptions header",
+            StravaTargets.settingsHeader,
+        )
+        val settingsCaller = mutableStravaMethod(
+            resolveStravaMethod(
+                "Strava Settings Subscriptions caller",
+                StravaTargets.settingsCaller,
+            ),
+        )
         var headerKill = false
-        val b130impl = b130.implementation!!
-        b130impl.instructions.forEachIndexed { idx, instr ->
+        val settingsCallerImpl = settingsCaller.implementation!!
+        settingsCallerImpl.instructions.forEachIndexed { idx, instr ->
             val isHeaderCall =
                 instr is com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction &&
                     (instr.reference as? com.android.tools.smali.dexlib2.iface.reference.MethodReference)
-                        ?.let { it.definingClass == "Le130;" && it.name == "i" } == true
+                        ?.let {
+                            it.definingClass == settingsHeader.classDef.type &&
+                                it.name == settingsHeader.method.name
+                        } == true
             if (isHeaderCall) {
-                b130impl.replaceInstruction(
+                settingsCallerImpl.replaceInstruction(
                     idx,
                     BuilderInstruction10x(com.android.tools.smali.dexlib2.Opcode.NOP),
                 )
@@ -558,7 +570,8 @@ val removeDataPeekUpsellPatch = bytecodePatch(
         }
         if (!headerKill) {
             throw PatchException(
-                "Section header call (Le130;->i) not found in b130.invoke — re-audit.",
+                "Section header call (${settingsHeader.classDef.type}->${settingsHeader.method.name}) " +
+                    "not found in settings caller — re-audit.",
             )
         }
 
@@ -605,21 +618,29 @@ val removeDataPeekUpsellPatch = bytecodePatch(
         // ActivityCalendarRowData$e; kind=null → KotlinReflectionInternalError
         // at StackViewHolder.onBindView). Force pss.a reads to false so the
         // reflective dump never runs; the debug toggle becomes inert.
-        val dssCd = classDefByOrNull("Ldss;")
-            ?: throw PatchException("dss (ViewHolder base) not found — re-audit.")
-        val dss = mutableClassDefBy(dssCd)
-        val bindView = dss.methods.first {
-            it.name == "bindView" && it.parameters.size == 2
-        }
+        val loggerField = resolveStravaField(
+            "Strava module-data logger flag",
+            StravaTargets.loggerFieldClasses,
+            fieldName = "a",
+            fieldType = "Z",
+        )
+        val bindView = mutableStravaMethod(
+            resolveStravaMethod(
+                "Strava modular ViewHolder bindView",
+                StravaTargets.viewHolder,
+            ),
+        )
         val bImpl = bindView.implementation!!
-        var pssKill = false
+        var loggerFlagKill = false
         bImpl.instructions.forEachIndexed { idx, instr ->
-            if (!pssKill &&
+            if (!loggerFlagKill &&
                 instr.opcode == com.android.tools.smali.dexlib2.Opcode.SGET_BOOLEAN &&
                 (instr as com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)
                     .reference.let {
                         it is com.android.tools.smali.dexlib2.iface.reference.FieldReference &&
-                            it.definingClass == "Lpss;" && it.name == "a"
+                            it.definingClass == loggerField.classDef.type &&
+                            it.name == loggerField.field.name &&
+                            it.type == loggerField.field.type
                     }
             ) {
                 val dest = (instr as com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction).registerA
@@ -635,11 +656,14 @@ val removeDataPeekUpsellPatch = bytecodePatch(
                         )
                     },
                 )
-                pssKill = true
+                loggerFlagKill = true
             }
         }
-        if (!pssKill) {
-            throw PatchException("pss.a read not found in dss.bindView — re-audit.")
+        if (!loggerFlagKill) {
+            throw PatchException(
+                "Logger flag read (${loggerField.classDef.type}->${loggerField.field.name}) " +
+                    "not found in ViewHolder bindView — re-audit.",
+            )
         }
         println("Extra settings: module-data-logging crash guard wired")
 
@@ -649,12 +673,12 @@ val removeDataPeekUpsellPatch = bytecodePatch(
         // RaceBannerRepository.getSuggestedRaces. Gate the renderer
         // directly; default HIDE. fg60.c is .locals 29 — v0-v3 free at
         // entry. Pref: morphe.hide.performance-predictions-banner.
-        val ppCd = classDefByOrNull("Lfg60;")
-            ?: throw PatchException("fg60 (predictions banner) not found — re-audit.")
-        mutableClassDefBy(ppCd).methods.first {
-            it.name == "c" && it.parameters.size == 3 &&
-                it.parameters[0].type == "Ljos;"
-        }.apply {
+        mutableStravaMethod(
+            resolveStravaMethod(
+                "Strava performance-predictions renderer",
+                StravaTargets.predictionsRenderer,
+            ),
+        ).apply {
             addInstructionsWithLabels(
                 0,
                 """
@@ -683,31 +707,38 @@ val removeDataPeekUpsellPatch = bytecodePatch(
         // preview card with baked text; THIS is the live server banner.)
         // Original body is left intact and reached via the :morphe_show
         // fall-through when the user re-enables the banner.
-        val repoCd = classDefByOrNull(
-            "Lcom/strava/performancepredictions/data/RaceBannerRepositoryImpl;",
-        ) ?: throw PatchException("RaceBannerRepositoryImpl not found - re-audit.")
-        mutableClassDefBy(repoCd).methods.first {
-            it.name == "getSuggestedRaces" && it.parameterTypes.size == 1
-        }.apply {
+        val raceRepository = mutableStravaMethod(
+            resolveStravaMethod(
+                "Strava RaceBannerRepository",
+                StravaTargets.raceRepository,
+            ),
+        )
+        val coroutineMarker = resolveStravaClassWithLiteral(
+            "Strava coroutine marker",
+            StravaTargets.coroutineMarkerClasses,
+            literal = "COROUTINE_SUSPENDED",
+        )
+        raceRepository.apply {
             ensureRegisters(5)
+            val raceGate = """
+                invoke-static {}, Landroid/app/ActivityThread;->currentApplication()Landroid/app/Application;
+                move-result-object v0
+                if-eqz v0, :morphe_show
+                const-string v1, "com.strava_preferences"
+                const/4 v2, 0x0
+                invoke-virtual {v0, v1, v2}, Landroid/app/Application;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+                move-result-object v0
+                const-string v1, "morphe.hide.performance-predictions-banner"
+                const/4 v2, 0x1
+                invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+                move-result v0
+                if-eqz v0, :morphe_show
+                sget-object v0, ${coroutineMarker.classDef.type}->a:${coroutineMarker.classDef.type}
+                return-object v0
+            """.trimIndent()
             addInstructionsWithLabels(
                 0,
-                """
-                    invoke-static {}, Landroid/app/ActivityThread;->currentApplication()Landroid/app/Application;
-                    move-result-object v0
-                    if-eqz v0, :morphe_show
-                    const-string v1, "com.strava_preferences"
-                    const/4 v2, 0x0
-                    invoke-virtual {v0, v1, v2}, Landroid/app/Application;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
-                    move-result-object v0
-                    const-string v1, "morphe.hide.performance-predictions-banner"
-                    const/4 v2, 0x1
-                    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
-                    move-result v0
-                    if-eqz v0, :morphe_show
-                    sget-object v0, Lcmb;->a:Lcmb;
-                    return-object v0
-                """.trimIndent(),
+                raceGate,
                 ExternalLabel("morphe_show", getInstruction(0)),
             )
         }
@@ -715,6 +746,6 @@ val removeDataPeekUpsellPatch = bytecodePatch(
 
         println("Extra settings: performance-predictions banner gate wired")
 
-        println("Extra settings: module gates wired (hts.a + rl60.d), Settings Subscriptions section disabled")
+        println("Extra settings: module gates wired, Settings Subscriptions section disabled")
     }
 }
