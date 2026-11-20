@@ -295,3 +295,36 @@ choice is deliberate, not laziness: the `setUserProperty` call sites are scatter
 app methods (`Lk1f;->invokeSuspend` is 1318 instructions, `Lra4;->a` 1252), so no-opping those
 would delete real application logic, while a sink cannot. Verified: `sinks=6/6` on 14.12.1, all six
 disassemble to `return-void` as their first instruction.
+
+### The 14.12.x PairIP pass, re-formed after studying the community corpus
+
+Studied the two community reference implementations of PairIP handling before finalising
+the dex half (`morphe-community/kveld` universal patch, `morphe-community/hoo-dles` shared
+module + codegen):
+
+* **kveld** device-tests the conclusion this patch reached independently: *"altering these
+  classes (StartupLauncher.launch, VMRunner.invoke, VMRunner.<clinit>) crashes the app at
+  boot, so the patch never touches them"*. Its verdict neutralisation works by
+  (name, returnType) over every `Lcom/pairip/` class — not per-class lists — which
+  survives PairIP version churn.
+* **hoo-dles** kills the VM entirely (`VMRunner.<clinit>` no-op so libpairipcore never
+  loads, `VMRunner.invoke` -> null) and replays the VM's side effects from JSON maps
+  through a build-time-generated Java extension (string AND method holders — their
+  `lightroom.json` carries the same reflective-signature shape as our 14.4.0
+  `depairip_methods.tsv`). Their own description says it *"does not bypass ... pairipcore
+  virtualization"*: for adidas 14.12.1 `invoke -> null` deletes `Application.onCreate`
+  outright, and no generated Java can replay a body that exists only inside the native
+  interpreter.
+* **hoo-dles' licence patch** forges the verdict through the real code path
+  (`const/4 p1, 0x0` into `processResponse`) instead of nuking it — the most surgical
+  form seen.
+
+Adopted for the 14.12.x branch: the dex half is now a **two-pass** structure. Pass 1 is the
+kveld-form generic verdict sweep — every `Lcom/pairip/` class except `VMRunner`/
+`StartupLauncher`, neutralising by (name, returnType): `verifyIntegrity` (void/boolean),
+`verifySignatureMatches`, `performLocalInstallerCheck`, `isLocalCheckPassed` (all -> true)
+plus a self-dismissing `LicenseActivity.onStart` (`invoke-super` + `finish`). The sweep
+caught one verdict the old per-class lists missed (`isLocalCheckPassed`) and makes the
+patch robust against PairIP renaming its classes. Pass 2 keeps the adidas-specific
+paywall/exit/retry kills (LicenseV2 + custom trial), which the verdict-only community
+patches do not cover. Fail-closed: fewer than four neutralised verdicts aborts the patch.
