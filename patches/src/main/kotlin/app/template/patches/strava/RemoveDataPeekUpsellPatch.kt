@@ -707,41 +707,28 @@ val removeDataPeekUpsellPatch = bytecodePatch(
         // preview card with baked text; THIS is the live server banner.)
         // Original body is left intact and reached via the :morphe_show
         // fall-through when the user re-enables the banner.
-        val raceRepository = mutableStravaMethod(
-            resolveStravaMethod(
-                "Strava RaceBannerRepository",
-                StravaTargets.raceRepository,
-            ),
+        val raceTarget = resolveStravaMethod(
+            "Strava RaceBannerRepository",
+            StravaTargets.raceRepository,
         )
         val coroutineMarker = resolveStravaStaticSelfFieldWithLiteral(
             "Strava coroutine marker",
             StravaTargets.coroutineMarkerClasses,
             literal = "COROUTINE_SUSPENDED",
         )
-        raceRepository.apply {
-            ensureRegisters(5)
-            val raceGate = """
-                invoke-static {}, Landroid/app/ActivityThread;->currentApplication()Landroid/app/Application;
-                move-result-object v0
-                if-eqz v0, :morphe_show
-                const-string v1, "com.strava_preferences"
-                const/4 v2, 0x0
-                invoke-virtual {v0, v1, v2}, Landroid/app/Application;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
-                move-result-object v0
-                const-string v1, "morphe.hide.performance-predictions-banner"
-                const/4 v2, 0x1
-                invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
-                move-result v0
-                if-eqz v0, :morphe_show
-                sget-object v0, ${coroutineMarker.classDef.type}->${coroutineMarker.field.name}:${coroutineMarker.field.type}
-                return-object v0
-            """.trimIndent()
-            addInstructionsWithLabels(
-                0,
-                raceGate,
-                ExternalLabel("morphe_show", getInstruction(0)),
-            )
+        val raceClass = mutableClassDefBy(raceTarget.classDef)
+        val raceRepository = raceClass.methods.first {
+            it.name == raceTarget.method.name &&
+                it.returnType == raceTarget.method.returnType &&
+                it.parameterTypes == raceTarget.method.parameterTypes
         }
+        val raceRepositoryClone = raceTarget.method.cloneRaceBannerWithGate(
+            markerClassType = coroutineMarker.classDef.type,
+            markerFieldName = coroutineMarker.field.name,
+            markerFieldType = coroutineMarker.field.type,
+        )
+        raceClass.methods.remove(raceRepository)
+        raceClass.methods.add(raceRepositoryClone)
         println("Extra settings: RaceBanner suspend gate wired (coroutine park)")
 
         println("Extra settings: performance-predictions banner gate wired")
