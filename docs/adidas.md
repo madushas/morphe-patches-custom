@@ -14,7 +14,7 @@
 |---|---|---|
 | **Bypass PairIP** | ✅ | Version-branched: 14.4.x kills the VM and restores the dex method bodies; 14.12.x keeps the VM alive, neutralises the licence/signature surface and pairs with **adidas PairIP VM abort bypass**. **⚠ the 14.12.x half is statically verified but not yet device-verified.** |
 | **Remove ads** | ✅ | No ad-serving SDK ships; denies the advertising ID + Privacy-Sandbox ad services and drops the install-referrer permission. |
-| **Disable trackers** | ✅ | No-ops the Adjust SDK's event/lifecycle entry points. |
+| **Disable trackers** | ✅ | Version-branched: 14.4.x no-ops the Adjust SDK entry points plus the `Lgg/k;` funnel; 14.12.x no-ops the Adjust + Firebase Analytics *sinks* (`trackEvent`, `onResume`, `onPause`, `logEvent`, `setUserProperty`, `setUserId`). |
 | **Disable tracker components** | ✅ | Disables the Google Analytics measurement receiver/services + the Adjust lifecycle provider and sets the Firebase/GA collection opt-outs. |
 | **Enable dark mode** | ✅ | Forces the built-in night theme (`RtBaseTheme.Dark`) via `AppCompatDelegate.setDefaultNightMode(MODE_NIGHT_YES)` at app startup. |
 
@@ -271,3 +271,27 @@ After `abort()` returns, the VM continues in a state the PairIP authors never in
 the dex half cannot be checked without the app — a device run is required to confirm the
 patched build reaches the real onboarding screen instead of crashing inside the VM. That
 verification needs adb, which is still withheld.
+
+### The tracker patch needed re-anchoring too
+
+`AdidasCommonTrackerFingerprint` names `Lgg/k;->c` (`RuntasticCommonTracker`), and **`Lgg/k;` does not
+exist in 14.12.1** — the fingerprint fails with `Failed to match the fingerprint`, so the whole
+patch aborted (and its `requireProgress(6, ...)` made that unconditional). The app's tracker
+surface was re-shaped into:
+
+* `Lrg0;` — implements `Lg7a;` (`ActivityLifecycleCallbacks`): lifecycle methods `a..f(Activity)V`
+  plus `h(String,Lc21;Lpg0;)V` (338 instructions) which builds the `AdjustEvent`
+  (17 `addCallbackParameter` calls, `setRevenue`, `ProjectConfiguration.getAdjustEventToken`) and
+  calls `Adjust.trackEvent`;
+* `Ll21;` — Adjust initialiser coroutine (`c(xm3)Object`, 443 instructions) that also calls
+  `trackEvent`;
+* `Lo9f;` — the Firebase funnel: `e(Bundle,String)V` and `h(Context,String)V` call
+  `FirebaseAnalytics.logEvent`.
+
+All obfuscated, so `DisableTrackersPatch` is now version-branched: **14.4.x keeps its proven
+anchors untouched**, and 14.12.x no-ops the six analytics **sinks** instead (Adjust
+`trackEvent`/`onResume`/`onPause`, Firebase `logEvent`/`setUserProperty`/`setUserId`). The sink
+choice is deliberate, not laziness: the `setUserProperty` call sites are scattered through large
+app methods (`Lk1f;->invokeSuspend` is 1318 instructions, `Lra4;->a` 1252), so no-opping those
+would delete real application logic, while a sink cannot. Verified: `sinks=6/6` on 14.12.1, all six
+disassemble to `return-void` as their first instruction.
