@@ -2,6 +2,7 @@ package app.template.patches.strava
 
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Field
 import com.android.tools.smali.dexlib2.iface.Method
@@ -21,15 +22,27 @@ internal data class StravaMethodSpec(
     val parameterTypes: List<String>,
 )
 
-internal fun BytecodePatchContext.resolveStravaMethod(
+internal fun <T> requireExactlyOne(
     label: String,
+    matches: List<T>,
+): T {
+    if (matches.size != 1) {
+        throw PatchException(
+            "$label resolved to ${matches.size} matches; expected exactly one.",
+        )
+    }
+    return matches.single()
+}
+
+internal fun findStravaMethodMatches(
+    classDefs: Iterable<ClassDef>,
     specs: List<StravaMethodSpec>,
-): StravaMethodTarget {
+): List<Pair<ClassDef, Method>> {
     val matches = ArrayList<Pair<ClassDef, Method>>()
 
-    classDefForEach { classDef ->
+    classDefs.forEach { classDef ->
         val classSpecs = specs.filter { it.classType == classDef.type }
-        if (classSpecs.isEmpty()) return@classDefForEach
+        if (classSpecs.isEmpty()) return@forEach
 
         classDef.methods.forEach { method ->
             val matchesSpec = classSpecs.any { spec ->
@@ -41,13 +54,20 @@ internal fun BytecodePatchContext.resolveStravaMethod(
         }
     }
 
-    if (matches.size != 1) {
-        throw PatchException(
-            "$label resolved to ${matches.size} methods; expected exactly one.",
-        )
+    return matches
+}
+
+internal fun BytecodePatchContext.resolveStravaMethod(
+    label: String,
+    specs: List<StravaMethodSpec>,
+): StravaMethodTarget {
+    val matches = ArrayList<Pair<ClassDef, Method>>()
+
+    classDefForEach { classDef ->
+        matches += findStravaMethodMatches(listOf(classDef), specs)
     }
 
-    val (classDef, method) = matches.single()
+    val (classDef, method) = requireExactlyOne(label, matches)
     return StravaMethodTarget(classDef, method)
 }
 
@@ -101,35 +121,57 @@ internal fun BytecodePatchContext.resolveStravaField(
     return StravaFieldTarget(classDef, field)
 }
 
-internal data class StravaLiteralClassTarget(
+internal data class StravaStaticSelfFieldTarget(
     val classDef: ClassDef,
+    val field: Field,
 )
 
-internal fun BytecodePatchContext.resolveStravaClassWithLiteral(
-    label: String,
+internal fun findStravaStaticSelfFieldMatches(
+    classDefs: Iterable<ClassDef>,
     classTypes: Set<String>,
     literal: String,
-): StravaLiteralClassTarget {
-    val matches = ArrayList<ClassDef>()
+): List<Pair<ClassDef, Field>> {
+    val matches = ArrayList<Pair<ClassDef, Field>>()
 
-    classDefForEach { classDef ->
-        if (classDef.type !in classTypes) return@classDefForEach
+    classDefs.forEach { classDef ->
+        if (classDef.type !in classTypes) return@forEach
         val containsLiteral = classDef.methods.any { method ->
             method.implementation?.instructions?.any { instruction ->
                 (instruction as? ReferenceInstruction)?.reference is StringReference &&
                     (instruction.reference as StringReference).string == literal
             } == true
         }
-        if (containsLiteral) matches += classDef
+        if (!containsLiteral) return@forEach
+
+        classDef.fields
+            .filter { field ->
+                field.name == "a" &&
+                    field.type == classDef.type &&
+                    AccessFlags.STATIC.isSet(field.accessFlags)
+            }
+            .forEach { field -> matches += classDef to field }
     }
 
-    if (matches.size != 1) {
-        throw PatchException(
-            "$label resolved to ${matches.size} classes; expected exactly one.",
+    return matches
+}
+
+internal fun BytecodePatchContext.resolveStravaStaticSelfFieldWithLiteral(
+    label: String,
+    classTypes: Set<String>,
+    literal: String,
+): StravaStaticSelfFieldTarget {
+    val matches = ArrayList<Pair<ClassDef, Field>>()
+
+    classDefForEach { classDef ->
+        matches += findStravaStaticSelfFieldMatches(
+            classDefs = listOf(classDef),
+            classTypes = classTypes,
+            literal = literal,
         )
     }
 
-    return StravaLiteralClassTarget(matches.single())
+    val (classDef, field) = requireExactlyOne(label, matches)
+    return StravaStaticSelfFieldTarget(classDef, field)
 }
 
 internal object StravaTargets {

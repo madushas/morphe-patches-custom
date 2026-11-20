@@ -713,7 +713,7 @@ val removeDataPeekUpsellPatch = bytecodePatch(
                 StravaTargets.raceRepository,
             ),
         )
-        val coroutineMarker = resolveStravaClassWithLiteral(
+        val coroutineMarker = resolveStravaStaticSelfFieldWithLiteral(
             "Strava coroutine marker",
             StravaTargets.coroutineMarkerClasses,
             literal = "COROUTINE_SUSPENDED",
@@ -733,7 +733,7 @@ val removeDataPeekUpsellPatch = bytecodePatch(
                 invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
                 move-result v0
                 if-eqz v0, :morphe_show
-                sget-object v0, ${coroutineMarker.classDef.type}->a:${coroutineMarker.classDef.type}
+                sget-object v0, ${coroutineMarker.classDef.type}->${coroutineMarker.field.name}:${coroutineMarker.field.type}
                 return-object v0
             """.trimIndent()
             addInstructionsWithLabels(
