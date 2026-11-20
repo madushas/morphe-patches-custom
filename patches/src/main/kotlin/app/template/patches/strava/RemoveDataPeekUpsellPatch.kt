@@ -163,6 +163,93 @@ private const val MODULE_GATE_SMALI = """
     const/4 v3, 0x1
     :morphe_p7
 
+    # ── Ad predicate (v5, 2026-11-17) ────────────────────────────────────────
+    # Sponsored/ad module types are a SEPARATE delivery class from upsells (they do
+    # not contain "upsell"), so the v4 predicate let them through. Measured type
+    # strings in 486.9: "sponsored-video-android" (SPONSORED_VIDEO_ANDROID enum entry,
+    # Lcu6 implements Lvrg), "ss-60d-promo-26*", "settings-samsung-watch-promo", plus
+    # DFP/native-ad slot code (Ldfp;). Tokens are chosen to avoid false positives on
+    # legit types ("load-instrumentation" etc.): never a bare "ad" substring.
+    const-string v2, "sponsored"
+    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v2
+    if-eqz v2, :morphe_p8
+    const/4 v3, 0x1
+    :morphe_p8
+    const-string v2, "promoted"
+    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v2
+    if-eqz v2, :morphe_p9
+    const/4 v3, 0x1
+    :morphe_p9
+    const-string v2, "advertisement"
+    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v2
+    if-eqz v2, :morphe_p10
+    const/4 v3, 0x1
+    :morphe_p10
+    const-string v2, "feed-ad"
+    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v2
+    if-eqz v2, :morphe_p11
+    const/4 v3, 0x1
+    :morphe_p11
+    const-string v2, "native-ad"
+    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v2
+    if-eqz v2, :morphe_p12
+    const/4 v3, 0x1
+    :morphe_p12
+    const-string v2, "dfp"
+    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v2
+    if-eqz v2, :morphe_p13
+    const/4 v3, 0x1
+    :morphe_p13
+    const-string v2, "promo"
+    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v2
+    if-eqz v2, :morphe_p14
+    const/4 v3, 0x1
+    :morphe_p14
+
+    # ── v6 (2026-11-18) — banners the user reported still showing ────────────
+    # "Your predictions are ready" = prediction-deepdive-android /
+    # sm-performance-predictions / *performance-predictions*; "See how far
+    # you've come" = year-in-sport recap family (year-in-sport, yis-*,
+    # mega-share-sheet-yis-android, recap-*). The v5 tokens missed the bare
+    # "year-in-sport", "yis" and "prediction" substrings.
+    const-string v2, "prediction"
+    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v2
+    if-eqz v2, :morphe_p15
+    const/4 v3, 0x1
+    :morphe_p15
+    const-string v2, "year-in-sport"
+    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v2
+    if-eqz v2, :morphe_p16
+    const/4 v3, 0x1
+    :morphe_p16
+    const-string v2, "yis"
+    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v2
+    if-eqz v2, :morphe_p17
+    const/4 v3, 0x1
+    :morphe_p17
+    const-string v2, "recap"
+    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v2
+    if-eqz v2, :morphe_p18
+    const/4 v3, 0x1
+    :morphe_p18
+    const-string v2, "mega-share"
+    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v2
+    if-eqz v2, :morphe_p19
+    const/4 v3, 0x1
+    :morphe_p19
+
     # Per-type user override: morphe.hide.<type> (default = predicate result).
     new-instance v4, Ljava/lang/StringBuilder;
     const-string v2, "morphe.hide."
