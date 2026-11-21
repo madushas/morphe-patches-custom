@@ -35,3 +35,21 @@ val AdidasAdjustOnResumeFingerprint = Fingerprint(
     returnType = "V",
     parameters = emptyList(),
 )
+
+/**
+ * `RuntasticCommonTracker` (`Lgg/k;`) — the app's single funnel into Adjust/Firebase.
+ * Its `void` track methods are `a(String,String)`, `b(String,Map)`, `c(Context,String,String)`,
+ * `d(Bundle,String)`, `e(Context,Map,String,String)`, `g(Context,String)`.
+ *
+ * No-op'ing them is REQUIRED, not just telemetry hygiene: on 14.4.0 with PairIP's startup VM
+ * killed, `c(...)` reaches a PairIP-holder `lateinit` property (`featureFlagEnabled`) and the
+ * app crashes with `IllegalStateException: Property featureFlagEnabled should be initialized
+ * before get` the moment data loads (measured on-device 2026-11-17, stack:
+ * gg.k.c → gg.a$a.a → Zz.b.a). Killing the tracker at this chokepoint removes the crash path.
+ */
+val AdidasCommonTrackerFingerprint = Fingerprint(
+    definingClass = "Lgg/k;",
+    name = "c",
+    returnType = "V",
+    parameters = listOf("Landroid/content/Context;", "Ljava/lang/String;", "Ljava/lang/String;"),
+)

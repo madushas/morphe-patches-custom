@@ -1,7 +1,9 @@
 package app.template.patches.adidas.pairip
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.removeInstructions
 import app.morphe.patcher.patch.BytecodePatchContext
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.template.patches.shared.Constants.ADIDAS_RUNNING_COMPATIBILITY
@@ -14,6 +16,11 @@ import app.template.patches.shared.restorePairIpHolders
 import app.template.patches.shared.returnEarly
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+
+private const val SPOOF = "Lapp/template/extension/extension/PairIpSpoof;"
 
 /** Local-verdict methods that must report success for a re-signed build to pass. */
 private val BOOLEAN_PASS_METHODS = setOf(
@@ -149,6 +156,12 @@ val adidasBypassPairIpPatch = bytecodePatch(
         adidasPairIpAbortBypassPatch,
     )
 
+    // Merges PairIpSpoof + SpoofPackageManager (the context shield the 14.12.x branch
+    // wires into VMRunner's two context sources) from the extension module. Without
+    // this the patched dex calls a class that does not exist -> NoClassDefFoundError
+    // at the first wrap() call.
+    extendWith("extensions/extension.mpe")
+
     execute {
         when {
             packageMetadata.versionName.startsWith("14.4") -> {
@@ -188,6 +201,7 @@ val adidasBypassPairIpPatch = bytecodePatch(
 private fun BytecodePatchContext.keepPairIpVmAliveAndNeutraliseLicence() {
     val lic = "Lcom/pairip/licensecheck/LicenseClient;"
     val trial = "Lcom/pairip/licensecheck/LicenseClient\$LicenseCheckState;"
+    val vm = "Lcom/pairip/VMRunner;"
 
     // ---- Pass 1: generic verdict sweep over all Lcom/pairip/* classes --------------
     // ClassDef instruction lists are one-shot iterables: collect candidates in a single
@@ -290,6 +304,137 @@ private fun BytecodePatchContext.keepPairIpVmAliveAndNeutraliseLicence() {
             const/4 v0, 0x0
             sput-boolean v0, $lic->repeatedCheckEnabled:Z
         """.trimIndent())
+
+    // ---- Pass 3: give the VM a shielded view of the app ----------------------------
+    //
+    // Device proof (2026-11-21): re-sign-only, alt-key-signed and stamp-grafted builds
+    // all die with the same poison constant 0x47bbd4133bb50001, and the dex proves the
+    // VM reads its world through the Context handed to VMRunner.setContext:
+    //  - programs: openBaseApk() -> apkPath / class-resource / getApplicationInfo().sourceDir,
+    //  - everything else: whatever the check program resolves via that context's
+    //    PackageManager (hasSigningCertificate etc. - framework-side verdicts that no
+    //    parcel-level hook can reach).
+    //
+    // So every Context the VM can receive is wrapped by PairIpSpoof.wrap():
+    //  * the attachBaseContext one (the real base context), and
+    //  * the InitContextProvider one (VMRunner.invoke falls back to it when context is
+    //    null - which is exactly the state during the startup program, because <clinit>
+    //    runs before attachBaseContext).
+    // The shield fakes the verdicts no re-signed build can pass honestly
+    // (hasSigningCertificate/checkSignatures) and redirects getApplicationInfo().sourceDir
+    // to the pristine original when it has been seeded into filesDir (tryOpen() tolerates
+    // a missing seed, so this degrades to the stock behaviour).
+
+    // 3a. attachBaseContext: wrap before setContext. Rebuilt in full so register usage
+    // stays within the original .locals 0 (p1 is reused as the wrapped-context slot;
+    // verifyIntegrity/checkLicense are no-ops at this point and drop out).
+    mutableClassDefByOrNull("Lcom/pairip/application/Application;")
+        ?.methods?.firstOrNull { it.name == "attachBaseContext" }
+        ?.apply {
+            clearBody()
+            addInstructions(
+                0,
+                """
+                invoke-static {p1}, $SPOOF->wrap(Landroid/content/Context;)Landroid/content/Context;
+                move-result-object p1
+                invoke-super {p0, p1}, Lcom/pairip/application/Application;->attachBaseContext(Landroid/content/Context;)V
+                invoke-static {p1}, $vm->setContext(Landroid/content/Context;)V
+                return-void
+                """.trimIndent(),
+            )
+        }
+
+    // 3a2. InitContextProvider.tryToCreateContextForBindingApp: wrap the return value
+    // at the source, so reflection-based callers (the check program can invoke it via
+    // JNI) also receive the shield instead of a raw ContextImpl.
+    mutableClassDefByOrNull("Lcom/pairip/InitContextProvider;")
+        ?.methods?.firstOrNull { it.name == "tryToCreateContextForBindingApp" }
+        ?.apply {
+            val impl = implementation ?: throw PatchException("InitContextProvider has no implementation")
+            val retIdx = impl.instructions.indexOfFirst { it.opcode == com.android.tools.smali.dexlib2.Opcode.RETURN_OBJECT }
+            if (retIdx < 0) throw PatchException("InitContextProvider: no return-object found")
+            val retReg = (impl.instructions[retIdx] as OneRegisterInstruction).registerA
+            impl.removeInstructions(retIdx, 1)
+            addInstructions(
+                retIdx,
+                """
+                invoke-static {v$retReg}, $SPOOF->wrap(Landroid/content/Context;)Landroid/content/Context;
+                move-result-object v$retReg
+                return-object v$retReg
+                """.trimIndent(),
+            )
+        }
+
+    // 3b. VMRunner.invoke: wrap the InitContextProvider fallback (context == null).
+    val invokeMethod = mutableClassDefByOrNull(vm)?.methods?.firstOrNull { it.name == "invoke" }
+    if (invokeMethod != null) {
+        val impl = invokeMethod.implementation ?: throw PatchException("VMRunner.invoke has no implementation")
+        val initCallIdx = impl.instructions.indexOfFirst {
+            (it as? ReferenceInstruction)?.reference.let { r ->
+                r is MethodReference && r.definingClass == "Lcom/pairip/InitContextProvider;" &&
+                    r.name == "tryToCreateContextForBindingApp"
+            }
+        }
+        if (initCallIdx >= 0) {
+            // tryToCreate (i) -> move-result-object vX (i+1) -> setContext (i+2)
+            val moveReg = (impl.instructions[initCallIdx + 1] as OneRegisterInstruction).registerA
+            val setResultIdx = initCallIdx + 2
+            impl.removeInstructions(setResultIdx, 1)
+            invokeMethod.addInstructions(
+                setResultIdx,
+                """
+                invoke-static {v$moveReg}, $SPOOF->wrap(Landroid/content/Context;)Landroid/content/Context;
+                move-result-object v$moveReg
+                invoke-static {v$moveReg}, $vm->setContext(Landroid/content/Context;)V
+                """.trimIndent(),
+            )
+        }
+    }
+
+    // 3c. Seed the VM's program source with the pristine original when present.
+    // openBaseApk() consults the static `apkPath` field FIRST; tryOpen() returns null
+    // for a missing file and falls back to the stock path, so an absent seed is safe.
+    // (Device-proven 2026-11-22: this is NOT sufficient on its own - the startup
+    // program also binds the file to the RUNNING dexes, so any dex edit stays fatal.
+    // Kept because it is correct and free for future full-VM targets.)
+    mutableClassDefByOrNull(vm)?.methods?.firstOrNull { it.name == "<clinit>" }
+        ?.apply {
+            clearBody()
+            addInstructions(0, """
+                const-string v0, "/data/data/com.runtastic.android/files/pairip-original.apk"
+                sput-object v0, $vm->apkPath:Ljava/lang/String;
+                const-string v0, "pairipcore"
+                invoke-static {v0}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
+                return-void
+            """.trimIndent())
+        }
+
+    // 3d. Close the remaining VMRunner-internal APK routes: the check program can call
+    // these helpers directly via JNI (JNI ignores access modifiers), and each of them
+    // resolves the REAL installed APK.
+    val seed = "/data/data/com.runtastic.android/files/pairip-original.apk"
+
+    mutableClassDefByOrNull(vm)?.methods
+        ?.firstOrNull { it.name == "getApkPathFromResource" }
+        ?.apply {
+            clearBody()
+            addInstructions(0, "const-string v0, \"$seed\"\nreturn-object v0")
+        }
+
+    mutableClassDefByOrNull(vm)?.methods
+        ?.firstOrNull { it.name == "getApkFromContextPath" }
+        ?.apply {
+            clearBody()
+            addInstructions(
+                0,
+                """
+                const-string v0, "$seed"
+                invoke-static {v0}, $vm->tryOpen(Ljava/lang/String;)Ljava/util/zip/ZipFile;
+                move-result-object v0
+                return-object v0
+                """.trimIndent(),
+            )
+        }
 }
 
 /**

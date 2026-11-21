@@ -328,3 +328,67 @@ caught one verdict the old per-class lists missed (`isLocalCheckPassed`) and mak
 patch robust against PairIP renaming its classes. Pass 2 keeps the adidas-specific
 paywall/exit/retry kills (LicenseV2 + custom trial), which the verdict-only community
 patches do not cover. Fail-closed: fewer than four neutralised verdicts aborts the patch.
+
+---
+
+## 2026-11-22 — 14.12.1 is unpatchable at app level (device-proven); dropped from targets
+
+The 14.12.1 work went all the way to the TLS-connected device (Lenovo, Android 15). The
+patch set itself is complete and verified statically — verdict sweep 5/5, tracker sinks
+6/6, native abort stub rewritten (3 bytes), context shield (PairIpSpoof + generated
+94-method PackageManager delegator) wired into both VM context sources, string holders
+baked 33/33 — but the app still dies at launch with a deterministic poison-pointer
+SIGSEGV (`fault addr 0x47bbd4133bb50001`, PC in a `std::string` append inside
+libpairipcore.so, 1-2 s after launch).
+
+### The evidence chain (every step a separate installed build)
+
+| # | Build | Result | Proves |
+|---|-------|--------|--------|
+| 1 | all adidas patches | poison | the crash is in the VM, not our patches |
+| 2 | **re-sign only** (zero patches, original dexes) | poison | the check verifies the APK's signature **cryptographically** (alt key fails) |
+| 3 | alt keystore | poison | not tied to Morphe's key |
+| 4 | `stamp-cert-sha256` grafted back | poison | not the missing SourceStamp file |
+| 5 | `PackageInfo.CREATOR` spoof (GET_SIGNATURES + SigningInfo) | poison | the check doesn't consult the parcel path |
+| 6 | installer-source hooks | poison | not the installer record (at dex level) |
+| 7 | **pristine original as seed** + PM/installer fakes | poison | the check binds the file to the **running dexes** |
+| 8 | **spliced seed** (patched dexes + original v3 signing block) | poison | ditto: file↔runtime dex mismatch |
+| 9 | morphe with zero patches | dexes byte-identical 7/7 (resources/manifest recompiled) | dex-level zero-change is possible |
+
+The startup program runs ~260 ms after the VM programs load, opens the *real*
+`/data/app/.../base.apk` through libjavacore (proven with an LD_PRELOAD GOT hook that
+logged the open), and its verdict is data: on failure the VM substitutes a poison
+object whose use as a string is the SIGSEGV. `libpairipcore.so` has **no** file-read
+imports (only dlopen/dlsym/opendir) — every integrity input reaches it through JNI.
+
+Conclusion: the check requires (a) a cryptographically valid original signature and
+(b) running dexes identical to the file it reads. (a) needs the developer key; (b)
+forbids every dex edit. Together they make 14.12.1 unpatchable without breaking the
+VM — and the VM cannot be killed either (Application.onCreate/DI are VM-only).
+**14.12.1 is removed from the compatibility targets; 14.4.0 (method extraction) stays
+the device-verified target.**
+
+### What was built anyway (kept in the tree)
+
+* `BypassPairIpPatch` 14.12.x branch: VM-alive + generic verdict sweep + context shield
+  (attachBaseContext, InitContextProvider return, VMRunner.invoke fallback) +
+  `apkPath` seed + VMRunner-internal route closures. Correct design for any future
+  full-VM target whose check is signature-only.
+* `PairIpAbortBypassPatch`: 3-byte `abort@plt` → `ret` (verified in every produced APK).
+* `adidas debuggable (diagnostic)` patch (default=false).
+* `PairIpSpoof`/`SpoofPackageManager` extension classes (94-method delegator, faked
+  `hasSigningCertificate`/`checkSignatures`/`getInstallSourceInfo`/`getInstallerPackageName`,
+  sourceDir redirect).
+* `/tmp` scratch: `seedhook/gotseed.c` (runtime GOT hook, DT_NEEDED injector),
+  seed-splice tooling — reusable for future PairIP fights.
+
+### Notes for future full-VM PairIP targets
+
+* This ZTE device **filters Log.i** — debug with Log.e.
+* The PM does not extract `wrap.sh` from `lib/` (it is read from the APK for debuggable
+  apps only at wrap time — but LD_PRELOAD via wrap.sh loads before ART, which breaks
+  ART's own dex reads unless the dexes are byte-identical).
+* A DT_NEEDED-injected dependency of libpairipcore.so loads fine, but its constructor
+  never ran on this device (cause unknown; INIT_ARRAY correctly relocated).
+* The morphe `extendWith("extensions/extension.mpe")` merge is required for any patch
+  referencing extension classes — without it the dex calls a class that is absent.

@@ -132,21 +132,15 @@ object Constants {
             // and resources/adidas40/depairip_methods.tsv). Verified on device: boots to the
             // real OnboardingActivity, 0 fatals, dark mode active.
             //
-            // 14.12.1 runs the PairIP **full VM**: Application.onCreate / DI setup were
-            // virtualized, so those bodies do not exist in the DEX and the VM has to stay
-            // alive. The patch that supports it keeps VMRunner running, neutralises the
-            // Java licence/signature surface and rewrites libpairipcore.so's abort stub so
-            // the VM's integrity check can no longer kill the process. See
-            // patches/adidas/pairip/BypassPairIpPatch.kt for the full map.
+            // 14.12.1 runs the PairIP **full VM** and is UNPATCHABLE at app level — removed
+            // from the targets (device-proven 2026-11-22): its startup program verifies
+            // (a) the APK's own signature cryptographically AND (b) that the running dexes
+            // match the file it reads, so ANY dex edit is fatal regardless of what the file
+            // check sees. Full evidence chain in docs/adidas.md § 2026-11-22.
             AppTarget(
                 version = "14.4.0",
                 versionCodes = mapOf(SupportedAbi.ARM64_V8A to 2026011603),
                 minSdk = 28,
-            ),
-            AppTarget(
-                version = "14.12.1",
-                versionCodes = mapOf(SupportedAbi.ARM64_V8A to 2026110512),
-                minSdk = 29,
             ),
         )
     )
