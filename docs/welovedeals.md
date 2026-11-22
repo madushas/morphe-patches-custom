@@ -156,3 +156,26 @@ Behavioural confirmation with a real logged-in session (the campaign device with
 persisted login dropped off adb mid-session; reconnect and walk into a gated action —
 the paywall slide-up should no longer appear). Server-side checks (vendor redemption
 codes, payment endpoints) remain server-gated by design.
+
+### Redeem-gate anatomy (second blutter pass)
+
+The redeem screen's gate is a two-part state machine in
+`_RedeemScreennState::build`'s redeem closure (`0x58ee24`):
+
+1. pre-check: `tbnz w1, #4` on a captured-provider bool (`false` → paywall slide-up);
+2. a switch on a redemption-state int (`0` = fetch via `setState`, `1` =
+   `_confirmRedemption`, `2` = `_finalizeRedemption`, default = slide-up) — matching
+   `DealRedemption.state` / `RedemptionStatus` ("reserved_at", branch codes).
+
+The five `SubscriptionFunctions` booleans (field_23/2b/33/3b/43, all init `false`) are
+loading/validation flags — field_2b specifically is the *referral validation in
+progress* flag (`validateReferralCode` sets it true then false with "Please sign in to
+use a referral code."), **not** the subscription gate. The pre-check bool's exact class
+needs the closure-context chain resolved with live state (the context is captured in
+`build` at `0x58e508`, but the slot is reused; static tracing alone is ambiguous).
+
+Device test protocol when the Lenovo rejoins adb: open any deal → Redeem → if the
+slide-up still appears, the pre-check bool is per-location/per-coupon state rather
+than `User.has_active_subscription`; then hook the closure (blutter_frida.js) or
+re-trace with the live object graph. `User.has_active_subscription` remains the
+primary entitlement (patched at both parse sites; every session refresh re-applies it).
