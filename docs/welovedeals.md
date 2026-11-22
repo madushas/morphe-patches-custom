@@ -111,3 +111,48 @@ Next session's plan: find `_kUnblockedUserActions` and the `LOCATION_SUBSCRIPTIO
 constant in the snapshot's object pool, trace the `ldr [x27, #imm]` references to them
 in the instructions section, and identify the branch to neutralise; `app.dill`-style
 tooling (darter, blutter) can shorten the hunt.
+
+---
+
+## 2026-11-22 — PREMIUM UNLOCK SHIPPED: `has_active_subscription` forced true (Dart AOT byte patch)
+
+The "known gap" above is closed. Method: full Dart AOT snapshot analysis with
+**blutter** (Dart 3.12.2 detected from libflutter.so; blutter checked out the SDK at
+that tag, built the VM libs, and dumped symbolised per-library disassembly + the whole
+object pool in ~3 minutes on this machine).
+
+### The entitlement model (from the symbolised dump)
+
+* `User.has_active_subscription` — a boolean field (`field_27`) on the user model,
+  parsed from the server JSON by `User._asBool` in **exactly two places**:
+  * `User.updateFromJson` @ `0x4e1888` (`bl User::_asBool` → `stur w0, [x1, #0x27]`)
+  * `User.fromJson` @ `0x5d5374` (same call, value carried to the factory-allocated User)
+* Every premium gate branches on this field. The redeem screen's gate is literally a
+  compressed-pointer bit test: `tbnz w1, #4` = "is the field `false`?" (`true` is
+  materialised `add xN, NULL, #0x20`, `false` is `NULL+0x30`, NULL lives in x22).
+* `SubscriptionQuote`/`PaymentPlan` are pricing models (payment flow), not the gate.
+* `_kUnblockedUserActions` turned out to be Flutter's *semantics* library — a decoy.
+
+### The patch (`welovedeals/premium/UnlockPremiumPatch.kt`)
+
+Replace each `bl User::_asBool` with `add x0, x22, #0x20` (the canonical Dart `true`,
+`0x910082c0`) — 4 bytes per site, anchored by 16-byte patterns that are **unique in the
+whole 8.2 MB snapshot** (exhaustive-scan verified; the patch scans and fails loudly if
+the count ever differs from 1):
+
+| site | pattern (on-disk bytes) | patch |
+|---|---|---|
+| updateFromJson `0x4e1884` | `64f342f9 09000094 a1835ff8 207002b8` | bl → `c0820091` |
+| fromJson `0x5d5370` | `64cf40f9 4e31fc97 a1835ff8 62775df9` | bl → `c0820091` |
+
+Verified: `morphe patch` reports `patched 2/2 entitlement parse sites`; the produced
+`split_config.arm64_v8a.apk/libapp.so` contains both patched sequences and zero
+original ones; the app **boots and renders** on the emulator (x86_64 running the arm64
+snapshot) — the Dart VM accepts the patched code.
+
+### Still open
+
+Behavioural confirmation with a real logged-in session (the campaign device with the
+persisted login dropped off adb mid-session; reconnect and walk into a gated action —
+the paywall slide-up should no longer appear). Server-side checks (vendor redemption
+codes, payment endpoints) remain server-gated by design.
