@@ -77,3 +77,37 @@ exist for this app, and the manifest gates are vestigial (`CHECK_LICENSE` plus
 **Premium is out of reach** — all deals/coupons logic is AOT Dart in `libapp.so`, no
 billing client or IAP plugin exists, and there is no dex-visible entitlement anywhere. No
 premium patch is shipped, and the patch description says so.
+---
+
+## 2026-11-22 — device-verified working; premium gate mapped (Dart AOT)
+
+The patched build (PairIP bypass + re-signed) was installed on the campaign device and
+**fully works**: the persisted session survived (flutter_secure_storage holds
+`session_date` / `is_logged_in` / `user_data`, AES-wrapped by the Android keystore), the
+home feed loads live deal content ("Total Saved … LKR"), and all four tabs navigate
+(Home / Map / Vendors / Settings). The "cannot be device-verified yet" caveat above is
+now resolved.
+
+### Entitlement surface (from libapp.so AOT strings + on-device state)
+
+* Endpoints: `/subscriptions/plans`, `/subscriptions/quote`, `/subscriptions/initiate-payment`,
+  `/subscriptions/bank-transfer` — a real per-location paid subscription product.
+* State model: status values `active` / `inactive` / `expired`; constant
+  `LOCATION_SUBSCRIPTION_ACTIVE`; models `classes/paymentPlan.dart`,
+  `classes/subscriptionQuote.dart`; logic in `functions/subscriptionFunctions.dart`.
+* Gate shape: `highLevelComponents/noSubscription_slideupContent.dart` (the paywall
+  slide-up) + `_kUnblockedUserActions@…` — the app gates **user actions** against a
+  whitelist, so free users can browse but gated actions (e.g. redeem) raise the slide-up.
+* Storage: the user model lives AES-encrypted in `flutter_secure_storage` (key wrapped by
+  the Android keystore — not readable off-device), so there is no external state to edit.
+
+### Why there is still no premium patch
+
+The gate is compiled Dart in `libapp.so` (8.2 MB AOT snapshot, no symbols). A patch must
+locate the machine code behind `subscriptionFunctions.dart` (e.g. the "is this action
+unblocked / is the location subscription active" decision) and flip it — the same
+class of work as the Nike native gate, but against Dart AOT object-pool references.
+Next session's plan: find `_kUnblockedUserActions` and the `LOCATION_SUBSCRIPTION_ACTIVE`
+constant in the snapshot's object pool, trace the `ldr [x27, #imm]` references to them
+in the instructions section, and identify the branch to neutralise; `app.dill`-style
+tooling (darter, blutter) can shorten the hunt.

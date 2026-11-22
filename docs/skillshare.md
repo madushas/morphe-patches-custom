@@ -91,8 +91,96 @@ classes the app bundles reference Kotlin compiler internals that are absent at r
 Those are artifacts of the original build, not of this patch, and no other verifier
 findings appear.
 
-## Known gap
+## Device verification (2026-11-20, physical Android 15)
 
-Premium playback is served by Skillshare's backend, so a device run with a free account
-is the only way to confirm what the server allows. That probe is deliberately not done
-yet — it needs a signed-in account, and it is the one remaining open question for this app.
+Device `LZ0A56LKDD8007166` (Z2473) running `/tmp/build/skillshare_patched.apk`, signed in
+profile "Madusha Sandaruwan". The question the section above left open — *is full-course
+playback obtainable?* — is now answered: **no, it is a server-side gate.**
+
+### Stream / download API paths (traced in `smali_classes2/...` of the decoded 5.4.81 APK)
+
+| Call | Signature | Path | id used |
+|---|---|---|---|
+| Play (local first) | `GetVideo.b(J)Single` → `CourseDownloadService.c(J)Maybe`, then `a(J)` | — | `VideoMetadata.id` |
+| Play (remote) | `video_metadata/Service.get(J)` → `Single<VideoUrls>` | `GET /sessions/{session_id}/stream` | `VideoMetadata.id` |
+| Per-lesson metadata | `CourseVideoMetadataApi$Service.show(I)` → `ShowResponse` | `GET /utility/video/metadata?class_sku=<I>` | `VideoMetadata.id` |
+| Download | `systemdownloader/AndroidDownloader.b(J, String, Z, String, String)J` | `GET {endpoint}sessions/{id}/download` | `VideoMetadata.id` |
+
+- `session_id` is a `J` long built by `int-to-long` from `VideoMetadata.id`
+  (`LocalVideoPresenter.smali` ~1027 and `GlobalCastPlayer.smali` 853-860 both read
+  `Lcom/skillshare/Skillshare/core_library/model/Video;->e:I` = `VideoMetadata.id`).
+  `videoHashedID` is **never** used to build a URL — only `Video.d` is read by
+  `BaseVideoPresenter.u(I)Z` for the auto-advance decision (below).
+- `VideoUrls.streams` (Gson `@SerializedName("streams")`) must contain **both** a `dash`
+  and an `hls` entry or `GetVideo$getRemote$1$1.invoke` throws
+  `Throwable("VideoURL API response missing dash or hls URL")` — an explicit, citable
+  client-side failure string.
+- `videoHashedIDCf` (`video_hashed_id_alt`) and `isCloudflareReady`
+  (`is_cloudflare_ready`) are read **only** by the Room DAO
+  (`core_library/data_source/video/download/VideoMetadataDao_Impl*`). The playback and
+  download paths never touch them, so there is **no Cloudflare media path** in this build
+  to exploit — media always comes from `/sessions/{id}/stream`.
+- Downloads use the *same* integer id: `CourseDownloadManager` builds
+  `DownloadQueueItem` with `c:J = VideoMetadata.id` and `d = "{parentClassSku}-{id}"`
+  (which is also the local filename prefix `skillshare-<n>-001.mp4` seen in
+  `/sdcard/Android/data/com.skillshare.Skillshare/files/Movies/`).
+
+### A/B probe (local files deleted so playback cannot be served from disk)
+
+Both downloads in `.../files/Movies/` were deleted (`skillshare-1389260458-001.mp4`
+27.8 MB complete, `skillshare-1607370408-001.mp4` 37.8 MB partial) so every tap had to
+resolve over the network. Results from `dumpsys audio` player events for uid 10529:
+
+| Tap | AudioTrack created | `event:started` | Outcome |
+|---|---|---|---|
+| 1. Trailer 2:31 | 13:47:32.102 | 13:47:36.725 (+1.8 s = network fetch) | format 44100 Hz / stereo → device 3 (speaker), played to 13:48:07.624 |
+| 3. How to Begin 13:17 | **none** | — | nothing plays; surface stays idle |
+| 2. Introduction 12:09 | **none** (after its local file was deleted) | — | nothing plays |
+| 2. Introduction 12:09, *with* its 37.8 MB local file present (13:06:27.733) | created | 13:06:28.423 (0.7 s) | played 78 s — **from the local file, not the network** |
+
+So the trailer streams from the server; a full-course lesson does not stream even though
+the app builds the same request with the same integer id. Earlier local-file playback was
+what previously looked like "lesson 2 works".
+
+**The failure is silent by design.** `LocalVideoPresenter` subscribes the stream Single
+with an error consumer that only reads `Throwable.getMessage()` and returns
+(`androidx/activity/compose/a.accept`, case `0x1c`, in `smali/androidx/…`), so a refused
+stream shows no toast, no dialog, no logcat line and no accessible-surface change — the
+player just sits blank. Sighted proof that the player really ran came from a screenshot
+(`vision-check`): a player surface with the course title card and no error text.
+
+### Second client gate found (does not explain the failure, but is real)
+
+`BaseVideoPresenter.u(I)Z` returns *true iff the video at index `i` has a non-empty
+`videoHashedID* (`Video.d` + `StringUtil.a(String)Z`). It is read by
+`LocalVideoPresenter.c(I)V` (the video-completed handler) and `BaseVideoPresenter.o()Z`,
+and it decides whether the player auto-advances to the next lesson (`r()V`). Consequence:
+after the patched trailer finishes, the client refuses to roll into lesson 2 **because
+lesson 2's `videoHashedID` is null** — a second, unpatched client-side effect of the
+withheld field. Forcing it would only enable auto-advance into a lesson that the server
+still refuses to stream, so it cannot restore playback.
+
+All remaining `isMember()Z` sites are already neutralised by the patch and are UI/flow
+gates only: `LessonsPresenter.smali` ~2057 (`if (!isMember && index != 0) →
+PlayState.g`, i.e. the "first lesson only" state), `CourseDetailsActivity$setupVideoPlayer$1.smali`
+~525 (fullscreen entry, `!isMember() && !course.isFree()`), `LessonsPresenter.j(Z)`
+(download gate). Between the lesson tap and the stream request there is **no** entitlement
+check: `CourseDetailsPresenter.c(IZ)` → `GetCourseForUser.a(I)` (a local Room read) →
+`CourseDetailsPresenter$load$2` → `CourseDetailsPresenter.e(Course,Z)` →
+`VideoPlayerInput(course, currentUser)` (stores fields only) →
+`ICourseVideoPlayer.e(VideoPlayerInput,Z)` → `VideoPlayerPresenter.s/u` →
+`LocalVideoPresenter` → `GetVideo.b(VideoMetadata.id)`.
+
+### Verdict
+
+**Full-course playback is not obtainable by any client patch.** The client already sends
+`GET /sessions/{VideoMetadata.id}/stream` for locked lessons (the id is an integer that is
+always present, so the "null id can't build the URL" hypothesis is disproven); the backend
+simply does not return playable `streams` for those lesson ids for this account, while it
+does for the trailer. The unpatched client-side work the patch does — `isMember()` and
+`isLocked()` — removes the paywall chrome, the tap refusal and the badge; the remaining
+block is the server's response, which `LocalVideoPresenter` swallows silently.
+
+Side effect of this probe: the two local download files listed above were deleted to force
+network playback. The "Download all" toggle is still on, so the course will re-download,
+but the download DB may report a stale "downloaded" state until it re-runs.

@@ -122,15 +122,6 @@
           ],
           "targets": [
             {
-              "version": "14.12.1",
-              "versionCodes": {
-                "ARM64_V8A": 2026110512
-              },
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
               "version": "14.4.0",
               "versionCodes": {
                 "ARM64_V8A": 2026011603
@@ -285,6 +276,74 @@
       "options": []
     },
     {
+      "name": "Change package name (clone beside the system app)",
+      "description": "Renames the app so the patched build installs beside the preinstalled Google app. Renames the package, the identifiers not covered by it (permissions/authorities that would otherwise collide with the system app), deep-link hosts and the launcher label. DEX class names are deliberately left unchanged. A clone loses the system search/assistant roles the original holds, and server-validated features (AI Pro) are unaffected.",
+      "default": false,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.googlequicksearchbox",
+          "name": "Google app (Gemini)",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053"
+          ],
+          "targets": [
+            {
+              "version": "17.74.20.ve.arm64",
+              "versionCodes": {
+                "ARM64_V8A": 301834626
+              },
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "googleAppPackageName",
+          "title": "Package name",
+          "description": "Package name for the cloned Google app.",
+          "required": true,
+          "type": "kotlin.String",
+          "default": "app.morphe.android.geminiquicksearchbox",
+          "values": null
+        },
+        {
+          "key": "googleAppName",
+          "title": "App name",
+          "description": "Launcher label for the cloned app.",
+          "required": true,
+          "type": "kotlin.String",
+          "default": "Gemini (patched)",
+          "values": null
+        },
+        {
+          "key": "updatePermissions",
+          "title": "Update permissions",
+          "description": "Rename the app's custom permissions. Required for installation (otherwise the system app already owns them).",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "updateProviders",
+          "title": "Update providers",
+          "description": "Rename the app's content-provider authorities. Required for installation (otherwise they collide with the system app).",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Chat button on profiles",
       "description": "Adds a 'Chat' entry to the profile screen's ⋯ menu: opens your conversation with that user when one exists, otherwise their profile (channels are server-created — no fake channel making).",
       "default": false,
@@ -393,40 +452,6 @@
           "values": null
         }
       ]
-    },
-    {
-      "name": "Disable AppCenter telemetry",
-      "description": "No-ops Microsoft AppCenter's SDK bootstrap (configureAndStartServices / startServices) so the bundled telemetry/crash SDK never initialises.",
-      "default": true,
-      "category": null,
-      "dependencies": [],
-      "compatiblePackages": [
-        {
-          "packageName": "com.microsoft.teams",
-          "name": "Microsoft Teams",
-          "description": null,
-          "apkFileType": "APKS",
-          "appIconColor": "#5059C9",
-          "signatures": [
-            "d49b848e0580370b89c4da712b8da7296782e866bcbfb58ccd873fd954725985"
-          ],
-          "targets": [
-            {
-              "version": "1416/1.0.0.2026202302",
-              "versionCodes": {
-                "ARM64_V8A": 2026202325,
-                "ARMEABI_V7A": 2026202325,
-                "X86_64": 2026202325,
-                "X86": 2026202325
-              },
-              "isExperimental": false,
-              "minSdk": 30,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
     },
     {
       "name": "Disable AppsFlyer",
@@ -706,6 +731,15 @@
       "options": []
     },
     {
+      "name": "Disable root checks (RootBeer)",
+      "description": "Forces the RootBeer library's detection methods to report a non-rooted device, for apps that use it to refuse to run. Only affects RootBeer; app-specific root checks are not covered.",
+      "default": false,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": null,
+      "options": []
+    },
+    {
       "name": "Disable security checks",
       "description": "Stops Hutch from refusing to run on rooted, adb-enabled, developer-options or emulator devices. The device-integrity probes (jail-monkey + react-native-device-info) all answer \"clean\".",
       "default": true,
@@ -788,15 +822,6 @@
             "08c2c1b48f633287e72f1f29f0fe664348b3fce4c12ddc8cafa66494268d9427"
           ],
           "targets": [
-            {
-              "version": "14.12.1",
-              "versionCodes": {
-                "ARM64_V8A": 2026110512
-              },
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
             {
               "version": "14.4.0",
               "versionCodes": {
@@ -927,7 +952,7 @@
     },
     {
       "name": "Disable trackers",
-      "description": "No-ops the Adjust SDK's event/lifecycle entry points so no attribution or analytics payload is buffered or sent.",
+      "description": "No-ops the Adjust SDK's event/lifecycle entry points and the app's common tracker funnel, so no analytics payload is built or sent — and the tracker path that crashed the app on data load (uninitialised PairIP flag) is never entered.",
       "default": true,
       "category": null,
       "dependencies": [],
@@ -942,15 +967,6 @@
             "08c2c1b48f633287e72f1f29f0fe664348b3fce4c12ddc8cafa66494268d9427"
           ],
           "targets": [
-            {
-              "version": "14.12.1",
-              "versionCodes": {
-                "ARM64_V8A": 2026110512
-              },
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
             {
               "version": "14.4.0",
               "versionCodes": {
@@ -1275,7 +1291,7 @@
     },
     {
       "name": "Enable dark mode",
-      "description": "Forces adidas Running into its built-in night theme (RtBaseTheme.Dark) by setting AppCompatDelegate night mode at app startup.",
+      "description": "Forces adidas Running into its built-in night theme (RtBaseTheme.Dark) by setting the app's night mode at startup through the platform UiModeManager.",
       "default": true,
       "category": null,
       "dependencies": [],
@@ -1290,15 +1306,6 @@
             "08c2c1b48f633287e72f1f29f0fe664348b3fce4c12ddc8cafa66494268d9427"
           ],
           "targets": [
-            {
-              "version": "14.12.1",
-              "versionCodes": {
-                "ARM64_V8A": 2026110512
-              },
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
             {
               "version": "14.4.0",
               "versionCodes": {
@@ -1683,6 +1690,40 @@
       "options": []
     },
     {
+      "name": "GmsCore support (Google sign-in)",
+      "description": "Fixes Google sign-in on the patched, re-signed build by routing Google Play Services through MicroG (GmsCore) and spoofing Fitbit's original package signature — the same approach the community uses for YouTube / YT Music / Google Photos. Requires MicroG installed and the 'Provide Original app certificate' patch. Works with classic Google Sign-In (which this app uses). Does not affect Credential Manager or Play Integrity checks, which are decided by Google's servers.",
+      "default": false,
+      "category": null,
+      "dependencies": [
+        "BytecodePatch",
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.fitbit.FitbitMobile",
+          "name": "Fitbit",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#00B0B9",
+          "signatures": [
+            "2cc914da5a849426c1b591e12f0a8adb042fa2feade3a4762845ce6bfadcf313"
+          ],
+          "targets": [
+            {
+              "version": "5.11.1.health-mobile-1104134730-1009077909",
+              "versionCodes": {
+                "ARM64_V8A": 1104134730
+              },
+              "isExperimental": false,
+              "minSdk": 30,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "GmsCore support (MicroG)",
       "description": "Routes Google Play Services calls through MicroG instead of real GPS.\n\nWorks for: Google apps (YouTube, Maps, News, Photos) and third-party apps using classic Google Sign-In (Android 13 and below).\n\nDoes not work for: Android 14+ Credential Manager sign-in (most modern third-party apps), Play Integrity / SafetyNet checks, or apps with custom auth.\n\nRequires MicroG RE installed. Apply with Original app certificate patch.",
       "default": false,
@@ -1877,6 +1918,52 @@
       "options": []
     },
     {
+      "name": "Nike obfuscator access-gate bypass",
+      "description": "Nike Run Club's libnike-obfuscator.so refuses to decrypt its client configuration when the APK is not signed with Nike's key, which breaks the OIDC login (accounts.nike.com answers HTTP 500). This patch forces the library's access gate to allow the transform in every ABI, so the OIDC client id decrypts correctly on re-signed builds.",
+      "default": true,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.nike.plusgps",
+          "name": "Nike Run Club",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#111111",
+          "signatures": [
+            "25512576dacc619bd925d1ea05a3e140311d31b0b853183abe1d9da8fd3f240f"
+          ],
+          "targets": [
+            {
+              "version": "4.80.0",
+              "versionCodes": {
+                "ARM64_V8A": 1717895889,
+                "ARMEABI_V7A": 1717895889,
+                "X86_64": 1717895889,
+                "X86": 1717895889
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "4.80.1",
+              "versionCodes": {
+                "ARM64_V8A": 1717921629,
+                "ARMEABI_V7A": 1717921629,
+                "X86_64": 1717921629,
+                "X86": 1717921629
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "No profile-visitor limit",
       "description": "Lifts Pdb's client-side cap of 3 profile-visitor views per hour (the 'slow down' sheet). Toggle: Pdb Extras → Limits → 'No profile-visitor limit'. The bytecode ships always-on and is inert until the switch is on.",
       "default": true,
@@ -1906,6 +1993,15 @@
           ]
         }
       ],
+      "options": []
+    },
+    {
+      "name": "Override certificate pinning",
+      "description": "Trusts user-installed certificate authorities and disables declarative pin-set enforcement, so a debugging proxy can intercept HTTPS traffic. Covers network-security-config pinning only; in-code pinning (e.g. OkHttp CertificatePinner) needs its own patch. Normal TLS validation is otherwise unchanged.",
+      "default": false,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": null,
       "options": []
     },
     {
@@ -2021,6 +2117,37 @@
       ]
     },
     {
+      "name": "Provide original certificate (Fitbit, rotated key)",
+      "description": "Seeds Fitbit's current (v3.1) Play signing certificate — 80637B39… — so patches that must present the app's real identity (GmsCore/MicroG Google sign-in) use the correct digest. The framework's own extraction returns the legacy rotated certificate, which breaks MicroG's signature spoof.",
+      "default": false,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.fitbit.FitbitMobile",
+          "name": "Fitbit",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#00B0B9",
+          "signatures": [
+            "2cc914da5a849426c1b591e12f0a8adb042fa2feade3a4762845ce6bfadcf313"
+          ],
+          "targets": [
+            {
+              "version": "5.11.1.health-mobile-1104134730-1009077909",
+              "versionCodes": {
+                "ARM64_V8A": 1104134730
+              },
+              "isExperimental": false,
+              "minSdk": 30,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Relocate runtime MMKV copy",
       "description": "Copies the bundled MMKV library to a fresh file name so a stale copy from another ABI can never be loaded (fixes emulator crashes; no effect on a clean device).",
       "default": false,
@@ -2102,15 +2229,6 @@
           ],
           "targets": [
             {
-              "version": "14.12.1",
-              "versionCodes": {
-                "ARM64_V8A": 2026110512
-              },
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
               "version": "14.4.0",
               "versionCodes": {
                 "ARM64_V8A": 2026011603
@@ -2182,6 +2300,40 @@
               },
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove ads",
+      "description": "Blocks Hutch's server-driven ads (the home banner carousel and the popup banner) by breaking their API routes in the Hermes bundle, so ad data is never fetched and the ad components render nothing. Hutch bundles no ad SDK; this covers the app's own ad delivery.",
+      "default": true,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.omobio.etisalatone",
+          "name": "Hutch",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#EE1C25",
+          "signatures": [
+            "76700e2a20bf441efba368d36e1cfc186c2ef30053e1c5ecb3fec6e32233459d"
+          ],
+          "targets": [
+            {
+              "version": "4.4.1",
+              "versionCodes": {
+                "ARM64_V8A": 400426001,
+                "ARMEABI_V7A": 400426001,
+                "X86_64": 400426001,
+                "X86": 400426001
+              },
+              "isExperimental": false,
+              "minSdk": 24,
               "description": null
             }
           ]
@@ -2368,40 +2520,6 @@
     },
     {
       "name": "Remove ads",
-      "description": "Microsoft Teams ships no ad SDK; this strips the advertising-ID, ad-services and install-referrer permissions and disables any ad-SDK init provider.",
-      "default": true,
-      "category": null,
-      "dependencies": [],
-      "compatiblePackages": [
-        {
-          "packageName": "com.microsoft.teams",
-          "name": "Microsoft Teams",
-          "description": null,
-          "apkFileType": "APKS",
-          "appIconColor": "#5059C9",
-          "signatures": [
-            "d49b848e0580370b89c4da712b8da7296782e866bcbfb58ccd873fd954725985"
-          ],
-          "targets": [
-            {
-              "version": "1416/1.0.0.2026202302",
-              "versionCodes": {
-                "ARM64_V8A": 2026202325,
-                "ARMEABI_V7A": 2026202325,
-                "X86_64": 2026202325,
-                "X86": 2026202325
-              },
-              "isExperimental": false,
-              "minSdk": 30,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Remove ads",
       "description": "Disables every ad-network component TextNow declares (Facebook Audience Network, Amazon APS/DTB) and strips the ad-ID / ad-services / install-referrer permissions.",
       "default": true,
       "category": null,
@@ -2433,6 +2551,106 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Remove privacy-sensitive permissions",
+      "description": "Strips selected capability permissions (notifications, camera, microphone, media/storage, location, contacts, calendar, nearby devices, sensors, installed-apps visibility) from the app's manifest. Off by default — disabling a permission the app needs breaks the feature that uses it.",
+      "default": false,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": null,
+      "options": [
+        {
+          "key": "stripNotifications",
+          "title": "Notifications",
+          "description": "android.permission.POST_NOTIFICATIONS",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "stripCamera",
+          "title": "Camera",
+          "description": "android.permission.CAMERA",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "stripMicrophone",
+          "title": "Microphone",
+          "description": "Record/capture audio permissions",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "stripMedia",
+          "title": "Media & storage",
+          "description": "External-storage and media read permissions",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "stripLocation",
+          "title": "Location",
+          "description": "Fine/coarse/background location",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "stripContacts",
+          "title": "Contacts & accounts",
+          "description": "Read/write contacts, GET_ACCOUNTS",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "stripCalendar",
+          "title": "Calendar",
+          "description": "Read/write calendar",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "stripNearby",
+          "title": "Nearby devices",
+          "description": "Bluetooth scan/connect, nearby WiFi, UWB",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "stripSensors",
+          "title": "Body sensors & activity",
+          "description": "Body sensors, activity recognition",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "stripInstalledApps",
+          "title": "Installed-apps visibility",
+          "description": "QUERY_ALL_PACKAGES",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        }
+      ]
     },
     {
       "name": "Remove telemetry",
@@ -2747,40 +2965,6 @@
               },
               "isExperimental": false,
               "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Unbloat (trim manifest)",
-      "description": "Removes the third-party launcher-badge permission zoo Teams declares (Samsung/HTC/Sony/Huawei/OPPO/badger), which only add manifest bulk.",
-      "default": true,
-      "category": null,
-      "dependencies": [],
-      "compatiblePackages": [
-        {
-          "packageName": "com.microsoft.teams",
-          "name": "Microsoft Teams",
-          "description": null,
-          "apkFileType": "APKS",
-          "appIconColor": "#5059C9",
-          "signatures": [
-            "d49b848e0580370b89c4da712b8da7296782e866bcbfb58ccd873fd954725985"
-          ],
-          "targets": [
-            {
-              "version": "1416/1.0.0.2026202302",
-              "versionCodes": {
-                "ARM64_V8A": 2026202325,
-                "ARMEABI_V7A": 2026202325,
-                "X86_64": 2026202325,
-                "X86": 2026202325
-              },
-              "isExperimental": false,
-              "minSdk": 30,
               "description": null
             }
           ]

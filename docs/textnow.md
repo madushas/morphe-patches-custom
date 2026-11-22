@@ -120,3 +120,26 @@ injected reference to it is a dangling field. The rule now enforced in the skill
 - The split bundle ships only `arm64-v8a` native libraries; device testing therefore used
   the emulator's ARM translation (the same route used for adidas). `x86_64`-only
   installation is not possible for the merged APK.
+
+## Why TextNow's Google/Facebook/email login are (mostly) not patchable — evidence (2026-11-14)
+
+**Google sign-in:** TextNow uses **Android 14 Credential Manager**, not classic Google
+Sign-In — the decoded build contains `androidx/credentials` (**259** files),
+`com.google.android.libraries.identity.googleid`, and
+`com.google.android.gms.auth.api.identity` (81). Credential Manager is validated against
+**Google's servers**; the MicroG/GmsCore spoofing technique that fixes classic sign-in
+(Fitbit, YouTube, YT Music, Google Photos) does **not** apply. This is the same class of
+wall as Microsoft Teams' Play Integrity check: no client-side patch can satisfy it.
+
+**Integrity:** the app loads the **Play Integrity API** and logs
+`Loading Play Integrity attestation … Integrity API error (-14)` on the emulator. A re-signed
+build on any device fails that verdict (the verdict is Google-signed and validated server-side).
+
+**Region:** TextNow's free-number service is **US/Canada-only**; signing in from outside is
+routinely refused with the generic "An error has occurred. We are having trouble performing
+your request." — which is also what an integrity failure looks like.
+
+**What *was* fixable and is fixed:** the Facebook **crash** (a provider we disabled), the
+in-app ad panel, and all ad/tracker SDKs (see above). To distinguish a region failure from an
+integrity failure on a real device: retry with a **US VPN** — if email login then works,
+region was the blocker; if it still fails, the re-sign/integrity wall is the cause.
