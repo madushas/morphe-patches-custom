@@ -80,14 +80,29 @@ private val BOOL_SITES = listOf(
 /** `add x0, x22, #0x20` — the Dart `true` singleton (x22 = NULL register). */
 private const val TRUE_INSTR = "c0820091"
 
+/**
+ * The redeem paywall gate itself: `tbnz w1, #4, #0x58ef3c` — "if the gate bool is
+ * `false`, jump to the paywall slide-up". The 12 surrounding bytes are unique in the
+ * snapshot; replacing the branch with `nop` (`d503201f`) makes the redeem flow run
+ * regardless of the two gate inputs (User.has_active_subscription and the redeem
+ * provider's data-ready flag), leaving only the server's own validation — which is
+ * where the check belongs.
+ */
+private val GATE_SITE = Triple(
+    // ldur w1,[r0,#0x2b]; add x1,x1,HEAP,lsl#32; tbnz w1,#4,#0x58ef3c
+    "41b042b821801c8be1042037",
+    "8",
+    "d503201f",
+)
+
 @Suppress("unused")
 val welovedealsUnlockPremiumPatch = rawResourcePatch(
     name = "Unlock premium",
     description = "Forces User.has_active_subscription to true in the Dart AOT snapshot " +
-        "(both JSON parse sites), which is the flag every premium gate in the app " +
-        "branches on - the redeem screen's paywall slide-up and gated deals/coupons. " +
-        "Vendor-issued redemption codes and anything the backend re-validates stay " +
-        "server-gated.",
+        "(both JSON parse sites), the flag every premium gate branches on, and NOPs the " +
+        "redeem paywall's own branch (tbnz on the gate bool at 0x58eea0) so the redeem " +
+        "flow always runs. Vendor-issued redemption codes and anything the backend " +
+        "re-validates stay server-gated.",
     default = true,
 ) {
     compatibleWith(WE_LOVE_DEALS_COMPATIBILITY)
@@ -98,20 +113,21 @@ val welovedealsUnlockPremiumPatch = rawResourcePatch(
         if (!target.exists()) return@execute
 
         var patched = 0
+        val total = BOOL_SITES.size + 1
         RandomAccessFile(target, "rw").use { raf ->
-            BOOL_SITES.forEach { site ->
-                val pattern = byteArrayOf(site.pattern)
-                val replacement = byteArrayOf(site.pattern).also {
-                    byteArrayOf(TRUE_INSTR).copyInto(it, 4)
-                }
-                val fileLen = raf.length()
-                val buf = ByteArray(pattern.size)
+            val fileLen = raf.length()
 
-                // scan the whole library for the unique pattern, patch the bl slot
+            // scan the whole library for the unique pattern, then patch at `slotOffset`
+            fun patchOnce(description: String, patternHex: String, slotOffset: Int, newHex: String) {
+                val pattern = byteArrayOf(patternHex)
+                val replacement = byteArrayOf(patternHex).also {
+                    byteArrayOf(newHex).copyInto(it, slotOffset)
+                }
                 var offset = 0L
                 var found = 0
                 while (offset + pattern.size <= fileLen) {
                     raf.seek(offset)
+                    val buf = ByteArray(pattern.size)
                     raf.readFully(buf)
                     if (buf.contentEquals(pattern)) {
                         raf.seek(offset)
@@ -120,16 +136,19 @@ val welovedealsUnlockPremiumPatch = rawResourcePatch(
                     }
                     offset += 1
                 }
-                if (found != 1) {
-                    throw IllegalStateException(
-                        "We Love Deals ${site.description}: expected exactly 1 match for " +
-                            "${site.pattern}, found $found — snapshot layout changed, " +
-                            "re-run blutter and refresh the pattern",
-                    )
+                check(found == 1) {
+                    "We Love Deals $description: expected exactly 1 match for $patternHex, " +
+                        "found $found — snapshot layout changed, re-run blutter and refresh the pattern"
                 }
                 patched++
             }
+
+            BOOL_SITES.forEach { site ->
+                patchOnce(site.description, site.pattern, 4, TRUE_INSTR)
+            }
+            val (gatePattern, slotHex, nopHex) = GATE_SITE
+            patchOnce("redeem paywall gate branch", gatePattern, slotHex.toInt(), nopHex)
         }
-        println("[We Love Deals premium] patched $patched/${BOOL_SITES.size} entitlement parse sites")
+        println("[We Love Deals premium] patched $patched/$total sites (2 entitlement parses + paywall gate)")
     }
 }
