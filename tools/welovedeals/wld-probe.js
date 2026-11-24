@@ -29,6 +29,17 @@ const base = libapp.base;
 const HEAP_MASK = ptr("0xffff00000000");
 const OFF_STATIC_SLOT = 0x1e00; // field_table_values offset of the static under test
 
+// ---- logging: console (while attached) + android.util.Log (survives detach) ------
+function plog(line) {
+  console.log(line);
+  try {
+    Java.perform(() => {
+      const Log = Java.use("android.util.Log");
+      Log.i("WLD-PROBE", line);
+    });
+  } catch (_) { /* Java bridge not available in this script */ }
+}
+
 // ---- Dart helpers ----------------------------------------------------------------
 function decompress(anyHeapObj, word) { return anyHeapObj.and(HEAP_MASK).add(word); }
 function classId(obj) { return obj.readU32().shiftRight(12).and(0xfffff); }
@@ -248,7 +259,7 @@ function hookEntitlement(name, where) {
   Interceptor.attach(base.add(where), {
     onEnter() { _NULL = this.context.x22; },
     onLeave() {
-      console.log(`[entitlement] ${name}: has_active_subscription = ${boolVerdict(this.context.x0)}`);
+      plog(`[entitlement] ${name}: has_active_subscription = ${boolVerdict(this.context.x0)}`);
     }
   });
 }
@@ -303,11 +314,11 @@ Interceptor.attach(base.add(0x58ee24), {
           lines.push(`${describe("stateObj(B.field_f)", stateObj)} .field_13 = ${stateObj.add(0x13).readU64()}`);
         } catch (e) { lines.push(`state read failed: ${e}`); }
       }
-      console.log(`[redeem-gate]\n  ` + lines.join("\n  "));
+      plog(`[redeem-gate]\n  ` + lines.join("\n  "));
     } catch (e) {
-      console.log(`[redeem-gate] read failed: ${e}\n${e.stack}`);
+      plog(`[redeem-gate] read failed: ${e}\n${e.stack}`);
     }
   }
 });
 
-console.log("[wld-probe] hooks: updateFromJson(0x4e188c) fromJson(0x5d5378) redeem-gate(0x58ee24)");
+plog("[wld-probe] hooks: updateFromJson(0x4e188c) fromJson(0x5d5378) redeem-gate(0x58ee24)");
