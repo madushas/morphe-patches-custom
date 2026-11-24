@@ -4,82 +4,118 @@
  * Attach to the patched app (which ships an embedded Frida gadget):
  *   adb forward tcp:27042 tcp:27042
  *   frida -H 127.0.0.1 Gadget -l tools/welovedeals/wld-probe.js
- *   (or: frida -H 127.0.0.1 -n com.thina.welovedeals -l ...)
  *
  * Everything here is READ-ONLY observation of the Dart AOT snapshot (Dart 3.12.2,
  * compressed pointers, arm64): hooks log at the entitlement parse sites and at the
  * redeem-screen paywall gate, decoding Dart objects by pointer.
  *
- * Addresses are offsets into libapp.so for build 1.2.0 (vc 87) — refresh from
- * blutter's asm dump if the app updates:
- *   0x4e1888  User.updateFromJson: bl User::_asBool   (result stored to field_27)
- *   0x5d5374  User.fromJson:       bl User::_asBool
- *   0x58ee24  redeem closure entry (paywall pre-check reads its context)
+ * Addresses are offsets into libapp.so for build 1.2.0 (vc 87). The redeem gate
+ * chain (verified against the blutter dump of _RedeemScreennState::build):
+ *
+ *   static0 = [THR+0x78].field_table_values + 0x1e00   (late-final isolate static)
+ *     if static0 present and static0->field_27 == true  -> normal flow
+ *   else A = state.field_17 ([x1+0x17]); B = A.field_b; C = B.field_1b
+ *        bool = C.field_2b  ;  bool == false -> PAYWALL (branch to 0x58ef3c)
+ *   normal flow: A.field_b -> B; B.field_f -> state object; stateObj.field_13
+ *        = redemption state int (0 fetch, 1 confirm, 2 finalize)
+ *
+ * Dart object decoding: compressed word w -> heap | w, heap is 4 GiB aligned
+ * (mask 0xffff00000000); class id = [obj-1] >> 12 & 0xfffff; Dart bools are
+ * NULL+0x20 (true) / NULL+0x30 (false) and the NULL register is x22.
  */
 
 const libapp = Process.getModuleByName("libapp.so");
 const base = libapp.base;
-
-// ---- Dart compressed-pointer helpers --------------------------------------------
-// Object pointers are (heap_base + uint32 compressed word); heap_base is 4 GiB aligned.
 const HEAP_MASK = ptr("0xffff00000000");
-function heapOf(anyObjPtr) { return anyObjPtr.and(HEAP_MASK); }
-function objAt(heap, compressedWord) { return heap.add(compressedWord); }
-// class id from the object header word at [obj - 1]
-function classIdOf(obj) { return obj.add(0x1).readU32() >> 12 & 0xfffff; }
-// Dart bools: NULL+0x20 = true, NULL+0x30 = false. NULL register is x22 in snapshot
-// functions; we take heap+0x10 as the null-slot base (constant across app runs).
-function boolWordIsTrue(word, nullWord) { return (word - nullWord + 0x40) === 0x60; }
+const OFF_STATIC_SLOT = 0x1e00; // field_table_values offset of the static under test
 
-const CID = {}; // fill from cid_map.json if present (frida can't read host files -> inline below)
+// ---- Dart helpers ----------------------------------------------------------------
+function decompress(anyHeapObj, word) { return anyHeapObj.and(HEAP_MASK).add(word); }
+function classId(obj) { return obj.readU32().shiftRight(12).and(0xfffff); }
+function cidName(cid) { return CIDMAP[cid] || ""; }
+function readWord(obj, off) { return decompress(obj, obj.add(off).readU32()); }
+function boolIsTrue(obj) { return obj.equals(_NULL.add(0x20)); }
+function boolIsFalse(obj) { return obj.equals(_NULL.add(0x30)); }
+function boolVerdict(obj) { return boolIsTrue(obj) ? "true" : boolIsFalse(obj) ? "false" : `other(${obj})`; }
+function describe(label, obj) {
+  if (obj.isNull()) return `${label}=NULL`;
+  const cid = classId(obj);
+  return `${label}@${obj}(cid ${cid}${cidName(cid) ? " " + cidName(cid) : ""})`;
+}
 
-function tag(name) { return `${title(name)}`; }
-function title(s) { return s; }
+// Optional: paste the output of tools/welovedeals/gen_cid_map.py here to name
+// class ids in the log output (generate: python3 gen_cid_map.py <blutter-out> /tmp/cid.json).
+const CIDMAP = {};
 
-// ---- probe 1: entitlement parse sites -------------------------------------------
-// After 'bl User::_asBool', x0 = the Dart bool pointer; print true/false + null base.
+// NULL register baseline (x22) is captured per-hook: true = NULL+0x20.
+let _NULL = null;
+
+// ---- probe 1: entitlement parse sites (User.has_active_subscription) ------------
+// After 'bl User::_asBool', x0 = the Dart bool pointer; print true/false.
 function hookEntitlement(name, where) {
   Interceptor.attach(base.add(where), {
-    onEnter() { this.nullWord = this.context.x22; },
-    onLeave(retval) {
-      const x0 = this.context.x0;
-      const nw = this.nullWord;
-      const verdict = x0.equals(nw.add(0x20)) ? "true" : x0.equals(nw.add(0x30)) ? "false" : `other(${x0})`;
-      console.log(`[entitlement] ${name}: has_active_subscription = ${verdict}`);
+    onEnter() { _NULL = this.context.x22; },
+    onLeave() {
+      console.log(`[entitlement] ${name}: has_active_subscription = ${boolVerdict(this.context.x0)}`);
     }
   });
 }
-hookEntitlement("User.updateFromJson", 0x4e188c);
-hookEntitlement("User.fromJson",       0x5d5378);
+hookEntitlement("User.updateFromJson (session refresh)", 0x4e188c);
+hookEntitlement("User.fromJson (login/createSession)",   0x5d5378);
 
-// ---- probe 2: redeem paywall pre-check ------------------------------------------
-// redeem closure (0x58ee24): arg r1 = closure context; A = [r1+0x17];
-// chain A.field_b -> B, B.field_1b -> C, gate bool = [C+0x2b].
+// ---- probe 2: redeem paywall gate ------------------------------------------------
+// Closure entry at 0x58ee24: x2 = the _RedeemScreennState (captured receiver),
+// x18 = THR. Read the whole gate decision tree, then let it run.
 Interceptor.attach(base.add(0x58ee24), {
-  onEnter(args_ignored) {
+  onEnter() {
     try {
-      const ctx = this.context;
-      const r1 = ctx.x1;
-      const heap = heapOf(r1);
-      const dump = (label, obj) => {
-        if (obj.isNull()) return `${label}=NULL`;
-        const cid = classIdOf(obj);
-        return `${label}@${obj}(cid ${cid}${CID[cid] ? " " + CID[cid] : ""})`;
-      };
-      const wA = r1.add(0x17).readU32();
-      const A  = heap.add(wA);
-      const B  = heap.add(A.add(0xb).readU32());
-      const C  = heap.add(B.add(0x1b).readU32());
-      const bW = C.add(0x2b).readU32();
-      const x22 = ctx.x22;
-      const verdict = bW === x22.u32val + 0x20 ? "true (premium ok)"
-        : bW === x22.u32val + 0x30 ? "false (PAYWALL)" : "other";
-      console.log(`[redeem-gate] chain ${dump("A", A)} -> ${dump("B", B)} -> ${dump("C", C)}`);
-      console.log(`[redeem-gate] bool word ${bW} => ${verdict}`);
+      _NULL = this.context.x22;
+      const thr = this.context.x18;                       // thread-local TLS
+      const state = this.context.x2;                      // _RedeemScreennState
+      const lines = [];
+
+      // (a) the late-final isolate static under test
+      let staticOk = false;
+      try {
+        const tables = thr.add(0x78).readPointer();
+        const staticCompressed = tables.add(OFF_STATIC_SLOT).readU32();
+        if (staticCompressed !== 0) {
+          const staticObj = decompress(thr, staticCompressed);
+          lines.push(describe("static0", staticObj));
+          const flag = readWord(staticObj, 0x27);
+          lines.push(`static0.field_27 ${boolVerdict(flag)}`);
+          staticOk = !boolIsFalse(flag);
+        } else {
+          lines.push("static0: (uninitialized)");
+        }
+      } catch (e) { lines.push(`static read failed: ${e}`); }
+
+      // (b) state.field_17 chain: A.field_b -> B, B.field_1b -> C, C.field_2b
+      const A = readWord(state, 0x17);
+      lines.push(describe("A(state.field_17)", A));
+      const B = readWord(A, 0xb);
+      lines.push(describe("B(A.field_b)", B));
+      const C = readWord(B, 0x1b);
+      lines.push(describe("C(B.field_1b)", C));
+      const gate = readWord(C, 0x2b);
+      lines.push(`C.field_2b ${boolVerdict(gate)}`);
+
+      const gatePasses = staticOk || boolIsTrue(gate);
+      lines.push(gatePasses ? "gate: PASS -> redeem flow" : "gate: FAIL -> PAYWALL slideup");
+
+      // (c) the redemption-state int (normal flow only): B.field_f.field_13
+      if (gatePasses) {
+        try {
+          const B2 = readWord(A, 0xb);
+          const stateObj = readWord(B2, 0xf);
+          lines.push(`${describe("stateObj(B.field_f)", stateObj)} .field_13 = ${stateObj.add(0x13).readU64()}`);
+        } catch (e) { lines.push(`state read failed: ${e}`); }
+      }
+      console.log(`[redeem-gate]\n  ` + lines.join("\n  "));
     } catch (e) {
       console.log(`[redeem-gate] read failed: ${e}\n${e.stack}`);
     }
   }
 });
 
-console.log("[wld-probe] hooks installed: updateFromJson(0x4e188c) fromJson(0x5d5378) redeem(0x58ee24)");
+console.log("[wld-probe] hooks: updateFromJson(0x4e188c) fromJson(0x5d5378) redeem-gate(0x58ee24)");
