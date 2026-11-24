@@ -179,3 +179,47 @@ slide-up still appears, the pre-check bool is per-location/per-coupon state rath
 than `User.has_active_subscription`; then hook the closure (blutter_frida.js) or
 re-trace with the live object graph. `User.has_active_subscription` remains the
 primary entitlement (patched at both parse sites; every session refresh re-applies it).
+
+---
+
+## 2026-11-24 — Phase 1 of the deep investigation: EXPERIMENTAL Frida probe patch (dcf3602, 7e1326d)
+
+Plan (user's): probe deep with an experimental developer patch first, then distil a simple
+user-facing candidate.
+
+**Built:** `WLD Frida probe resources` + `WLD Frida probe load` (both `default = false`,
+never shipped): ship Frida gadget 17.27.5 (android-arm64) + `listen` config
+(127.0.0.1:27042) into the APK as **new entries** — `ResourcePatchContext.get(path,
+writable)` does create missing entries (proven empirically) — and load it at the earliest
+app-side runtime from `LicenseClient.checkLicense`'s index 0 (the first statement of
+pairip's `Application.attachBaseContext`; `.locals 2` gives a dead scratch slot).
+**Do not re-try `attachBaseContext`** — it has `.locals 0`, so `v0` binds to `this` and
+the app crashes (caught statically before shipping).
+
+**Verified:** patched dex carries the load at index 0, both frida entries in the APK,
+APK still signs and installs.
+
+**The redeem gate, fully decoded** (blutter disassembly of the closure at `0x58ee24`):
+
+```
+static0 = THR.field_table_values[0xf00]     // late-final isolate static
+if static0 != null and static0->field_27 != false   -> normal redeem flow
+A  = state.field_17 ([x1+0x17]);  B = A.field_b;  C = B.field_1b
+if C.field_2b == false                              -> PAYWALL slideup (0x58ef3c)
+normal: A.field_b -> B; B.field_f -> stateObj; stateObj.field_13 = redemption state
+        (0 = fetch, 1 = _confirmRedemption, 2 = _finalizeRedemption)
+```
+
+field_27 of `static0` is, on the evidence, `User.has_active_subscription` — the flag the
+shipped patch already forces true at both parse sites — which is why the live probe
+identifies the class ids of `static0`, `A`, `B`, `C` first (then phase 3 patches any
+second site precisely).
+
+**Probing (when a device is back):**
+```
+adb forward tcp:27042 tcp:27042
+frida -H 127.0.0.1 Gadget -l tools/welovedeals/wld-probe.js     # host CLI (frida 17.27.5, matches gadget)
+# optional: python3 tools/welovedeals/gen_cid_map.py <blutter-out> /tmp/cid.json  -> paste into CIDMAP
+```
+Persistent artifacts this time: blutter output and the extracted libs live under
+`/home/madusha/dev/work/phase2/welovedeals/` (the /tmp wipes lost two earlier runs).
