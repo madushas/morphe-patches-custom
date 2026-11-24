@@ -223,3 +223,45 @@ frida -H 127.0.0.1 Gadget -l tools/welovedeals/wld-probe.js     # host CLI (frid
 ```
 Persistent artifacts this time: blutter output and the extracted libs live under
 `/home/madusha/dev/work/phase2/welovedeals/` (the /tmp wipes lost two earlier runs).
+
+---
+
+## 2026-11-25 — PREMIUM UNLOCK COMPLETE: redeem gate NOP'd, device-verified A/B (82deed6)
+
+The earlier "entitlement flag forced, gap open" state is closed. The redeem
+paywall gate decoded completely:
+
+```
+closure 0x58ee24 (redeem button's onPressed):
+  static0 = THR.field_table_values+0x1e00                     // the User singleton
+            (proven: getRedemptionHeaders reads static0.field_2b as "Bearer <auth token>"
+             = User.auth_token; so static0.field_27 = User.has_active_subscription)
+  if static0.field_27 == false  AND  A.field_b.field_1b.field_2b == false:
+      0x58eea0: tbnz w1, #4, #0x58ef3c          -> NoSubscriptionSlideupContent paywall
+  normal flow switches on the redemption state (0 fetch / 1 confirm / 2 finalize)
+```
+
+The second input (`CouponFunctions.field_2b`, the "coupons fetched" data-ready
+flag set in `fetchCoupons` @0x555538, reset in `_storeCouponPage` @0x555a60) is a
+loading guard, not entitlement — so on a device with no logged-in session the gate
+rests on it, which is why the flag-only patch still showed the dialog in the
+emulator A/B.
+
+**Device A/B (emulator, rooted, 1.2.0, anonymous session):**
+
+| build | tap "Redeem Coupon" |
+|---|---|
+| vanilla + pairip bypass only | "Subscription Required!" dialog |
+| + entitlement flag forced (v1) | **still the dialog** (no session → no User static) |
+| + gate branch NOP'd (v2) | proceeds to "Enter the branch redemption code provided at the vendor to redeem this deal" |
+
+**Final patch = 3 sites** in `UnlockPremiumPatch` (all anchors unique in the 8.2 MB
+snapshot; `check(found == 1)` fails loudly on drift):
+
+1. `User.updateFromJson` @0x4e1884: `bl _asBool` → `add x0,x22,#0x20` (Dart true)
+2. `User.fromJson` @0x5d5370: same
+3. redeem gate @0x58ee98: `tbnz w1,#4,#0x58ef3c` → `nop`
+
+Vendor redemption codes and payment endpoints remain server-validated (by design).
+The experimental Frida probe patch (dcf3602) stays available but OFF by default; its
+gadget works (device-verified listening on 127.0.0.1:27042 on the Lenovo).
