@@ -265,3 +265,17 @@ snapshot; `check(found == 1)` fails loudly on drift):
 Vendor redemption codes and payment endpoints remain server-validated (by design).
 The experimental Frida probe patch (dcf3602) stays available but OFF by default; its
 gadget works (device-verified listening on 127.0.0.1:27042 on the Lenovo).
+
+## 2026-11-28 — Phone verification (Lenovo Z2473, real arm64)
+
+The 3-site patch was rebuilt against the reconstructed .apks bundle (the /tmp copy
+was wiped; re-zipped from work/phase2/welovedeals/apks_extracted) and A/B'd on the
+phone: flag-only build → "Subscription Required!" dialog; 3-site build → straight
+to the branch-code redemption modal ("Enter the branch redemption code provided at
+the vendor to redeem this deal"). Matches the emulator result exactly.
+
+Frida probe lesson (device-proven): Interceptor.attach at a Dart AOT function's
+checked entry never fires when the closure is invoked via Dart's unchecked entry —
+the hook is attached at a byte-verified prologue and still stays silent. Dart AOT
+probing must target the unchecked entry or use Stalker/replace. Recorded in the
+probe script's header and memory.
