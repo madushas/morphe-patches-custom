@@ -24,25 +24,7 @@ and the app notes say so plainly instead of pretending otherwise.
 
 <!-- PATCHES_START -->
 
-> **[v0.7.1](https://github.com/madushas/morphe-patches-custom/releases/tag/v0.7.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;82 patches total
-
-<details>
-<summary>📦 Fitbit&nbsp;&nbsp;•&nbsp;&nbsp;4 patches</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 5.11.1.health-mobile-1104134730-1009077909 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Disable trackers](#disable-trackers) | Disables Google Analytics for Firebase measurement components, switches Crashlytics and Firebase/Google-Analytics collection off via the official opt-out flags, and removes the install-referrer permission. FCM push is kept. |  |
-| [GmsCore support (Google sign-in)](#gmscore-support--google-sign-in) | Fixes Google sign-in on the patched, re-signed build by routing Google Play Services through MicroG (GmsCore) and spoofing Fitbit's original package signature — the same approach the community uses for YouTube / YT Music / Google Photos. Requires MicroG installed and the 'Provide Original app certificate' patch. Works with classic Google Sign-In (which this app uses). Does not affect Credential Manager or Play Integrity checks, which are decided by Google's servers. |  |
-| [Provide original certificate (Fitbit, rotated key)](#provide-original-certificate--fitbit--rotated-key) | Seeds Fitbit's current (v3.1) Play signing certificate — 80637B39… — so patches that must present the app's real identity (GmsCore/MicroG Google sign-in) use the correct digest. The framework's own extraction returns the legacy rotated certificate, which breaks MicroG's signature spoof. |  |
-| [Remove ads](#remove-ads) | Fitbit ships no ad SDK or ad placement; this additionally disables any ad-SDK auto-init provider and removes the advertising-ID / ad-services / install-referrer permissions so no advertising ID is exposed. |  |
-
-</details>
+> **[v0.7.2](https://github.com/madushas/morphe-patches-custom/releases/tag/v0.7.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;78 patches total
 
 <details>
 <summary>📦 Glassdoor&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
@@ -60,21 +42,6 @@ and the app notes say so plainly instead of pretending otherwise.
 | [Disable tracker components](#disable-tracker-components) | Disables the AppsFlyer install-referrer receiver/provider and any Google measurement component, turns Crashlytics and Firebase/Google-Analytics collection off, and removes the install-referrer permission. FCM push is kept. |  |
 | [Fix launcher theme (PairIP VM)](#fix-launcher-theme--pairip-vm) | Points the launcher activity at the AppCompat @style/AppTheme instead of the splash theme, whose runtime theme-swap lives in the removed PairIP VM. |  |
 | [Remove ads](#remove-ads) | Removes the advertising-ID, ad-services and install-referrer permissions (and disables any ad-SDK init provider). Glassdoor ships no third-party ad SDK. |  |
-
-</details>
-
-<details>
-<summary>📦 Google app (Gemini)&nbsp;&nbsp;•&nbsp;&nbsp;1 patches</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 🧪&nbsp;17.74.20.ve.arm64 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Change package name (clone beside the system app)](#change-package-name--clone-beside-the-system-app) | Renames the app so the patched build installs beside the preinstalled Google app. Renames the package, the identifiers not covered by it (permissions/authorities that would otherwise collide with the system app), deep-link hosts and the launcher label. DEX class names are deliberately left unchanged. A clone loses the system search/assistant roles the original holds, and server-validated features (AI Pro) are unaffected. | • Package name<br>• App name<br>• Update permissions<br>• Update providers |
 
 </details>
 
@@ -205,6 +172,23 @@ and the app notes say so plainly instead of pretending otherwise.
 </details>
 
 <details>
+<summary>📦 Pluralsight&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 2026.11.05 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Bypass PairIP license check](#bypass-pairip-license-check) | Disables Pluralsight's PairIP / Play licence verification (including its custom-trial re-check) so the app runs after Morphe re-signs it. Launch gate only — subscriptions and course access are validated by Pluralsight's servers. |  |
+| [Disable tracker components](#disable-tracker-components) | Disables Heap's two auto-init ContentProviders (behavioural session recording) and sets the Firebase analytics collection opt-outs. FCM push and remote config are kept. |  |
+| [Disable trackers](#disable-trackers) | No-ops Pluralsight's own Firebase Analytics event sink (pa1.a), so no usage event and no analytics user-id is sent. SDK components are disabled by 'Disable tracker components'. Mux video analytics is deliberately left alone (see the docs): it is reachable only through suspend wrappers. |  |
+
+</details>
+
+<details>
 <summary>📦 Shima+ Dynamic Island&nbsp;&nbsp;•&nbsp;&nbsp;4 patches</summary>
 <br>
 
@@ -223,13 +207,31 @@ and the app notes say so plainly instead of pretending otherwise.
 </details>
 
 <details>
+<summary>📦 Skillshare&nbsp;&nbsp;•&nbsp;&nbsp;4 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 5.4.81 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Disable Blueshift engagement SDK](#disable-blueshift-engagement-sdk) | No-ops Blueshift's SDK initialisation, identification and event endpoints, so no campaign, push or in-app-message engagement data is sent. Off by default: Blueshift also drives rich push and the in-app inbox, so enabling this can stop in-app messages and inbox content from appearing. |  |
+| [Disable trackers](#disable-trackers) | No-ops the crash-reporting (Sentry), attribution (Singular), the app-owned analytics event sink and the Crashlytics user-identity custom keys, so no crash report, install-attribution or usage event is sent and no username or membership flag is attached to crash reports. Firebase push and install-ID are left intact. |  |
+| [Remove ads](#remove-ads) | Skillshare ships no ad SDK or ad placement; this additionally disables any ad-SDK auto-init provider and removes the advertising-ID / ad-services permissions so no advertising ID is exposed. |  |
+| [Unlock premium (client-side)](#unlock-premium--client-side) | Forces the app's client-side entitlement flags (isMember → true, isLocked → false) so premium badges, paywall CTAs and locked-lesson chrome are gone and every lesson row is playable/downloadable in the UI. Honestly: the video stream itself is served by Skillshare's backend, so premium lessons may still fail to play — that is a server-side check. |  |
+
+</details>
+
+<details>
 <summary>📦 Strava&nbsp;&nbsp;•&nbsp;&nbsp;7 patches</summary>
 <br>
 
 **🎯 Supported versions:**
 
-| 480.15 | 485.12 | 486.9 | 486.11 |
-| :---: | :---: | :---: | :---: |
+| 486.9 | 486.11 | 490.15 |
+| :---: | :---: | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
@@ -237,46 +239,26 @@ and the app notes say so plainly instead of pretending otherwise.
 | [Custom app name](#custom-app-name) | Renames the launcher label (Settings > Apps, home screen) to the value of the stravaAppName option. Leave the option empty to keep the original name. | • Custom launcher name |
 | [Extra settings resources](#extra-settings-resources) | Registers the Extra Settings activity and applies the accent color. | • Accent color<br>• Export SuperUser debug console<br>• Unlock share overlay designs |
 | [Extra settings screen](#extra-settings-screen) | Adds an 'Extra Settings' entry at the top of Settings with theme mode switching and patch info. Accent color is a build-time option. |  |
-| [Remove telemetry](#remove-telemetry) | Strips Sentry, Embrace and Facebook analytics, disables Firebase analytics, and empties the advertising ID (push notifications keep working). |  |
+| [Remove telemetry](#remove-telemetry) | Strips Sentry, Embrace and Facebook analytics, disables Firebase analytics, empties the advertising ID, and suppresses the local Strava analytics-event cache (push notifications keep working; the first-party Strava network sender remains active). |  |
 | [Remove upsells & promos](#remove-upsells---promos) | Removes Strava's subscription upsells and promos: server-driven modular upsells (matched by an upsell-shape predicate so new server types stay covered), subscription bottom-sheet upsells, and the dedicated upsell screens (Year in Sport 2026, Best Efforts Data Peek, Device Connect). Runtime toggles in Extra Settings; the Settings Subscriptions section is stripped. |  |
 | [Unlock Premium](#unlock-premium) | Unlocks Strava Premium features (spoofs PAID state + far-future expiry). Also re-enables password login after OTP. |  |
 
 </details>
 
 <details>
-<summary>📦 TextNow&nbsp;&nbsp;•&nbsp;&nbsp;4 patches</summary>
+<summary>📦 We Love Deals&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
 
 **🎯 Supported versions:**
 
-| 26.45.0.0 |
+| 1.2.0 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
-| [Disable ad SDK](#disable-ad-sdk) | Disables every partner ad-SDK initializer TextNow runs (Facebook Audience Network, Amazon, Fyber/DT Exchange, InMobi, Nimbus, LiveRamp, The Trade Desk) at its own isEnabled() gate, so no ad SDK ever initialises. |  |
-| [Disable tracker components](#disable-tracker-components) | Disables Firebase measurement, the AppsFlyer install-referrer provider and Facebook auto-init components, and sets the Firebase/GA/Facebook collection opt-outs. FCM push is kept. |  |
-| [Disable trackers](#disable-trackers) | No-ops AppsFlyer's implementation entry points (start, logEvent) so the attribution SDK never starts and no attribution or analytics event is sent. |  |
-| [Remove ads](#remove-ads) | Disables every ad-network component TextNow declares (Facebook Audience Network, Amazon APS/DTB) and strips the ad-ID / ad-services / install-referrer permissions. |  |
-
-</details>
-
-<details>
-<summary>📦 adidas Running&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 14.4.0 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Bypass PairIP](#bypass-pairip) | Disables adidas Running's PairIP licence/VM verification, restores the real Application class and bakes the VM's runtime strings (captured from the original app's heap) so Firebase etc. initialize cleanly. NOTE: adidas runs the full PairIP VM whose startup program is the tamper check — the patched app boots past the licence gate but the VM-virtualized init methods cannot be restored without native reverse engineering, so the app may crash after launch. See docs/adidas.md. |  |
-| [Disable tracker components](#disable-tracker-components) | Disables the Google Analytics measurement receiver/services and the Adjust lifecycle provider, and sets the Firebase/Google Analytics collection opt-outs. |  |
-| [Disable trackers](#disable-trackers) | No-ops the Adjust SDK's event/lifecycle entry points and the app's common tracker funnel, so no analytics payload is built or sent — and the tracker path that crashed the app on data load (uninitialised PairIP flag) is never entered. |  |
-| [Enable dark mode](#enable-dark-mode) | Forces adidas Running into its built-in night theme (RtBaseTheme.Dark) by setting the app's night mode at startup through the platform UiModeManager. |  |
-| [Remove ads](#remove-ads) | adidas Running ships no ad-serving SDK; this denies the advertising ID and the Privacy-Sandbox ad services and removes the install-referrer permission. |  |
+| [Bypass PairIP license check](#bypass-pairip-license-check) | Disables We Love Deals' PairIP / Play licence verification (including its custom-trial re-check) so the app runs after Morphe re-signs it. Launch gate only — the Flutter deals logic and any server-side checks are untouched. |  |
+| [Remove ads](#remove-ads) | We Love Deals ships no ad SDK, no ad placement and no advertising permission. This only disables any ad-SDK auto-init provider for future builds and removes the vestigial Play-licence permission. |  |
+| [Unlock premium](#unlock-premium) | Forces User.has_active_subscription to true in the Dart AOT snapshot (both JSON parse sites), the flag every premium gate branches on, and NOPs the redeem paywall's own branch (tbnz on the gate bool at 0x58eea0) so the redeem flow always runs. Vendor-issued redemption codes and anything the backend re-validates stay server-gated. |  |
 
 </details>
 

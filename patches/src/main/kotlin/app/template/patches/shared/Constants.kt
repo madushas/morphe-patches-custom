@@ -94,45 +94,6 @@ object Constants {
         )
     )
 
-    val TEXTNOW_COMPATIBILITY = Compatibility(
-        name = "TextNow",
-        packageName = "com.enflick.android.TextNow",
-        // Split bundle: base.apk + split_config.arm64_v8a + density splits (.apks).
-        apkFileType = ApkFileType.APKS,
-        appIconColor = 0x00A8E1,
-        signatures = setOf("1428a295a31d63d9e9361cf6c7b71a76b71bf5ff254f7549c7e6d9341e476354"),
-        targets = listOf(
-            // Replaces the earlier 6.1.0.1 target, which was a wrong (very old) download.
-            AppTarget(version = "26.45.0.0", versionCode = 15780, minSdk = 29)
-        )
-    )
-
-    val ADIDAS_RUNNING_COMPATIBILITY = Compatibility(
-        name = "adidas Running",
-        packageName = "com.runtastic.android",
-        // Split-APK APKM bundle: base + config.arm64_v8a/xxxhdpi/xxhdpi + language splits.
-        apkFileType = ApkFileType.APKS,
-        appIconColor = 0x000000,
-        signatures = setOf("08c2c1b48f633287e72f1f29f0fe664348b3fce4c12ddc8cafa66494268d9427"),
-        targets = listOf(
-            // 14.4.0 is the device-verified target: its PairIP uses **method extraction**,
-            // which is fully recoverable from the DEX (see tools/pairip/gen_methods_from_dex.py
-            // and resources/adidas40/depairip_methods.tsv). Verified on device: boots to the
-            // real OnboardingActivity, 0 fatals, dark mode active.
-            //
-            // 14.12.1 runs the PairIP **full VM** and is UNPATCHABLE at app level — removed
-            // from the targets (device-proven 2026-11-22): its startup program verifies
-            // (a) the APK's own signature cryptographically AND (b) that the running dexes
-            // match the file it reads, so ANY dex edit is fatal regardless of what the file
-            // check sees. Full evidence chain in docs/adidas.md § 2026-11-22.
-            AppTarget(
-                version = "14.4.0",
-                versionCodes = mapOf(SupportedAbi.ARM64_V8A to 2026011603),
-                minSdk = 28,
-            ),
-        )
-    )
-
     val NIKE_RUN_CLUB_COMPATIBILITY = Compatibility(
         name = "Nike Run Club",
         packageName = "com.nike.plusgps",
@@ -143,54 +104,6 @@ object Constants {
         targets = listOf(
             AppTarget(version = "4.80.0", versionCode = 1717895889, minSdk = 29),
             AppTarget(version = "4.80.1", versionCode = 1717921629, minSdk = 29)
-        )
-    )
-
-    /**
-     * Google app (internal name "Velvet") — the real Gemini/Search application. The Play-store
-     * "Gemini" app (`com.google.android.apps.bard`) only routes into this one; see docs/gemini.md.
-     *
-     * Ships as a system priv-app, so the patched build is installed as a **clone** under a new
-     * package name (see the googleapp/clone patch) — the original stays in place.
-     *
-     * Play signing-key ROTATION: the current signer (minSdk 33+) cert is [GOOGLE_APP_SIGNATURE];
-     * the legacy signer (minSdk 24–32) is f0fd6c5b…  Both are Google's.
-     */
-    val GOOGLE_APP_COMPATIBILITY = Compatibility(
-        name = "Google app (Gemini)",
-        packageName = "com.google.android.googlequicksearchbox",
-        // APKM bundle: base (253 MB, 14 dex) + 6 density splits + 3 feature modules.
-        apkFileType = ApkFileType.APKS,
-        appIconColor = 0x4285F4,
-        // Current Play signer (minSdk 33+), "CN=Android, O=Google Inc.".
-        signatures = setOf("7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053"),
-        targets = listOf(
-            AppTarget(
-                version = "17.74.20.ve.arm64",
-                versionCodes = mapOf(SupportedAbi.ARM64_V8A to 301834626),
-                minSdk = 32,
-                // NOT released: a 253 MB Google system app must be verified on real hardware
-                // (integrity/sign-in per request) before it ships. See docs/googleapp.md.
-                isExperimental = true,
-            ),
-        ),
-    )
-
-    val FITBIT_COMPATIBILITY = Compatibility(
-        name = "Fitbit",
-        packageName = "com.fitbit.FitbitMobile",
-        // Split-APK APKM bundle: base + config.arm64_v8a/xxhdpi + 20 language splits.
-        apkFileType = ApkFileType.APKS,
-        appIconColor = 0x00B0B9,
-        // Play-signing certificate of the base APK ("CN=Android, O=Google Inc.").
-        signatures = setOf("2cc914da5a849426c1b591e12f0a8adb042fa2feade3a4762845ce6bfadcf313"),
-        targets = listOf(
-            AppTarget(
-                version = "5.11.1.health-mobile-1104134730-1009077909",
-                // The bundle ships only config.arm64_v8a native code.
-                versionCodes = mapOf(SupportedAbi.ARM64_V8A to 1104134730),
-                minSdk = 30,
-            )
         )
     )
 
