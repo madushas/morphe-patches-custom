@@ -12,6 +12,12 @@
  * Addresses are offsets into libapp.so for build 1.2.0 (vc 87). The redeem gate
  * chain (verified against the blutter dump of _RedeemScreennState::build):
  *
+ * KNOWN LIMITATION (device-proven on the Lenovo, 2026-11-28): Interceptor.attach at
+ * a Dart AOT function's checked entry (the function start) does NOT fire when the
+ * closure is invoked through Dart's UNCHECKED ENTRY point — the hook stays silent
+ * while the code demonstrably runs. To probe Dart AOT code, hook the unchecked entry
+ * (after the arg-check prologue) or use Stalker/Interceptor.replace.
+ *
  *   static0 = [THR+0x78].field_table_values + 0x1e00   (late-final isolate static)
  *     if static0 present and static0->field_27 == true  -> normal flow
  *   else A = state.field_17 ([x1+0x17]); B = A.field_b; C = B.field_1b
