@@ -2,7 +2,6 @@ package app.template.patches.welovedeals.premium
 
 import app.morphe.patcher.patch.rawResourcePatch
 import app.template.patches.shared.Constants.WE_LOVE_DEALS_COMPATIBILITY
-import app.template.patches.shared.Replacement
 import app.template.patches.shared.byteArrayOf
 import java.io.RandomAccessFile
 
@@ -46,11 +45,17 @@ import java.io.RandomAccessFile
  * This unlocks the client-side gate: the paywall slide-up stops appearing and
  * premium UI paths execute. Coupon *redemption codes* are issued by vendors and
  * validated server-side (the `/subscriptions/` endpoints, redemption endpoints), so
- * anything the
- * backend re-verifies stays server-gated — same classification as the Skillshare
- * patch. The flag is re-derived on every session refresh (`SessionManager.refreshSession`
- * → `updateFromJson`), so the patch holds for the whole app lifetime, not just the
- * first parse.
+ * anything the backend re-verifies stays server-gated — same classification as the
+ * Skillshare patch. The flag is re-derived on every session refresh
+ * (`SessionManager.refreshSession` → `updateFromJson`), so the patch holds for the
+ * whole app lifetime, not just the first parse.
+ *
+ * Device verification (2026-11-28): A/B on a rooted emulator and on a real arm64
+ * phone — with only the entitlement sites patched the redeem button still raised
+ * the "Subscription Required!" dialog (no logged-in session means the User static
+ * does not exist and the gate rests on the provider's data-ready flag); with the
+ * gate branch NOP'd the redeem flow reaches the vendor redemption-code entry
+ * directly. Full evidence trail in docs/welovedeals.md.
  */
 private data class BoolSite(
     val description: String,

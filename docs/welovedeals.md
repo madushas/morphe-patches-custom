@@ -279,3 +279,25 @@ checked entry never fires when the closure is invoked via Dart's unchecked entry
 the hook is attached at a byte-verified prologue and still stays silent. Dart AOT
 probing must target the unchecked entry or use Stalker/replace. Recorded in the
 probe script's header and memory.
+
+## 2026-11-28 — Release tidy: probe tooling removed from the bundle
+
+With the device A/B complete (emulator + real phone), the experimental tooling left
+the shipped patch set:
+
+- removed `WLD Frida probe resources/load` (the embedded Frida gadget + listen
+  config + dex loader) — the bundle drops from 16 MB back to 1.4 MB;
+- removed `We Love Deals debuggable (diagnostic)` — a pre-Dart-work debugging aid
+  that forced `android:debuggable` for `run-as` reads of shared_preferences;
+- `Unlock premium` itself unchanged in behavior: 3 sites (two `bl _asBool` →
+  `add x0,x22,#0x20` entitlement parses, one `tbnz` paywall branch → `nop`), each
+  anchored by a pattern unique in the 8.2 MB snapshot with loud failure on drift;
+  its KDoc now records the device A/B evidence.
+
+Release sanity: fresh `morphe patch` apply of the tidied bundle → all three default
+patches applied, byte check confirms `c0 82 00 91` at `0x4e1884`/`0x5d5370` and
+`d5 03 20 1f` at `0x58eea0` in the output `libapp.so`.
+
+Kept (outside the bundle, for future Flutter targets): `tools/welovedeals/wld-probe.js`
+and `gen_cid_map.py` — the Frida probe script documents the Dart unchecked-entry
+hook limitation and the class-id workflow; it is an instrument, not a patch.
