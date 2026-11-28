@@ -1163,3 +1163,36 @@ Deep web/GitHub search answered "has anyone walked this path":
 - Also: 39 local commits existed unpushed (v0.7.1 + welovedeals/strava/adidas work by the
   other agents); origin was NOT ahead — the "remote 0.7 / local 0.5" belief was inverted.
   Pushing everything with the v0.7.2 release below.
+
+## 2026-11-28 — app-portfolio review: drops + full-bundle audit (all green) + hutch ads byte-verified
+User decision: drop adidas, Fitbit, TextNow, Google app/Gemini (probe-only). Confirmed done by user:
+Shima+, Material Capsule, Strava. Remaining active: Skillshare, Pluralsight, We Love Deals, Nike Run
+Club, Glassdoor, Jooble, Hutch, MyDialog, PDB (+ opt-in universal patches).
+
+### Drops committed (515bdb1)
+- git rm: patches/{adidas,fitbit,textnow} + docs, Compatibility constants removed from
+  shared/Constants.kt; patches-list.json/README regenerated (v0.7.2); zero dangling refs.
+- Kept (were untracked at risk, now committed): universal/{pinning,privacy,root} (all default=false,
+  opt-in), hutch/ads, GmsCoreSupport extension class (required by tracked shared/gms),
+  tools/pairip/gen_methods_from_dex.py. Deleted untracked googleapp/gemini/gsa_rename.py.
+- Side note: /tmp was wiped between sessions — MicroG work dirs gone; NRC/A-B artifacts re-pulled.
+
+### Bundle audit (fresh patches-0.7.2.mpp vs every remaining app's real APK)
+All 9 exit=0, no failed patches: skillshare (3 applied; Blueshift correctly off-by-default),
+pluralsight (3), welovedeals (3, incl. the Dart AOT "Unlock premium"), nikerunclub (4), glassdoor (4),
+jooble (3), hutch (4), shima (3), materialcapsule (4). Strava regression with the new bundle: 3
+applied (Extra settings resources/screen, Unlock Premium), rest intentionally disabled-by-default.
+NOTE: work/strava_v4.apks is actually a single APK despite the .apks extension (morhe's split-merge
+rejects it); copy to .apk to patch it.
+
+### Hutch "Remove ads" byte-verified (new patch, first run)
+Hermes route renames in assets/index.android.bundle, both verified: getAdvertData 1→0,
+getAppPopupMessage 1→0; replacement endpoints cmsOffer/getCmsOffers and support/loadComplainPageData
+1→2 (original + inserted). Same-length edits + SHA-1 trailer recompute per patch design.
+
+### NRC login A/B (in progress)
+Phone had the Morphe-signed patched NRC (7d3786cf…) — replaced with the ORIGINAL Play-signed 4.80.1
+(25512576…) to test whether the accounts.nike.com 500 also hits the original app. Original NRC
+launched; side observation: at launch it ALSO trips MicroG's UNREGISTERED_ON_API_CONSOLE
+(GmsAuthenticator) — more evidence for microg/GmsCore#3278 being a generic third-party wall, not
+Fitbit-specific. Awaiting user's login attempt on the original.
