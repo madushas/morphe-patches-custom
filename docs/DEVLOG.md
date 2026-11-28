@@ -1146,3 +1146,20 @@ Deep web/GitHub search answered "has anyone walked this path":
   MicroG-RE (port PR #3468's approach or its equivalent) — that would fix Fitbit, games, and every
   third-party GmsCore app at once. Candidate next step if wanted: open an issue on
   MorpheApp/MicroG-RE referencing #3278 + #3468.
+
+## 2026-11-28 — bundle pruned: adidas Running, Fitbit, TextNow dropped (Teams was already gone)
+- User decision: these sets are "not worth it / don't work".
+  - adidas: 14.12.1 device-proven unpatchable (full PairIP VM binds signature+running dexes,
+    docs/adidas.md § 2026-11-22); 14.4.0 boots but is a dead-end account-wise. 14.12.x is the
+    only build users can download → no shippable target.
+  - Fitbit: everything applies and the app runs, but Google Sign-In is blocked one layer past
+    every client hook (MicroG GmsCore #3278; fix exists as unmerged PR #3468). No usable login.
+  - TextNow: ad/tracker removal works, but the app's own integrity verdict (Google-signed,
+    server-validated) refuses re-signed builds → account unusable.
+  - Teams: already removed 338d404 (Play-Integrity-gated; unbloat-only had no value).
+- Removed: patches/{adidas,fitbit,textnow}, resources/{adidas,adidas40}, their docs pages;
+  README regenerated (82 → 78 patches, 12 apps + 10 universal). shared/ keep: CertExtractor /
+  MethodExtensions docs mention Fitbit/TextNow only as "verified against" history — left.
+- Also: 39 local commits existed unpushed (v0.7.1 + welovedeals/strava/adidas work by the
+  other agents); origin was NOT ahead — the "remote 0.7 / local 0.5" belief was inverted.
+  Pushing everything with the v0.7.2 release below.
