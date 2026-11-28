@@ -1196,3 +1196,12 @@ Phone had the Morphe-signed patched NRC (7d3786cf…) — replaced with the ORIG
 launched; side observation: at launch it ALSO trips MicroG's UNREGISTERED_ON_API_CONSOLE
 (GmsAuthenticator) — more evidence for microg/GmsCore#3278 being a generic third-party wall, not
 Fitbit-specific. Awaiting user's login attempt on the original.
+
+## 2026-11-28 addendum — v0.7.2 shipped; GitHub auth note
+- 40 local commits (v0.7.0→0.7.1 + the other agents' welovedeals/strava/adidas work) were
+  sitting unpushed; origin was BEHIND, not ahead (the "remote 0.7 / local 0.5" belief was
+  inverted). All pushed with v0.7.2; release asset verified on GitHub (dex present).
+- gh CLI auth broke meanwhile ("token in default is invalid", empty GITHUB_TOKEN env).
+  Working token lives in ~/.mercury/.env (GITHUB_TOKEN=...); pdbrelease --publish works
+  with: export GITHUB_TOKEN="$(grep -E '^GITHUB_TOKEN=' ~/.mercury/.env | cut -d= -f2-)".
+  TODO(user): refresh `gh auth login` or point the shell profile at that env file.
