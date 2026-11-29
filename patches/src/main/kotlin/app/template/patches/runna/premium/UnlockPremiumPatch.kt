@@ -62,6 +62,7 @@ val unlockPremiumPatch = bytecodePatch(
         "purchase.",
     default = true,
 ) {
+    category("Premium")
     compatibleWith(COMPATIBILITY_RUNNA)
 
     execute {

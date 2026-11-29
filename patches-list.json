@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "patches": [
     {
       "name": "AMOLED dark theme",
@@ -626,7 +626,7 @@
       "name": "Disable Expo OTA updates",
       "description": "Stops the app from downloading a production JavaScript bundle over the embedded one on every launch. Required by bundle patches so a later Expo update cannot replace the patched JavaScript, and removes a network round trip from each cold start.",
       "default": true,
-      "category": null,
+      "category": "Performance",
       "dependencies": [],
       "compatiblePackages": [
         {
@@ -3058,7 +3058,7 @@
       "name": "Unlock Premium",
       "description": "Reports an active `premium` entitlement to Runna's JavaScript layer, clears the backend's client-side plan lock flags and subscription status, unlocking premium screens, all plan weeks and the plan footer without a Play purchase.",
       "default": true,
-      "category": null,
+      "category": "Premium",
       "dependencies": [],
       "compatiblePackages": [
         {

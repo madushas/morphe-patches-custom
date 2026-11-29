@@ -1,7 +1,7 @@
 {
- "created_at": "2026-11-29T22:16:16",
- "description": "## [0.7.3](https://github.com/madushas/morphe-patches-custom/compare/v0.7.2...v0.7.3) (2026-11-30)\n\n### 🧹 Changes\n* feat(nike): ship the app-wide dark theme patch (left uncommitted after v0.7.2) ([1d772bc](https://github.com/madushas/morphe-patches-custom/commit/1d772bc))\n* feat(runna): add Runna 8.63.0 package — premium unlock, Expo OTA off, startup trackers off ([6655f2e](https://github.com/madushas/morphe-patches-custom/commit/6655f2e))\n* fix(pdbrelease): SIGPIPE false-negative in the dex check (capture listing before grepping) ([e80da28](https://github.com/madushas/morphe-patches-custom/commit/e80da28))\n* docs: v0.7.2 shipped; GitHub auth recovery note ([fe231b1](https://github.com/madushas/morphe-patches-custom/commit/fe231b1))",
- "download_url": "https://github.com/madushas/morphe-patches-custom/releases/download/v0.7.3/patches-0.7.3.mpp",
+ "created_at": "2026-11-29T22:32:38",
+ "description": "## [0.7.4](https://github.com/madushas/morphe-patches-custom/compare/v0.7.3...v0.7.4) (2026-11-30)\n\n### 🧹 Changes\n* nikerunclub: fix dark-theme launch loop — keep themeName as OneNikeLightTheme ([edf2b39](https://github.com/madushas/morphe-patches-custom/commit/edf2b39))\n* chore(docs): scrub local paths, device serials and IPs from public docs; prune stale eval/plan artifacts and unused images ([7517ec2](https://github.com/madushas/morphe-patches-custom/commit/7517ec2))\n* feat(runna): extend tracker removal — Sentry bridge off, analytics components disabled ([0e5928b](https://github.com/madushas/morphe-patches-custom/commit/0e5928b))",
+ "download_url": "https://github.com/madushas/morphe-patches-custom/releases/download/v0.7.4/patches-0.7.4.mpp",
  "signature_download_url": "",
- "version": "0.7.3"
+ "version": "0.7.4"
 }

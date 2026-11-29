@@ -58,6 +58,7 @@ internal val disableExpoUpdatesPatch = bytecodePatch(
         "each cold start.",
     default = true,
 ) {
+    category("Performance")
     compatibleWith(COMPATIBILITY_RUNNA)
 
     execute {
