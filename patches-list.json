@@ -563,6 +563,38 @@
       "options": []
     },
     {
+      "name": "Disable Expo OTA updates",
+      "description": "Stops the app from downloading a production JavaScript bundle over the embedded one on every launch. Required by bundle patches so a later Expo update cannot replace the patched JavaScript, and removes a network round trip from each cold start.",
+      "default": true,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.runbuddy.prod",
+          "name": "Runna",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#1B1B1B",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "8.63.0",
+              "versionCodes": {
+                "ARM64_V8A": 2090,
+                "ARMEABI_V7A": 2090,
+                "X86_64": 2090,
+                "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Disable Firebase Performance + installer check",
       "description": "Makes Firebase Performance's connection wrapper a pass-through (no perf telemetry) and reports installs as Play-installed regardless of the actual installer.",
       "default": true,
@@ -738,6 +770,38 @@
                 "ARMEABI_V7A": 1130100213,
                 "X86_64": 1130100213,
                 "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable startup trackers",
+      "description": "Stops Embrace (APM), Intercom (support chat) and Iterable (marketing messaging) from initialising. All three hook app startup; disabling them shortens cold start and stops their background collection. Marketing push through Iterable stops working.",
+      "default": true,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.runbuddy.prod",
+          "name": "Runna",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#1B1B1B",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "8.63.0",
+              "versionCodes": {
+                "ARM64_V8A": 2090,
+                "ARMEABI_V7A": 2090,
+                "X86_64": 2090,
+                "X86": 2090
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1166,6 +1230,52 @@
               },
               "isExperimental": false,
               "minSdk": 21,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Enable app-wide dark theme",
+      "description": "Extends Nike Run Club's dark theme to the View-based screens (top bar, toolbars, settings shell) by pointing the light theme alias at Nike's own shipped dark theme. Pairs with 'Enable dark mode', which covers the Compose surface.",
+      "default": true,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.nike.plusgps",
+          "name": "Nike Run Club",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#111111",
+          "signatures": [
+            "25512576dacc619bd925d1ea05a3e140311d31b0b853183abe1d9da8fd3f240f"
+          ],
+          "targets": [
+            {
+              "version": "4.80.0",
+              "versionCodes": {
+                "ARM64_V8A": 1717895889,
+                "ARMEABI_V7A": 1717895889,
+                "X86_64": 1717895889,
+                "X86": 1717895889
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "4.80.1",
+              "versionCodes": {
+                "ARM64_V8A": 1717921629,
+                "ARMEABI_V7A": 1717921629,
+                "X86_64": 1717921629,
+                "X86": 1717921629
+              },
+              "isExperimental": false,
+              "minSdk": 29,
               "description": null
             }
           ]
@@ -2674,6 +2784,38 @@
                 "ARMEABI_V7A": 1130100213,
                 "X86_64": 1130100213,
                 "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock Premium",
+      "description": "Reports an active `premium` entitlement to Runna's JavaScript layer, clears the backend's client-side plan lock flags and subscription status, unlocking premium screens, all plan weeks and the plan footer without a Play purchase.",
+      "default": true,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.runbuddy.prod",
+          "name": "Runna",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#1B1B1B",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "8.63.0",
+              "versionCodes": {
+                "ARM64_V8A": 2090,
+                "ARMEABI_V7A": 2090,
+                "X86_64": 2090,
+                "X86": 2090
               },
               "isExperimental": false,
               "minSdk": null,

@@ -24,7 +24,7 @@ and the app notes say so plainly instead of pretending otherwise.
 
 <!-- PATCHES_START -->
 
-> **[v0.7.2](https://github.com/madushas/morphe-patches-custom/releases/tag/v0.7.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;78 patches total
+> **[v0.7.2](https://github.com/madushas/morphe-patches-custom/releases/tag/v0.7.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;82 patches total
 
 <details>
 <summary>📦 Glassdoor&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
@@ -125,7 +125,7 @@ and the app notes say so plainly instead of pretending otherwise.
 </details>
 
 <details>
-<summary>📦 Nike Run Club&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
+<summary>📦 Nike Run Club&nbsp;&nbsp;•&nbsp;&nbsp;6 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -137,6 +137,7 @@ and the app notes say so plainly instead of pretending otherwise.
 |----------|----------------|-----------|
 | [Disable tracker components](#disable-tracker-components) | Disables Adobe's extension-discovery service and messaging activities and sets the Firebase Analytics collection opt-outs. |  |
 | [Disable trackers](#disable-trackers) | Disables Adobe (Omniture) analytics by stopping the Adobe Experience Platform extension registration, so no tracking payload is built or sent. |  |
+| [Enable app-wide dark theme](#enable-app-wide-dark-theme) | Extends Nike Run Club's dark theme to the View-based screens (top bar, toolbars, settings shell) by pointing the light theme alias at Nike's own shipped dark theme. Pairs with 'Enable dark mode', which covers the Compose surface. |  |
 | [Enable dark mode](#enable-dark-mode) | Turns on Nike Run Club's built-in dark theme by forcing the DefaultDesignManager colour-mode gate, so the Compose UI renders dark. |  |
 | [Nike obfuscator access-gate bypass](#nike-obfuscator-access-gate-bypass) | Nike Run Club's libnike-obfuscator.so refuses to decrypt its client configuration when the APK is not signed with Nike's key, which breaks the OIDC login (accounts.nike.com answers HTTP 500). This patch forces the library's access gate to allow the transform in every ABI, so the OIDC client id decrypts correctly on re-signed builds. |  |
 | [Remove ads](#remove-ads) | Nike Run Club ships no ad SDK or placement; this disables any ad-SDK auto-init provider and removes the advertising-ID / ad-services / referrer permissions so no advertising ID is exposed. |  |
@@ -185,6 +186,23 @@ and the app notes say so plainly instead of pretending otherwise.
 | [Bypass PairIP license check](#bypass-pairip-license-check) | Disables Pluralsight's PairIP / Play licence verification (including its custom-trial re-check) so the app runs after Morphe re-signs it. Launch gate only — subscriptions and course access are validated by Pluralsight's servers. |  |
 | [Disable tracker components](#disable-tracker-components) | Disables Heap's two auto-init ContentProviders (behavioural session recording) and sets the Firebase analytics collection opt-outs. FCM push and remote config are kept. |  |
 | [Disable trackers](#disable-trackers) | No-ops Pluralsight's own Firebase Analytics event sink (pa1.a), so no usage event and no analytics user-id is sent. SDK components are disabled by 'Disable tracker components'. Mux video analytics is deliberately left alone (see the docs): it is reachable only through suspend wrappers. |  |
+
+</details>
+
+<details>
+<summary>📦 Runna&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 8.63.0 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Disable Expo OTA updates](#disable-expo-ota-updates) | Stops the app from downloading a production JavaScript bundle over the embedded one on every launch. Required by bundle patches so a later Expo update cannot replace the patched JavaScript, and removes a network round trip from each cold start. |  |
+| [Disable startup trackers](#disable-startup-trackers) | Stops Embrace (APM), Intercom (support chat) and Iterable (marketing messaging) from initialising. All three hook app startup; disabling them shortens cold start and stops their background collection. Marketing push through Iterable stops working. |  |
+| [Unlock Premium](#unlock-premium) | Reports an active `premium` entitlement to Runna's JavaScript layer, clears the backend's client-side plan lock flags and subscription status, unlocking premium screens, all plan weeks and the plan footer without a Play purchase. |  |
 
 </details>
 
