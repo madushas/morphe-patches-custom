@@ -1205,3 +1205,21 @@ Fitbit-specific. Awaiting user's login attempt on the original.
   Working token lives in ~/.mercury/.env (GITHUB_TOKEN=...); pdbrelease --publish works
   with: export GITHUB_TOKEN="$(grep -E '^GITHUB_TOKEN=' ~/.mercury/.env | cut -d= -f2-)".
   TODO(user): refresh `gh auth login` or point the shell profile at that env file.
+
+## 2026-11-30 — NRC app-wide dark theme: built, applied, byte-verified, installed (visual check pending user)
+- "Enable app-wide dark theme" resourcePatch (nikerunclub/theme/AppWideDarkThemePatch.kt, commit
+  1d772bc by the parallel session): copies OneNikeDarkTheme's 57-item body + dark parent into
+  OneNikeLightTheme, so the 16 inheriting View styles (AppTheme.*, PreferenceScreenStyle,
+  Theme.FullScreen, AhpLightTheme, achievements…) render dark. Compose side stays covered by
+  "Enable dark mode".
+- Trap worth remembering: apktool-decoded **values XML uses BARE attribute names** (name=, parent=)
+  while AndroidManifest.xml keeps android: — the patch reads both.
+- Byte-verified in the built APK: OneNikeLightTheme 58→57 items, parent
+  Light.NoActionBar.Bridge → NoActionBar.Bridge (dark), themeName="OneNikeDarkTheme",
+  colorEdgeEffect onenike_black→onenike_white.
+- Installed on the phone (192.168.10.110:35847, PID 31012) as an update (session should survive).
+  Visual confirmation from the user pending; MemberHome + MusicApp chains intentionally out of scope.
+- NRC login 500 + constant-logout: obfuscator gate bypass device-confirmed 2026-11-28 (user logged
+  in); logout-healing to be confirmed after a day of use.
+- Portfolio update from the parallel session: Runna 8.63.0 package added (premium unlock, Expo OTA
+  off, startup trackers off); v0.7.2 shipped (fe231b1).

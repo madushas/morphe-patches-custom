@@ -24,7 +24,7 @@ and the app notes say so plainly instead of pretending otherwise.
 
 <!-- PATCHES_START -->
 
-> **[v0.7.2](https://github.com/madushas/morphe-patches-custom/releases/tag/v0.7.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;82 patches total
+> **[v0.7.3](https://github.com/madushas/morphe-patches-custom/releases/tag/v0.7.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;82 patches total
 
 <details>
 <summary>📦 Glassdoor&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
@@ -32,8 +32,8 @@ and the app notes say so plainly instead of pretending otherwise.
 
 **🎯 Supported versions:**
 
-| 13.15.1 |
-| :---: |
+| 13.16.0 | 13.15.1 |
+| :---: | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
@@ -69,8 +69,8 @@ and the app notes say so plainly instead of pretending otherwise.
 
 **🎯 Supported versions:**
 
-| 1.47.0 |
-| :---: |
+| 1.49.0 | 1.47.0 |
+| :---: | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
@@ -104,8 +104,8 @@ and the app notes say so plainly instead of pretending otherwise.
 
 **🎯 Supported versions:**
 
-| 18.6.5 |
-| :---: |
+| 18.7.0 | 18.6.5 |
+| :---: | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
@@ -253,13 +253,13 @@ and the app notes say so plainly instead of pretending otherwise.
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
-| [AMOLED dark theme](#amoled-dark-theme) | Makes Strava dark mode true-black for OLED screens: the dark surface colors (#141413 / #21211f / #43423f) are remapped to a black ladder. Light mode is untouched. |  |
-| [Custom app name](#custom-app-name) | Renames the launcher label (Settings > Apps, home screen) to the value of the stravaAppName option. Leave the option empty to keep the original name. | • Custom launcher name |
-| [Extra settings resources](#extra-settings-resources) | Registers the Extra Settings activity and applies the accent color. | • Accent color<br>• Export SuperUser debug console<br>• Unlock share overlay designs |
-| [Extra settings screen](#extra-settings-screen) | Adds an 'Extra Settings' entry at the top of Settings with theme mode switching and patch info. Accent color is a build-time option. |  |
-| [Remove telemetry](#remove-telemetry) | Strips Sentry, Embrace and Facebook analytics, disables Firebase analytics, empties the advertising ID, and suppresses the local Strava analytics-event cache (push notifications keep working; the first-party Strava network sender remains active). |  |
-| [Remove upsells & promos](#remove-upsells---promos) | Removes Strava's subscription upsells and promos: server-driven modular upsells (matched by an upsell-shape predicate so new server types stay covered), subscription bottom-sheet upsells, and the dedicated upsell screens (Year in Sport 2026, Best Efforts Data Peek, Device Connect). Runtime toggles in Extra Settings; the Settings Subscriptions section is stripped. |  |
-| [Unlock Premium](#unlock-premium) | Unlocks Strava Premium features (spoofs PAID state + far-future expiry). Also re-enables password login after OTP. |  |
+| [AMOLED dark theme](#amoled-dark-theme) | Replaces standard dark mode with pure black backgrounds on OLED/AMOLED screens — saves battery and looks cleaner at night. The dark surface colors (#141413 / #21211f / #43423f) are remapped to a black ladder; light mode is untouched. |  |
+| [Custom app name](#custom-app-name) | Renames the Strava app on your home screen (Settings > Apps) to the value of the stravaAppName option. Leave the option empty to keep the original name. | • Custom launcher name |
+| [Extra settings resources](#extra-settings-resources) | Registers the Extra Settings activity and bundles its resources so the custom settings menu integrates into the Strava UI; also applies the accent color. | • Accent color<br>• Export SuperUser debug console<br>• Unlock share overlay designs |
+| [Extra settings screen](#extra-settings-screen) | Adds a dedicated 'Extra Settings' menu at the top of the app Settings to toggle patch features on or off — theme mode switching, patch toggles and patch info. Accent color is a build-time option. |  |
+| [Remove telemetry](#remove-telemetry) | Blocks hidden background tracking: strips Sentry, Embrace and Facebook analytics, disables Firebase analytics, empties the advertising ID and suppresses the local analytics-event cache — better privacy and less background data. Push notifications keep working; the first-party Strava network sender remains active. |  |
+| [Remove upsells & promos](#remove-upsells---promos) | Hides subscription banners, upgrade pop-ups, promo cards and feed clutter. Covers Strava's server-driven modular promos (matched by shape so new server types stay covered), the subscription bottom-sheet upsells and the dedicated upsell screens (Year in Sport 2026, Best Efforts Data Peek, Device Connect). Runtime toggles in Extra Settings; the Settings Subscriptions section is stripped. |  |
+| [Unlock Premium](#unlock-premium) | Unlocks paid Strava Subscriber features — training analysis, advanced stats and the subscriber surfaces — by spoofing the PAID subscription state with a far-future expiry. Also re-enables password login after OTP. |  |
 
 </details>
 

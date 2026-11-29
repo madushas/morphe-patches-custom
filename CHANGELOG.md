@@ -31,6 +31,14 @@
 All notable changes to the Pdb & MyDialog Morphe patch bundle. The Manager reads
 this file to show per-app update hints and the in-app changelog.
 
+## [0.7.3](https://github.com/madushas/morphe-patches-custom/compare/v0.7.2...v0.7.3) (2026-11-30)
+
+### 🧹 Changes
+* feat(nike): ship the app-wide dark theme patch (left uncommitted after v0.7.2) ([1d772bc](https://github.com/madushas/morphe-patches-custom/commit/1d772bc))
+* feat(runna): add Runna 8.63.0 package — premium unlock, Expo OTA off, startup trackers off ([6655f2e](https://github.com/madushas/morphe-patches-custom/commit/6655f2e))
+* fix(pdbrelease): SIGPIPE false-negative in the dex check (capture listing before grepping) ([e80da28](https://github.com/madushas/morphe-patches-custom/commit/e80da28))
+* docs: v0.7.2 shipped; GitHub auth recovery note ([fe231b1](https://github.com/madushas/morphe-patches-custom/commit/fe231b1))
+
 ## [0.7.2](https://github.com/madushas/morphe-patches-custom/compare/v0.7.0...v0.7.2) (2026-11-28)
 
 ### 🧹 Changes
