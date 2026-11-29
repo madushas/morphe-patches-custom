@@ -1242,3 +1242,22 @@ items but restores themeName=OneNikeLightTheme.
   against the source edit before patching (constraint #183 pattern, again).
 - CLI: `-e=<name>` ENABLES a patch, `-d=<name>` DISABLES — my earlier "exclusion" A/B was a no-op
   because I passed `-e` (space form) and it still applied the dark patch.
+
+## 2026-11-30 — v0.7.4: p1_updates wave 1 (Glassdoor/Jooble/MyDialog/Nike verified, Runna already current)
+- Target audit against `new_patches apk/p1_updates/`:
+  - Glassdoor 13.16.0 (vc 125340): same cert; PairIP VM string holders renamed again →
+    `restorePairIpHolders` made FAIL-SOFT (skip stale TSV bakes with a log line; the
+    version-neutral verdict sweep still applies). 4/4 glassdoor patches apply on 13.16.0.
+  - Jooble 1.49.0 (vc 264064): same cert → target added.
+  - Nike Run Club 4.80.1 APKCube repack (vc 1717921625, one less than APKMirror): same
+    cert. Generator rejects duplicate (package, version) pairs → kept the APKMirror
+    vc; noted in the comment. (Consider per-vc targets if Manager needs both.)
+  - MyDialog 18.7.0: Hermes anchors all survive, but the NATIVE side was rebuilt with
+    different R8 output (OkHttpUtils/CtHttpClient/CleverTapFactory/AppEventQueue renamed;
+    toyberman package strings gone; base dexes 6→2). The name-anchored mydialog patches
+    fail-closed on 18.7.0 → NOT shippable; 18.6.5 stays the newest MyDialog target until
+    a re-recon (logged above).
+  - Runna 8.63.0: already the bundle's target (other agent shipped it in 6655f2e).
+- Also in this release: docs PII/PII-adjacent scrub (local paths, device serials, LAN IPs
+  redacted; stale EVAL/PLAN docs and unused images pruned from the public repo).
+- Release chain verified: GitHub asset dexed (1,529,796 B), latest release = v0.7.4.

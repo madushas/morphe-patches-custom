@@ -793,7 +793,7 @@
       "name": "Disable analytics components",
       "description": "Disables Firebase AppMeasurement and the Sentry startup providers in the manifest (they run before Application.onCreate) and adds the official Firebase analytics opt-out flags. Less cold-start work, no native analytics collection. Crash reporting through Sentry stops.",
       "default": true,
-      "category": null,
+      "category": "Privacy",
       "dependencies": [],
       "compatiblePackages": [
         {

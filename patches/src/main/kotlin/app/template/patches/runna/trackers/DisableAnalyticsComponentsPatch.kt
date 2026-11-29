@@ -56,6 +56,7 @@ val disableAnalyticsComponentsPatch = resourcePatch(
         "collection. Crash reporting through Sentry stops.",
     default = true,
 ) {
+    category("Privacy")
     compatibleWith(COMPATIBILITY_RUNNA)
 
     execute {
