@@ -24,7 +24,7 @@ and the app notes say so plainly instead of pretending otherwise.
 
 <!-- PATCHES_START -->
 
-> **[v0.7.3](https://github.com/madushas/morphe-patches-custom/releases/tag/v0.7.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;82 patches total
+> **[v0.7.3](https://github.com/madushas/morphe-patches-custom/releases/tag/v0.7.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;83 patches total
 
 <details>
 <summary>📦 Glassdoor&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
@@ -190,7 +190,7 @@ and the app notes say so plainly instead of pretending otherwise.
 </details>
 
 <details>
-<summary>📦 Runna&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
+<summary>📦 Runna&nbsp;&nbsp;•&nbsp;&nbsp;4 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -201,7 +201,8 @@ and the app notes say so plainly instead of pretending otherwise.
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
 | [Disable Expo OTA updates](#disable-expo-ota-updates) | Stops the app from downloading a production JavaScript bundle over the embedded one on every launch. Required by bundle patches so a later Expo update cannot replace the patched JavaScript, and removes a network round trip from each cold start. |  |
-| [Disable startup trackers](#disable-startup-trackers) | Stops Embrace (APM), Intercom (support chat) and Iterable (marketing messaging) from initialising. All three hook app startup; disabling them shortens cold start and stops their background collection. Marketing push through Iterable stops working. |  |
+| [Disable analytics components](#disable-analytics-components) | Disables Firebase AppMeasurement and the Sentry startup providers in the manifest (they run before Application.onCreate) and adds the official Firebase analytics opt-out flags. Less cold-start work, no native analytics collection. Crash reporting through Sentry stops. |  |
+| [Disable startup trackers](#disable-startup-trackers) | Stops Embrace (APM), Intercom (support chat), Iterable (marketing messaging) and the Sentry native bridge from initialising. All four hook app startup; disabling them shortens cold start and stops their background collection. Marketing push through Iterable and Sentry crash reporting stop working. |  |
 | [Unlock Premium](#unlock-premium) | Reports an active `premium` entitlement to Runna's JavaScript layer, clears the backend's client-side plan lock flags and subscription status, unlocking premium screens, all plan weeks and the plan footer without a Play purchase. |  |
 
 </details>

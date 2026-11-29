@@ -76,11 +76,28 @@ val nikeAppWideDarkThemePatch = resourcePatch(
 
             val darkItems = dark.getElementsByTagName("item")
             val darkCount = darkItems.length
+            var copied = 0
             for (i in 0 until darkCount) {
                 // Cloning does not detach the source node, so dark's live list keeps its
                 // order — index the clone source, never item(0).
-                light.appendChild(darkItems.item(i).cloneNode(true))
+                val item = darkItems.item(i) as? Element ?: continue
+                // KEEP the light theme's own identity string: Nike's design manager and
+                // the obfuscated client config key on `themeName`, and a View theme that
+                // claims OneNikeDarkTheme while the config still says light sends the
+                // startup flow into a PlansActivity launch loop (device-proven: 12 stacked
+                // PlansActivity records, then a silent process kill at ~40s).
+                if (item.getAttribute("name").ifBlank { item.getAttribute("android:name") } == "themeName") {
+                    continue
+                }
+                light.appendChild(item.cloneNode(true))
+                copied++
             }
+
+            // Restore the identity string the app's flow expects.
+            val themeNameItem = doc.createElement("item")
+            themeNameItem.setAttribute("name", "themeName")
+            themeNameItem.textContent = "OneNikeLightTheme"
+            light.appendChild(themeNameItem)
 
             val darkParent = dark.getAttribute("parent").ifBlank { dark.getAttribute("android:parent") }
                 .takeIf { it.isNotBlank() }
@@ -89,7 +106,8 @@ val nikeAppWideDarkThemePatch = resourcePatch(
 
             println(
                 "NRC app-wide dark theme: OneNikeLightTheme now renders OneNikeDarkTheme " +
-                    "($removed light item(s) replaced by $darkCount dark item(s))."
+                    "($removed light item(s) replaced by $copied dark item(s); themeName kept " +
+                    "as OneNikeLightTheme)."
             )
         }
     }

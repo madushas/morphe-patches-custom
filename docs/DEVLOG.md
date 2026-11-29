@@ -4,12 +4,12 @@ Persistent notes for whoever (human or agent) picks this up next. Keep entries s
 factual, and append-only. `SESSION-LOG.md` is a symlink to this file.
 
 **Latest: 0.3.6 (2026-10-20)** — signed-in evaluation complete; see
-`docs/EVAL-0.3.6.md`. Settings row and extras header show v0.3.6; the extras
+`docs/EVAL-0.3.6.md` (archived). Settings row and extras header show v0.3.6; the extras
 activity is no longer exported. Login survived the upgrade.
 
 ## Environment (verified 2026-10-20)
 
-- Repo: `/home/madusha/dev/sandbox/pdb_patch`
+- Repo: this repository (local checkout path is machine-specific).
 - Emulator: `emulator-5554`, x86_64, Android 14, **ARM translation available**
 - Pdb base: `pdb_original.apk` (2.134.6, versionCode 2694, ARM64-only assets)
 - Patch build output: `pdb_patched.apk`
@@ -217,7 +217,7 @@ Google. To restore a session either:
   `channel_info: 0`; Browse table + Profile feed render real rows; MMKV dump
   shows 41 keys including `XDeviceId` / `access_token`; Tweaks still has
   `Mock you as pro user` ON and `debug AD` OFF; home ad container is empty.
-- Full matrix: `docs/EVAL-0.3.6.md`.
+- Full matrix: `docs/EVAL-0.3.6.md` (archived, since pruned from the repo).
 
 ## Soul page premium configs — server-side pro check (2026-10-21)
 
@@ -391,14 +391,14 @@ Static analysis of the patched dex (`work/apktool`, `work/jadx`):
 
 ### Tooling notes
 - Two adb targets are attached: `emulator-5554` (the test device) and an
-  unauthorised `192.168.10.212:5555`. **Always pass `-s emulator-5554`** or set
+  an unauthorised wireless-adb target. **Always pass `-s emulator-5554`** or set
   `ANDROID_SERIAL`, otherwise every adb call fails with "more than one
   device/emulator". `tools/pdbdevice` needs `ANDROID_SERIAL=emulator-5554`.
 - `agent-device` MCP tools returned an internal module error
   (`./back-mode.js does not provide an export named 'Et'`); uiautomator dumps +
   `input tap` via adb are the reliable path here.
-- Vision check: `/home/madusha/dev/personal/vision-check/.venv/bin/visual-check
-  check --image <png> --json --prompt-file <txt>`; treat UNCLEAR as not-verified.
+- Vision check: a local Gemini wrapper (`visual-check check --image <png> --json`);
+  treat UNCLEAR as not-verified.
 - `mutableMethodBy` does NOT exist in morphe-patcher 1.8.0 — use
   `mutableClassDefBy(classDef)` then pick the method; `Fingerprint(strings=[...])`
   is the clean way to anchor on literals. `BuilderInstruction11n` exposes
@@ -1051,7 +1051,7 @@ toasts. Rebuild ext + release.
 ### Key artifacts
 - Nike dex: `/tmp/opencode/nk2/classes*.dex` (from `new_patches apk/com.nike.plusgps_4.80.1-...apk`); WebViewActivity in classes2-6; accounts URL in classes4 (`BackgroundTokenRefreshFailureStrategy` holds token/v1).
 - adidas original 14.4.0: `/tmp/opencode/rtorig/base.apk`, dex at `/tmp/opencode/rtx/classes*.dex`, dexdump of classes5 at `/tmp/opencode/c5b.txt`, classes6 at `/tmp/opencode/c6.txt`.
-- Phone: ZTE Z2473, `LZ0A56LKDD8007166` / 192.168.10.111, Brave + Play Store installed. Screen timeout set to 600000 while testing — reset to 30000 after.
+- Phone: ZTE Z2473, `<redacted-serial>` / <redacted-ip>, Brave + Play Store installed. Screen timeout set to 600000 while testing — reset to 30000 after.
 - Session notes #11 (phone test round), #12 (adb lost), #13 (static findings). Memory #77 TextNow, #79 adidas 14.4.0, #80 GmsCore sign-in, #81 no-"impossible"-without-community-search rule, #84 GoogleCertificatesRslt wall.
 
 ## 2026-11-21 — Fitbit Google Sign-In vs ReVanced MicroG: 3 client gates fixed, wall identified (honest close-out)
@@ -1217,7 +1217,7 @@ Fitbit-specific. Awaiting user's login attempt on the original.
 - Byte-verified in the built APK: OneNikeLightTheme 58→57 items, parent
   Light.NoActionBar.Bridge → NoActionBar.Bridge (dark), themeName="OneNikeDarkTheme",
   colorEdgeEffect onenike_black→onenike_white.
-- Installed on the phone (192.168.10.110:35847, PID 31012) as an update (session should survive).
+- Installed on the phone (<redacted-ip>, PID 31012) as an update (session should survive).
   Visual confirmation from the user pending; MemberHome + MusicApp chains intentionally out of scope.
 - NRC login 500 + constant-logout: obfuscator gate bypass device-confirmed 2026-11-28 (user logged
   in); logout-healing to be confirmed after a day of use.

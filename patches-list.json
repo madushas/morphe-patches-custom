@@ -790,6 +790,38 @@
       "options": []
     },
     {
+      "name": "Disable analytics components",
+      "description": "Disables Firebase AppMeasurement and the Sentry startup providers in the manifest (they run before Application.onCreate) and adds the official Firebase analytics opt-out flags. Less cold-start work, no native analytics collection. Crash reporting through Sentry stops.",
+      "default": true,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.runbuddy.prod",
+          "name": "Runna",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#1B1B1B",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "8.63.0",
+              "versionCodes": {
+                "ARM64_V8A": 2090,
+                "ARMEABI_V7A": 2090,
+                "X86_64": 2090,
+                "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Disable root checks (RootBeer)",
       "description": "Forces the RootBeer library's detection methods to report a non-rooted device, for apps that use it to refuse to run. Only affects RootBeer; app-specific root checks are not covered.",
       "default": false,
@@ -878,7 +910,7 @@
     },
     {
       "name": "Disable startup trackers",
-      "description": "Stops Embrace (APM), Intercom (support chat) and Iterable (marketing messaging) from initialising. All three hook app startup; disabling them shortens cold start and stops their background collection. Marketing push through Iterable stops working.",
+      "description": "Stops Embrace (APM), Intercom (support chat), Iterable (marketing messaging) and the Sentry native bridge from initialising. All four hook app startup; disabling them shortens cold start and stops their background collection. Marketing push through Iterable and Sentry crash reporting stop working.",
       "default": true,
       "category": null,
       "dependencies": [],
