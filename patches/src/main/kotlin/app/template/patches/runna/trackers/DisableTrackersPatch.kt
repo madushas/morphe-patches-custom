@@ -94,6 +94,7 @@ val disableTrackersPatch = bytecodePatch(
         "working.",
     default = true,
 ) {
+    category("Privacy")
     compatibleWith(COMPATIBILITY_RUNNA)
 
     execute {

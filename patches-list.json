@@ -912,7 +912,7 @@
       "name": "Disable startup trackers",
       "description": "Stops Embrace (APM), Intercom (support chat), Iterable (marketing messaging) and the Sentry native bridge from initialising. All four hook app startup; disabling them shortens cold start and stops their background collection. Marketing push through Iterable and Sentry crash reporting stop working.",
       "default": true,
-      "category": null,
+      "category": "Privacy",
       "dependencies": [],
       "compatiblePackages": [
         {
