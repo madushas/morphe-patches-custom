@@ -1223,3 +1223,22 @@ Fitbit-specific. Awaiting user's login attempt on the original.
   in); logout-healing to be confirmed after a day of use.
 - Portfolio update from the parallel session: Runna 8.63.0 package added (premium unlock, Expo OTA
   off, startup trackers off); v0.7.2 shipped (fe231b1).
+
+### 2026-11-30 04:00 — dark theme patch v2: themeName was the crash trigger (A/B-proven, fixed)
+The first dark-theme build made Nike die ~40s into loading: **12 identical PlansActivity records
+stacked in the task, then a silent process kill** (no Java FATAL, no native signal, no dropbox
+entry — force-remove storm in ActivityTaskManager). A/B on device:
+- with dark patch (themeName="OneNikeDarkTheme"): dies, twice, same signature
+- without dark patch: stable, loads to PlansActivity in <30s
+- with patch v2 (dark visuals + themeName KEPT as "OneNikeLightTheme"): stable ≥55s, zero
+  force-removes, user backgrounded it to Runna themselves; process alive in background.
+Conclusion: Nike's startup flow keys on the View theme's `themeName` string (design manager /
+obfuscated client config); a View theme claiming "OneNikeDarkTheme" while the config still says
+light sends the launch flow into a PlansActivity relaunch loop. Patch v2 copies all 56 visual
+items but restores themeName=OneNikeLightTheme.
+- Tooling note: the `.mpp` is produced by the morphe gradle plugin (`:patches:buildAndroid`), NOT
+  `:patches:jar`; and `grep error` hides Kotlin failures (they print `e: file:...`). version is
+  now 0.7.3 in gradle.properties; always check `patches/build/libs/patches-<v>.mpp` freshness
+  against the source edit before patching (constraint #183 pattern, again).
+- CLI: `-e=<name>` ENABLES a patch, `-d=<name>` DISABLES — my earlier "exclusion" A/B was a no-op
+  because I passed `-e` (space form) and it still applied the dark patch.
