@@ -1,6 +1,7 @@
 package app.template.patches.runna.trackers
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.returnEarly
 import app.template.patches.runna.shared.Constants.COMPATIBILITY_RUNNA
@@ -56,21 +57,41 @@ internal object IterableInitializeFingerprint : Fingerprint(
 )
 
 /**
- * Stops the three native startup SDKs — Embrace (APM), Intercom (support chat)
- * and Iterable (marketing messaging) — from starting.
+ * `RNSentryModule.initNativeSdk(ReadableMap, Promise)` — the bridge method the
+ * JS `Sentry.init()` calls into. Runna's `@sentry/react-native` config lives in
+ * the Hermes bundle, so the only native entry is this method. It is rewritten to
+ * resolve the promise with null and return, so the JS init completes without
+ * ever starting the native SDK (its network transport, crash capture and
+ * instrumentation). The manifest-side Sentry providers are disabled by
+ * 'Disable analytics components'.
+ */
+internal object SentryInitNativeSdkFingerprint : Fingerprint(
+    definingClass = "Lio/sentry/react/RNSentryModule;",
+    name = "initNativeSdk",
+    returnType = "V",
+    parameters = listOf(
+        "Lcom/facebook/react/bridge/ReadableMap;",
+        "Lcom/facebook/react/bridge/Promise;",
+    ),
+)
+
+/**
+ * Stops the native startup SDKs — Embrace (APM), Intercom (support chat),
+ * Iterable (marketing messaging) and the Sentry bridge — from starting.
  *
- * All three are started from `MainApplication.onCreate` before React initialises,
- * so their work sits directly on the cold-start path the user reports as slow.
- * Sentry and the analytics layer live mostly in the Hermes bundle and are
- * handled at the JS layer, not here.
+ * Embrace, Intercom and Iterable are started from `MainApplication.onCreate`
+ * before React initialises, so their work sits directly on the cold-start path
+ * the user reports as slow. Sentry is started from JavaScript through the
+ * bridge method above.
  */
 @Suppress("unused")
 val disableTrackersPatch = bytecodePatch(
     name = "Disable startup trackers",
-    description = "Stops Embrace (APM), Intercom (support chat) and Iterable (marketing " +
-        "messaging) from initialising. All three hook app startup; disabling them " +
-        "shortens cold start and stops their background collection. Marketing push " +
-        "through Iterable stops working.",
+    description = "Stops Embrace (APM), Intercom (support chat), Iterable (marketing " +
+        "messaging) and the Sentry native bridge from initialising. All four hook app " +
+        "startup; disabling them shortens cold start and stops their background " +
+        "collection. Marketing push through Iterable and Sentry crash reporting stop " +
+        "working.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_RUNNA)
@@ -79,5 +100,16 @@ val disableTrackersPatch = bytecodePatch(
         EmbraceStartFingerprint.method.returnEarly()
         IntercomInitializeFingerprint.method.returnEarly()
         IterableInitializeFingerprint.method.returnEarly()
+
+        // Resolve the JS init promise with null instead of leaving it hanging.
+        val sentryInit = SentryInitNativeSdkFingerprint.method
+        sentryInit.addInstructions(
+            0,
+            """
+                const/4 p0, 0x0
+                invoke-interface {p2, p0}, Lcom/facebook/react/bridge/Promise;->resolve(Ljava/lang/Object;)V
+                return-void
+            """,
+        )
     }
 }
