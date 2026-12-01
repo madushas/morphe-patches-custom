@@ -43,20 +43,32 @@ internal const val UTF8_CTOR_REF =
     "Ljava/lang/String;-><init>([BLjava/lang/String;)V"
 
 /**
- * The 18.7.0 okhttp callback (`a/b51.onResponse`). Located by its shape rather
- * than its name: implements okhttp3.Callback and holds the UTF-8 String ctor.
+ * The 18.7.0 okhttp callback (`a/b51.onResponse`). Located by shape, and the
+ * shape must be EXACT: implements okhttp3.Callback, holds the UTF-8 String
+ * constructor AND publishes the body via `putString("bodyString", ..)`. Several
+ * other a-slash classes are okhttp3.Callbacks with UTF-8 ctors (IA0, rZ...) —
+ * matching on the ctor alone picked the wrong one and VerifyError'd the app
+ * ("tried to get class from non-reference register v0"): the insert point
+ * assumed v0 held the body String, but in that class it held an int.
  */
 internal fun BytecodePatchContext.findRnSslCallback187(): MutableMethod {
     val utf8 = UTF8_CTOR_REF
     val holder = classDefByOrNull { def ->
         def.interfaces.contains("Lokhttp3/Callback;") &&
             def.methods.any { m ->
-                (m.implementation?.instructions ?: emptyList()).any { ins ->
-                    (ins as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)
+                val ins = m.implementation?.instructions ?: emptyList()
+                val hasUtf8 = ins.any { i ->
+                    (i as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)
                         ?.reference.let { it as? com.android.tools.smali.dexlib2.iface.reference.MethodReference }
                         ?.let { "${it.definingClass}->${it.name}(${it.parameterTypes.joinToString("")})${it.returnType}" } == utf8
                 }
+                val hasBodyString = ins.any { i ->
+                    (i as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)
+                        ?.reference.let { it as? com.android.tools.smali.dexlib2.iface.reference.StringReference }
+                        ?.string == "bodyString"
+                }
+                hasUtf8 && hasBodyString
             }
-    } ?: throw PatchException("MyDialog 18.7.0: okhttp body callback (okhttp3.Callback + UTF-8 String ctor) not found")
+    } ?: throw PatchException("MyDialog 18.7.0: okhttp body callback (Callback + UTF-8 ctor + bodyString) not found")
     return mutableClassDefBy(holder).methods.first { it.name == "onResponse" }
 }

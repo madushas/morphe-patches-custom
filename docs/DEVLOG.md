@@ -1261,3 +1261,49 @@ items but restores themeName=OneNikeLightTheme.
 - Also in this release: docs PII/PII-adjacent scrub (local paths, device serials, LAN IPs
   redacted; stale EVAL/PLAN docs and unused images pruned from the public repo).
 - Release chain verified: GitHub asset dexed (1,529,796 B), latest release = v0.7.4.
+
+## 2026-12-01 — MyDialog 18.7.0 re-anchored (LOCAL, unreleased)
+- All 11 default mydialog patches apply on 18.7.0 (version-aware, one Compatibility
+  entry for 18.6.5 + 18.7.0). Patched build boots to the language picker on RootEmu,
+  0 FATAL / 0 VerifyError.
+- New layout anchors (18.7.0): security thread = `a/bs0.run()` case-1 (return-void
+  at the MainActivity.s()Z probe kills checks+dialog+finish); CleverTap =
+  `a/qw.m(Context)` -> null + `a/vF.c(Z)` -> 127.0.0.1; SSL pinning = force the
+  `disableAllSecurity` branch in RNSslPinningModule.fetch (hasKey + getBoolean
+  move-results -> const/4 1); hidden flags callback = `a/b51.onResponse`
+  (UTF-8 ctor anchor, bodyString v0). InspectTraffic skips on 18.7.0 (expert
+  opt-in; use mydmitm). HardenBeacons verifies the FB uploader is absent.
+- [TRAP - cost a failed build] jadx --deobf-min 3 RENAMES short obfuscated class
+  names (qw -> C4230qw, vF -> C4946vF). Anchors MUST come from the apktool smali
+  tree; the jadx tree is for reading logic only.
+- [TRAP] MethodReference signature strings: parameterTypes is a List — its
+  toString() is "[Ljava/lang/String;]", NOT smali "(Ljava/lang/String;)".
+  Build refs as "cls->name(${parameterTypes.joinToString("")})ret".
+- Standard-upgrade pass (community format): per-feature Fingerprints.kt files
+  (security/trackers/power), finder functions instead of bare fingerprints,
+  category() on every mydialog patch, isRebuiltNative() version gate documented
+  in MyDialogVersion.kt.
+- 18.6.5 anchors preserved verbatim behind the gate — both targets still build
+  from the same bundle.
+
+### MyDialog 18.7.0 — emulator boot fixes (2026-12-01, continued)
+Three chained crashes after the re-anchor, each fixed:
+1. `Failed to parse XML configuration from network_security_config` — the NSC
+   resource patch APPENDED `<base-config>` AFTER the `<domain-config>`s; the NSC
+   schema requires base-config first. Fixed: remove any existing base-config and
+   `insertBefore(base, root.firstChild)`.
+2. `VerifyError: a.IA0.onResponse ... non-reference register v0` — the
+   hidden-flags finder matched by "okhttp3.Callback + UTF-8 String ctor" shape
+   alone and picked a DIFFERENT callback (`a/IA0`) where v0 held an int at the
+   insert point. Fixed: the finder now also requires the `putString("bodyString",..)`
+   marker — exact-match or fail.
+3. `SoLoaderDSONotFoundError: libreactnative.so` on the x86_64 emulator — the
+   merged standalone is arm64-only with extractNativeLibs=false; SoLoader probes
+   only lib/x86_64 in the APK and never falls back to arm64 under translation.
+   Fixed locally for emulator testing: binary-patch the manifest's
+   extractNativeLibs false->true (typed value 0x12/0 -> 0x12/1), zipalign -p,
+   then `pm install --abi arm64-v8a` so 29 libs extract to lib/arm64/.
+   (On a real arm64 phone the un-patched merge works as-is.)
+Result: patched 18.7.0 ALIVE on the emulator, 0 FATAL / 0 VerifyError across
+starts. NOTE: another agent (Strava) shares emulator-5554 and grabs the
+foreground — screen-verdict screenshots can show the wrong app (memory #26).

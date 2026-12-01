@@ -39,7 +39,17 @@ private val securityConfigPatch = resourcePatch {
                 n.parentNode.removeChild(n)
             }
 
-            // Base config: trust system + user CAs.
+            // Drop any existing <base-config> (there must be at most one).
+            val oldBases = doc.getElementsByTagName("base-config")
+            while (oldBases.length > 0) {
+                val n = oldBases.item(0)
+                n.parentNode.removeChild(n)
+            }
+
+            // Base config: trust system + user CAs. The NSC schema requires
+            // <base-config> to precede every <domain-config> — appending it
+            // made the whole file unparseable (app crashed at instantiation:
+            // "Failed to parse XML configuration from network_security_config").
             val base = doc.createElement("base-config")
             val cleartext = doc.createAttribute("cleartextTrafficPermitted")
             cleartext.value = "false"
@@ -51,7 +61,7 @@ private val securityConfigPatch = resourcePatch {
                 certs.setAttributeNode(a)
                 base.appendChild(certs)
             }
-            root.appendChild(base)
+            root.insertBefore(base, root.firstChild)
         }
     }
 }
