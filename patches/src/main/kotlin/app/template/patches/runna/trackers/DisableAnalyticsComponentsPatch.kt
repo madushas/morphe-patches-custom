@@ -7,6 +7,17 @@ import org.w3c.dom.Element
 private const val MANIFEST = "AndroidManifest.xml"
 
 /**
+ * Facebook SDK auto-init flags Runna declares with value "true". Flipping them
+ * stops the SDK from starting itself (via `FacebookInitProvider`, disabled
+ * below) and from logging app events automatically — even without a Facebook
+ * login the SDK otherwise collects device/session events.
+ */
+private val FLIPPED_META_DATA = mapOf(
+    "com.facebook.sdk.AutoInitEnabled" to "false",
+    "com.facebook.sdk.AutoLogAppEventsEnabled" to "false",
+)
+
+/**
  * Manifest components whose only job is background analytics collection.
  *
  * - The three Google `AppMeasurement` components are Firebase Analytics' batch
@@ -17,6 +28,9 @@ private const val MANIFEST = "AndroidManifest.xml"
  *   and `SentryInitProvider`/`SentryNdkPreloadProvider` prepare the SDK even
  *   though `io.sentry.auto-init` is false. Each disabled provider removes work
  *   from the provider phase of every cold start.
+ * - `FacebookInitProvider` auto-starts the Facebook SDK at the same provider
+ *   phase; the two `com.facebook.sdk` meta-data flags are flipped to false so no
+ *   auto-initialisation or automatic app-event logging happens either way.
  */
 private val DISABLED_COMPONENTS = listOf(
     "com.google.android.gms.measurement.AppMeasurementReceiver",
@@ -25,6 +39,7 @@ private val DISABLED_COMPONENTS = listOf(
     "io.sentry.android.core.SentryInitProvider",
     "io.sentry.android.core.SentryPerformanceProvider",
     "io.sentry.ndk.SentryNdkPreloadProvider",
+    "com.facebook.internal.FacebookInitProvider",
 )
 
 /**
@@ -50,10 +65,11 @@ private val OPT_OUTS = mapOf(
 @Suppress("unused")
 val disableAnalyticsComponentsPatch = resourcePatch(
     name = "Disable analytics components",
-    description = "Disables Firebase AppMeasurement and the Sentry startup providers in " +
-        "the manifest (they run before Application.onCreate) and adds the official " +
-        "Firebase analytics opt-out flags. Less cold-start work, no native analytics " +
-        "collection. Crash reporting through Sentry stops.",
+    description = "Disables Firebase AppMeasurement, the Sentry startup providers and " +
+        "the Facebook SDK auto-init in the manifest (they run before " +
+        "Application.onCreate) and adds the official Firebase analytics opt-out " +
+        "flags. Less cold-start work, no native analytics collection. Crash reporting " +
+        "through Sentry stops.",
     default = true,
 ) {
     category("Privacy")
@@ -76,6 +92,15 @@ val disableAnalyticsComponentsPatch = resourcePatch(
                 meta.setAttribute("android:name", key)
                 meta.setAttribute("android:value", value)
                 application.appendChild(meta)
+            }
+
+            // Flip the Facebook auto-init flags in place (they exist with "true").
+            for (i in 0 until elements.length) {
+                val el = elements.item(i) as? Element ?: continue
+                if (el.tagName != "meta-data") continue
+                val name = el.attributes?.getNamedItem("android:name")?.nodeValue ?: continue
+                val flip = FLIPPED_META_DATA[name] ?: continue
+                el.setAttribute("android:value", flip)
             }
         }
     }
