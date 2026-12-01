@@ -140,9 +140,9 @@ internal val removeTelemetryManifestPatch = resourcePatch {
 @Suppress("unused")
 val removeTelemetryPatch = bytecodePatch(
     name = "Remove telemetry",
-    description = "Blocks hidden background tracking: strips Sentry, Embrace and Facebook " +
-        "analytics, disables Firebase analytics, empties the advertising ID and " +
-        "suppresses the local analytics-event cache — better privacy and less " +
+    description = "Blocks hidden background tracking: strips Sentry, Embrace, Facebook " +
+        "and Snowplow analytics, disables Firebase analytics, empties the advertising " +
+        "ID and suppresses the local analytics-event cache — better privacy and less " +
         "background data. Push notifications keep working; the first-party Strava " +
         "network sender remains active.",
     default = true,
@@ -241,6 +241,29 @@ val removeTelemetryPatch = bytecodePatch(
                 it.name == analyticsDao.method.name &&
                     it.returnType == analyticsDao.method.returnType &&
                     it.parameterTypes == analyticsDao.method.parameterTypes
+            }
+            .apply {
+                clearBody()
+                addInstructions(0, "return-void")
+            }
+
+        // ── Snowplow (De-Vanced's "Block Snowplow tracking" analog) ───────
+        // Strava's third-party behavioural events (searches, screens, e-commerce)
+        // funnel through the shrunk Snowplow Emitter (class anchored by the
+        // "Shutting down emitter." / "Emitter created successfully!" library
+        // literals). No-op'ing the event-accept method means events never enter
+        // the emitter database: nothing accumulates on disk and nothing is ever
+        // sent. Callers treat add() as fire-and-forget.
+        val snowplowAccept = resolveStravaMethod(
+            "Strava telemetry Snowplow emitter accept",
+            StravaTargets.snowplowEmitterAccept,
+        )
+        mutableClassDefBy(snowplowAccept.classDef)
+            .methods
+            .first {
+                it.name == snowplowAccept.method.name &&
+                    it.returnType == snowplowAccept.method.returnType &&
+                    it.parameterTypes == snowplowAccept.method.parameterTypes
             }
             .apply {
                 clearBody()

@@ -330,6 +330,19 @@ internal object StravaTargets {
         StravaMethodSpec("Lxa1;", "c", "V", listOf("Lnb1;")),
     )
 
+    // Snowplow Android tracker, R8-shrunk. The Emitter class is anchored by its
+    // stable library log literals ("Shutting down emitter.", "Emitter created
+    // successfully!", "Emitter paused."), and the event-accept method is the one
+    // that carries the tracker event type and logs "Emitter paused." — no-op'ing
+    // it means events never enter the emitter database and nothing is ever sent.
+    // Names per version (same library code, different R8 session):
+    //   486.9 / 486.11 — zwe.a(Lkpt;)V
+    //   490.15         — wff.a(Lhxu;)V
+    val snowplowEmitterAccept = listOf(
+        StravaMethodSpec("Lzwe;", "a", "V", listOf("Lkpt;")),
+        StravaMethodSpec("Lwff;", "a", "V", listOf("Lhxu;")),
+    )
+
     val loggerFieldClasses = setOf("Lpss;", "Lyzt;")
     val coroutineMarkerClasses = setOf("Lcmb;", "Lc4c;")
 
