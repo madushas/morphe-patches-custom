@@ -1307,3 +1307,24 @@ Three chained crashes after the re-anchor, each fixed:
 Result: patched 18.7.0 ALIVE on the emulator, 0 FATAL / 0 VerifyError across
 starts. NOTE: another agent (Strava) shares emulator-5554 and grabs the
 foreground — screen-verdict screenshots can show the wrong app (memory #26).
+
+### MyDialog 18.7.0 — security chain deep fix (2026-12-02, LOCAL)
+Ground truth from logcat: after the security-thread neuter the activity still
+finished because of TWO independent flows:
+  1. a/bs0.run() case-1: rooted-device dialog + finish (neutered: whole run()).
+     The probes ALSO fire from a/nY0 -> a/lY0 (RootBeer) — so I additionally
+     neutered MainActivity.s/q/r/l/m (false) and EVERY Z-returning method on
+     a/lY0 (false), killing RootBeer regardless of the caller.
+  2. a/x1.run(): the RP0 error dialog shown when the integrity/server verdict
+     is bad, then MainActivity finishes (neutered: whole x1.run()).
+  3. IntegrityHelper.lambda$getIntegrityToken$1(promise, exception): now
+     resolves with an EMPTY result instead of rejecting. NOT a forged token —
+     the integrity verdict still goes to the server unmodified; the app just
+     doesn't die on the integrity error dialog. On a certified device the
+     normal token path is untouched.
+LESSON: MainActivity.onCreate has a try/catch that swallows ANY exception and
+finishes — I added printStackTrace() there so the REAL failure is in logcat
+instead of a silent exit.
+NOTE on GMSCore/MicroG: it does NOT implement Play Integrity (server-attested
+device verification needs Google's attestation keys) — there is no MicroG bypass
+for the integrity gate.

@@ -112,25 +112,37 @@ internal const val SSL_FETCH_CLASS = "Lcom/toyberman/RNSslPinningModule;"
 internal const val SSL_FETCH_METHOD = "fetch"
 
 /**
- * Index of the first instruction of the 18.7.0 security-check block inside
- * `a/bs0.run()`: the packed-switch case-1 block opens with a super call and a
- * check-cast, then immediately probes `MainActivity.s()`. Inserting a
- * `return-void` at the probe index kills the checks, the warning dialog and the
- * `finish()` in one instruction, without touching the other `bs0` cases (one of
- * them is an ad beacon — handled by the trackers patches, not here).
+ * Index of the first probe of the 18.7.0 security-check case inside `a/bs0.run()`.
+ *
+ * `bs0.run()` is a packed-switch with two cases: case 0 is the ad beacon
+ * ("pagead2.googlesyndication.com…"), case 1 (`:pswitch_1`) is the security flow
+ * that shows the rooted-device dialog (`root_message_en`) and calls finish().
+ * Both cases invoke MainActivity.s(), but ONLY case 1 chains s/q/r/l/m. The kill
+ * must land at case 1's first probe — inserting at the FIRST s() in the method
+ * instead puts the return in the AD case and leaves the security dialog alive
+ * (exactly what happened in the first build).
+ *
+ * Anchor: the SECOND MainActivity.s() occurrence (case 0 has exactly one).
+ * If the layout ever changes the count, this fails loudly at patch time.
  */
 internal fun BytecodePatchContext.findSecurityThreadInsertIndex(): Pair<MutableMethod, Int> {
     val cls = mutableClassDefBy(SECURITY_THREAD_CLASS)
     val run = cls.methods.firstOrNull {
         it.name == SECURITY_THREAD_METHOD && it.parameterTypes.isEmpty()
     } ?: throw PatchException("MyDialog 18.7.0: a/bs0.run() not found")
-    val idx = run.indexOfFirstInstruction {
-        (this as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)
+    val probeIndices = mutableListOf<Int>()
+    run.implementation?.instructions?.forEachIndexed { i, ins ->
+        val ref = (ins as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)
             ?.reference.let { it as? com.android.tools.smali.dexlib2.iface.reference.MethodReference }
-            ?.let { "${it.definingClass}->${it.name}(${it.parameterTypes.joinToString("")})${it.returnType}" } == SECURITY_PROBE_INVOKE
+        if (ref?.let { "${it.definingClass}->${it.name}(${it.parameterTypes.joinToString("")})${it.returnType}" } == SECURITY_PROBE_INVOKE) {
+            probeIndices.add(i)
+        }
     }
-    if (idx < 0) throw PatchException("MyDialog 18.7.0: security probe ($SECURITY_PROBE_INVOKE) not found in a/bs0.run()")
-    return run to idx
+    check(probeIndices.size == 2) {
+        "MyDialog 18.7.0: expected exactly 2 MainActivity.s() probes in a/bs0.run(), found ${probeIndices.size}"
+    }
+    // The second probe is the security case's first probe.
+    return run to probeIndices[1]
 }
 
 /**
