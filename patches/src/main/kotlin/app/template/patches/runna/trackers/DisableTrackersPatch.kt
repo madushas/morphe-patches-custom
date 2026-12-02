@@ -25,24 +25,6 @@ internal object EmbraceStartFingerprint : Fingerprint(
 )
 
 /**
- * `IntercomModule.initialize(Application, String, String)` — the static
- * react-native-intercom entry that `MainApplication.onCreate` calls with the
- * hardcoded app key `"v24uehtx"`. It boots the Intercom Android SDK (its own
- * workspace, database and push wiring) at every process start. The SDK's later
- * JS-driven calls guard on an un-initialised client and no-op.
- */
-internal object IntercomInitializeFingerprint : Fingerprint(
-    definingClass = "Lcom/intercom/reactnative/IntercomModule;",
-    name = "initialize",
-    returnType = "V",
-    parameters = listOf(
-        "Landroid/app/Application;",
-        "Ljava/lang/String;",
-        "Ljava/lang/String;",
-    ),
-)
-
-/**
  * `IterableApi.initializeWithContext(Context)` — R8 renamed it to
  * `com.iterable.iterableapi.I.I0(Context)` in 8.63.0. `MainApplication.onCreate`
  * calls it with the app context; it configures Iterable's in-app marketing
@@ -115,23 +97,30 @@ internal object MixpanelInitializeFingerprint : Fingerprint(
 )
 
 /**
- * Stops the native startup SDKs — Embrace (APM), Intercom (support chat),
- * Iterable (marketing messaging), AppsFlyer (attribution), Mixpanel (product
- * analytics) and the Sentry bridge — from starting.
+ * Stops the native startup SDKs — Embrace (APM), Iterable (marketing
+ * messaging), AppsFlyer (attribution), Mixpanel (product analytics) and the
+ * Sentry bridge — from starting.
  *
- * Embrace, Intercom and Iterable are started from `MainApplication.onCreate`
- * before React initialises, so their work sits directly on the cold-start path
- * the user reports as slow. AppsFlyer, Mixpanel and Sentry are started from
- * JavaScript through the bridge methods above.
+ * Embrace and Iterable are started from `MainApplication.onCreate` before React
+ * initialises, so their work sits directly on the cold-start path the user
+ * reports as slow. AppsFlyer, Mixpanel and Sentry are started from JavaScript
+ * through the bridge methods above.
+ *
+ * Intercom is deliberately NOT disabled: it backs the Support tab. With its
+ * `initialize` no-op'd, "Speak to Runna Support" fails with
+ * `presentIntercomSpace error: Intercom has been initialized incorrectly`
+ * (verified on-device, 8.63.0). It is a user-facing support feature, not
+ * telemetry.
  */
 @Suppress("unused")
 val disableTrackersPatch = bytecodePatch(
     name = "Disable startup trackers",
-    description = "Stops Embrace (APM), Intercom (support chat), Iterable (marketing " +
-        "messaging), AppsFlyer (attribution), Mixpanel (analytics) and the Sentry " +
-        "native bridge from initialising. They all hook app startup; disabling them " +
-        "shortens cold start and stops their background collection. Marketing push " +
-        "through Iterable and Sentry crash reporting stop working.",
+    description = "Stops Embrace (APM), Iterable (marketing messaging), AppsFlyer " +
+        "(attribution), Mixpanel (analytics) and the Sentry native bridge from " +
+        "initialising. They all hook app startup; disabling them shortens cold start " +
+        "and stops their background collection. Marketing push through Iterable and " +
+        "Sentry crash reporting stop working. Intercom is left alone so the Support " +
+        "tab keeps working.",
     default = true,
 ) {
     category("Privacy")
@@ -139,7 +128,6 @@ val disableTrackersPatch = bytecodePatch(
 
     execute {
         EmbraceStartFingerprint.method.returnEarly()
-        IntercomInitializeFingerprint.method.returnEarly()
         IterableInitializeFingerprint.method.returnEarly()
 
         // Resolve the JS init promise with null instead of leaving it hanging.
