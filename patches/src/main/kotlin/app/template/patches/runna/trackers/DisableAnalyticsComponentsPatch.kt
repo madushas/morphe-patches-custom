@@ -7,13 +7,19 @@ import org.w3c.dom.Element
 private const val MANIFEST = "AndroidManifest.xml"
 
 /**
- * Facebook SDK auto-init flags Runna declares with value "true". Flipping them
- * stops the SDK from starting itself (via `FacebookInitProvider`, disabled
- * below) and from logging app events automatically — even without a Facebook
- * login the SDK otherwise collects device/session events.
+ * Facebook SDK flags Runna declares with value "true". Only automatic app-event
+ * logging is flipped off.
+ *
+ * `AutoInitEnabled` must stay true and `FacebookInitProvider` must stay enabled:
+ * they are what calls `FacebookSdk.sdkInitialize()`. Runna's bundle reads
+ * `FBAccessToken` (react-native-fbsdk-next) once a session exists, and reading it
+ * against an uninitialised SDK throws inside a HostObject getter — React Native
+ * escalates that to `ReactHost.handleHostException`, destroys the whole React
+ * instance and leaves the native splash up forever. Verified on-device
+ * (8.63.0, Android 14): the app only ever rendered onboarding, and hung at the
+ * "by STRAVA" splash as soon as an account was logged in.
  */
 private val FLIPPED_META_DATA = mapOf(
-    "com.facebook.sdk.AutoInitEnabled" to "false",
     "com.facebook.sdk.AutoLogAppEventsEnabled" to "false",
 )
 
@@ -28,9 +34,8 @@ private val FLIPPED_META_DATA = mapOf(
  *   and `SentryInitProvider`/`SentryNdkPreloadProvider` prepare the SDK even
  *   though `io.sentry.auto-init` is false. Each disabled provider removes work
  *   from the provider phase of every cold start.
- * - `FacebookInitProvider` auto-starts the Facebook SDK at the same provider
- *   phase; the two `com.facebook.sdk` meta-data flags are flipped to false so no
- *   auto-initialisation or automatic app-event logging happens either way.
+ * - `FacebookInitProvider` is deliberately left enabled (see FLIPPED_META_DATA):
+ *   disabling it hangs the app at the splash once a user is logged in.
  */
 private val DISABLED_COMPONENTS = listOf(
     "com.google.android.gms.measurement.AppMeasurementReceiver",
@@ -39,7 +44,6 @@ private val DISABLED_COMPONENTS = listOf(
     "io.sentry.android.core.SentryInitProvider",
     "io.sentry.android.core.SentryPerformanceProvider",
     "io.sentry.ndk.SentryNdkPreloadProvider",
-    "com.facebook.internal.FacebookInitProvider",
 )
 
 /**
@@ -65,9 +69,9 @@ private val OPT_OUTS = mapOf(
 @Suppress("unused")
 val disableAnalyticsComponentsPatch = resourcePatch(
     name = "Disable analytics components",
-    description = "Disables Firebase AppMeasurement, the Sentry startup providers and " +
-        "the Facebook SDK auto-init in the manifest (they run before " +
-        "Application.onCreate) and adds the official Firebase analytics opt-out " +
+    description = "Disables Firebase AppMeasurement and the Sentry startup providers in " +
+        "the manifest (they run before Application.onCreate), switches off Facebook " +
+        "automatic app-event logging and adds the official Firebase analytics opt-out " +
         "flags. Less cold-start work, no native analytics collection. Crash reporting " +
         "through Sentry stops.",
     default = true,
