@@ -30,8 +30,11 @@ jobs:
       - name: Check public repository hygiene
         run: python3 .github/scripts/check_public_hygiene.py
 
-      - name: Install release dependencies
-        run: npm ci
+      - name: Install release dependencies without lifecycle scripts
+        run: npm ci --ignore-scripts
+
+      - name: Block critical dependency advisories
+        run: npm audit --audit-level=critical
 
       - name: Test and check Android API compatibility
         env:
