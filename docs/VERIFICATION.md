@@ -16,7 +16,6 @@ Verified with the unified patcher 2.8.1 bundle and Morphe Desktop 2.6.3 using `-
 | We Love Deals 1.2.0 | Full APKS; required arm64 native snapshot was present |
 | Nike Run Club 4.80.1 | Full APK; native access-gate patch was required and applied |
 | Material Capsule 17.3 | XAPK reconstructed from the original base and original split files |
-| Shima+ 0.5.1 | Partial: original base APK only; `config.mdpi` was unavailable |
 | Strava 486.9 | Full XAPK with arm64-v8a and armeabi-v7a |
 | Strava 486.11 | Full XAPK with arm64-v8a and armeabi-v7a |
 | Strava 490.15 | Full APKS; install and launch to `WelcomeCarouselActivity` on a clean emulator, no fatal logcat errors |
@@ -29,6 +28,6 @@ Pdb, MyDialog, Runna, Nike, and Strava 490.15 were also patched with the pre-mig
 
 ## Not verified
 
-No suitable original input was available for Hutch 4.4.1, Glassdoor 13.15.1, Jooble 1.47.0, MyDialog 18.6.5, or Nike Run Club 4.80.0. These targets are not marked as verified here.
+No suitable original input was available for Hutch 4.4.1, Shima+ 0.5.1, Glassdoor 13.15.1, Jooble 1.47.0, MyDialog 18.6.5, or Nike Run Club 4.80.0. A file initially mislabeled as a Shima base APK was independently identified as Fitbit and was not counted as a Shima verification result. These targets are not marked as verified here.
 
 Launch tests cover installation and reaching the app's initial screen only. They do not claim authenticated flows, purchases, messaging, playback, or server-side entitlements. MyDialog's original APKS contains arm64-v8a native code only, and its compatibility declaration is restricted accordingly.
