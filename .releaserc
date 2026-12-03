@@ -50,8 +50,10 @@
         "prepareCmd": "./gradlew generatePatchesList \
           && jq '.version=\"${nextRelease.version}\"' patches-list.json > patches-list.json.tmp && mv patches-list.json.tmp patches-list.json \
           && python3 .github/scripts/generate_patches_readme.py $GITHUB_REPOSITORY $GITHUB_REF_NAME patches-list.json README.md",
-        "publishCmd": "./gradlew :patches:buildAndroid --no-daemon \
-          && artifact=$(find patches/build/libs -maxdepth 1 -name 'patches-*.mpp' ! -name '*sources*' ! -name '*javadoc*' | head -1) \
+        "publishCmd": "rm -f patches/build/libs/patches-*.mpp \
+          && ./gradlew :patches:buildAndroid --no-daemon \
+          && artifact=\"patches/build/libs/patches-${nextRelease.version}.mpp\" \
+          && test -f \"$artifact\" \
           && unzip -l \"$artifact\" | grep -q 'classes[0-9]*\\.dex'"
       }
     ],
