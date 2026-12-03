@@ -1,0 +1,19 @@
+[versions]
+# Keep patcher exactly aligned with the stable Manager's bundled version.
+morphe-patcher = "2.8.1"
+manager-floor = "2.10.1"
+#noinspection GradleDependency
+smali = "5a5249e22f"
+gson = "2.15.0"
+animalsniffer = "2.0.1"
+gummy-bears = "0.16.0"
+
+[libraries]
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+android-api-signature = { module = "com.toasttab.android:gummy-bears-api-26", version.ref = "gummy-bears" }
+# The Gradle plugin adds the dependency during build; this declaration lets Dependabot track it.
+#noinspection UnusedVersionCatalogEntry
+morphe-patcher = { module = "app.morphe:morphe-patcher", version.ref = "morphe-patcher" }
+
+[plugins]
+animalsniffer = { id = "ru.vyarus.animalsniffer", version.ref = "animalsniffer" }

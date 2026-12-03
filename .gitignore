@@ -1,0 +1,47 @@
+# Local source and build state
+.gradle/
+.kotlin/
+**/build/
+!gradle-wrapper.jar
+.idea/
+.vscode/
+.superpowers/
+local.properties
+*.iml
+*.ipr
+*.iws
+
+# Private fixtures and app packages: never distribute these from this repository
+fixtures/
+work/
+*.apk
+*.apkm
+*.apks
+*.xapk
+*.aab
+
+# Local-only tools and investigation material
+tools
+/tools
+SESSION-LOG.md
+task.md
+*DEVLOG*
+docs/*.local.md
+docs/recon*/
+new_patches apk/
+
+# Credentials and user-specific configuration
+morphe-signing.key
+*.jks
+*.keystore
+gh_token.txt
+.env
+.env.*
+patches-options.json
+
+# JavaScript dependencies
+node_modules/
+
+# Logs and crash artifacts
+*.log
+hs_err_pid*
