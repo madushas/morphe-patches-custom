@@ -58,7 +58,7 @@
 
 ## MyDialog (net.omobio.dialogsc)
 
-**Supported versions:** `18.7.0` `18.6.5`
+**Supported versions:** `18.7.2` `18.7.0` `18.6.5`
 
 | Patch | Details |
 |---|---|

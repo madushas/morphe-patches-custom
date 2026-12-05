@@ -81,6 +81,11 @@ object Constants {
         signatures = setOf("ab239f5f54863c5fe48f50035b95426724f05ea93b0e4a47087aeecac57b2c2f"),
         targets = listOf(
             AppTarget(
+                version = "18.7.2",
+                versionCodes = mapOf(SupportedAbi.ARM64_V8A to 1130100233),
+                minSdk = 24,
+            ),
+            AppTarget(
                 version = "18.7.0",
                 versionCodes = mapOf(SupportedAbi.ARM64_V8A to 1130100232),
                 minSdk = 24,
