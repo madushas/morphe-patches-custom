@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.0.3-dev.5** (`dev`) · **85 patches** across **13 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.0.3-dev.5** (`dev`) · **86 patches** across **13 apps** · back to [README](README.md)
 
 ---
 
@@ -71,6 +71,7 @@
 | **Fix SIM identifier access** | Replaces the IMSI lookup with the public getSimOperator() call so the pre-login flow passes on Android 11+ where re-signed builds lost carrier privileges ('App Error: NO IMSI'). Falls back to Dialog's 41305 on SIM-less devices. |
 | **Inspect HTTPS traffic (adb reverse proxy)** | Routes RN network traffic through 127.0.0.1:8080 on the device (adb reverse tunnel to mitmproxy). Off by default; needs the tunnel and a trusted CA.<br><sub>Options: Proxy host, Proxy port</sub> |
 | **Kill residual beacon traffic** | Silences the Facebook SDK's remaining phone-home: app-event uploads (/activities, /app) and the SDK config fetch (mobile_sdk_gk). The SDK class init stays alive (required by RN); only transmission dies. |
+| **Preview Power Plan offers** | Requests the Power Plan catalogue in Quick Add-on for browsing. Does not unlock eligibility, activation, or redemption. Experimental; 18.7.x only. |
 | **Remove AI assistant FAB (+ footer patch id)** | Removes the server-driven AI overlay FAB from every screen and surfaces the Morphe patch version on the side-menu footer ("ID ⚡&lt;version&gt;" next to the device id). |
 | **Spoof stock signing cert hash** | Makes NativeUtils.setAppToken() return the stock app's certificate hash instead of the patched build's, so the server-side device/app integrity verdict ('App Error: NO IMSI') is not tripped by the re-signed APK. |
 | **Unlock hidden feature flags** | Flips the server-sent feature flags showO2A/showO2AShop/showO2ABuy/showUber/showDeleteAccount to true in every API response before the JS sees it, revealing app screens the server hides. |

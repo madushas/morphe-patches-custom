@@ -19,7 +19,7 @@ Patch descriptions distinguish client-side changes from server-enforced limits. 
 ## Patches
 
 <!-- PATCHES_START -->
-> **[v1.0.3-dev.5](https://github.com/madushas/morphe-patches-custom/releases/tag/v1.0.3-dev.5)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**85 patches** across **13 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.0.3-dev.5](https://github.com/madushas/morphe-patches-custom/releases/tag/v1.0.3-dev.5)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**86 patches** across **13 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -27,7 +27,7 @@ Patch descriptions distinguish client-side changes from server-enforced limits. 
 | 2 | [**Hutch**](PATCHES.md#hutch-comomobioetisalatone) | 4 | `4.4.1` | [`com.omobio.etisalatone`](https://play.google.com/store/apps/details?id=com.omobio.etisalatone) |
 | 3 | [**Jooble**](PATCHES.md#jooble-joobleorg) | 3 | `1.49.0`, `1.47.0` | [`jooble.org`](https://play.google.com/store/apps/details?id=jooble.org) |
 | 4 | [**Material Capsule**](PATCHES.md#material-capsule-compryshedkomtisland) | 4 | `17.3` | [`com.pryshedko.mtisland`](https://play.google.com/store/apps/details?id=com.pryshedko.mtisland) |
-| 5 | [**MyDialog**](PATCHES.md#mydialog-netomobiodialogsc) | 12 | `18.7.2`, `18.7.0`, `18.6.5` | [`net.omobio.dialogsc`](https://play.google.com/store/apps/details?id=net.omobio.dialogsc) |
+| 5 | [**MyDialog**](PATCHES.md#mydialog-netomobiodialogsc) | 13 | `18.7.2`, `18.7.0`, `18.6.5` | [`net.omobio.dialogsc`](https://play.google.com/store/apps/details?id=net.omobio.dialogsc) |
 | 6 | [**Nike Run Club**](PATCHES.md#nike-run-club-comnikeplusgps) | 6 | `4.80.0`, `4.80.1` | [`com.nike.plusgps`](https://play.google.com/store/apps/details?id=com.nike.plusgps) |
 | 7 | [**Pdb**](PATCHES.md#pdb-pdbapp) | 13 | `2.135.1` | [`pdb.app`](https://play.google.com/store/apps/details?id=pdb.app) |
 | 8 | [**Pluralsight**](PATCHES.md#pluralsight-compluralsight) | 3 | `2026.11.05` | [`com.pluralsight`](https://play.google.com/store/apps/details?id=com.pluralsight) |
