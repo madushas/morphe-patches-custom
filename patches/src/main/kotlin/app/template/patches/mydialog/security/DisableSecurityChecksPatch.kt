@@ -121,17 +121,6 @@ val myDialogDisableSecurityChecksPatch = bytecodePatch(
                 invoke-virtual {v0, v1}, Ljava/io/PrintStream;->println(Ljava/lang/String;)V
                 """.trimIndent(),
             )
-            val onDestroy = probes.methods.first { it.name == "onDestroy" }
-            onDestroy.ensureRegisters(2)
-            onDestroy.addInstructions(
-                0,
-                """
-                sget-object v0, Ljava/lang/System;->out:Ljava/io/PrintStream;
-                const-string v1, "MorpheLaunch onDestroy"
-                invoke-virtual {v0, v1}, Ljava/io/PrintStream;->println(Ljava/lang/String;)V
-                """.trimIndent(),
-            )
-
             // The RP0 error dialog (a/x1.run): shown when the integrity/server
             // verdict is bad, then MainActivity finishes. Neuter the dialog so
             // the app stays up for evaluation. The integrity token itself is
