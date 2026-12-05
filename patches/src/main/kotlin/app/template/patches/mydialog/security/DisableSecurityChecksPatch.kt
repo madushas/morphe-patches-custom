@@ -132,6 +132,24 @@ val myDialogDisableSecurityChecksPatch = bytecodePatch(
             }
             if (x1run != null) x1run.returnEarly()
 
+            // `a/mb0` handles verifyIntegrityToken's response and schedules
+            // `a/Ja.run()` case 3. That case shows `token_failed` and finishes
+            // MainActivity. Suppress only this case; the other Ja cases and the
+            // integrity result itself are left untouched.
+            val integrityKill = mutableClassDefBy("La/Ja;").methods.first {
+                it.name == "run" && it.parameterTypes.isEmpty()
+            }
+            val killIdx = integrityKill.indexOfFirstInstruction {
+                (this as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)
+                    ?.reference.let { it as? com.android.tools.smali.dexlib2.iface.reference.FieldReference }
+                    ?.let { "${it.definingClass}->${it.name}:${it.type}" } ==
+                    "Lnet/omobio/dialogsc/MainActivity;->b:I"
+            }
+            if (killIdx < 0) {
+                throw app.morphe.patcher.patch.PatchException("MyDialog 18.7.0: token_failed finish branch not found")
+            }
+            integrityKill.addInstructions(killIdx, "return-void")
+
             // Play Integrity: on a rooted emulator the token request itself
             // fails (device not certified) and the JS shows a fatal dialog and
             // exits. We do NOT forge a token (that would be faking integrity
