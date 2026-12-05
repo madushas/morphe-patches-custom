@@ -19,7 +19,7 @@ Patch descriptions distinguish client-side changes from server-enforced limits. 
 ## Patches
 
 <!-- PATCHES_START -->
-> **[v1.0.3-dev.2](https://github.com/madushas/morphe-patches-custom/releases/tag/v1.0.3-dev.2)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**85 patches** across **13 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.0.3-dev.3](https://github.com/madushas/morphe-patches-custom/releases/tag/v1.0.3-dev.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**85 patches** across **13 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|

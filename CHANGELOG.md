@@ -1,3 +1,9 @@
+## [1.0.3-dev.3](https://github.com/madushas/morphe-patches-custom/compare/v1.0.3-dev.2...v1.0.3-dev.3) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **MyDialog:** suppress integrity failure exit ([c109ddd](https://github.com/madushas/morphe-patches-custom/commit/c109ddd24b27d77c7b145826035dea758d0062c8))
+
 ## [1.0.3-dev.2](https://github.com/madushas/morphe-patches-custom/compare/v1.0.3-dev.1...v1.0.3-dev.2) (2026-12-05)
 
 ### 🐛 Bug Fixes
