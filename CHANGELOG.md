@@ -1,3 +1,9 @@
+## [1.0.3-dev.2](https://github.com/madushas/morphe-patches-custom/compare/v1.0.3-dev.1...v1.0.3-dev.2) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **MyDialog:** remove unsafe onDestroy tracing ([6bb88d1](https://github.com/madushas/morphe-patches-custom/commit/6bb88d151c56d1c27996b7784726fbfdaad0f6d3))
+
 ## [1.0.3-dev.1](https://github.com/madushas/morphe-patches-custom/compare/v1.0.2...v1.0.3-dev.1) (2026-12-05)
 
 ### 🐛 Bug Fixes
