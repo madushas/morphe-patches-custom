@@ -97,6 +97,41 @@ val myDialogDisableSecurityChecksPatch = bytecodePatch(
                 onCreate.addInstructions(getMsgIdx + 1, "invoke-virtual {p1}, Ljava/lang/Throwable;->printStackTrace()V")
             }
 
+            // Dev diagnostics: prove where the lifecycle stops without changing behavior.
+            val orientationIdx = onCreate.implementation!!.instructions.indexOfLast {
+                (it as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)
+                    ?.reference.let { it as? com.android.tools.smali.dexlib2.iface.reference.MethodReference }
+                    ?.name == "setRequestedOrientation"
+            }
+            if (orientationIdx >= 0) {
+                onCreate.addInstructions(
+                    orientationIdx + 1,
+                    """
+                    sget-object v0, Ljava/lang/System;->out:Ljava/io/PrintStream;
+                    const-string v1, "MorpheLaunch onCreate completed"
+                    invoke-virtual {v0, v1}, Ljava/io/PrintStream;->println(Ljava/lang/String;)V
+                    """.trimIndent(),
+                )
+            }
+            probes.methods.first { it.name == "onResume" }.addInstructions(
+                0,
+                """
+                sget-object v0, Ljava/lang/System;->out:Ljava/io/PrintStream;
+                const-string v1, "MorpheLaunch onResume"
+                invoke-virtual {v0, v1}, Ljava/io/PrintStream;->println(Ljava/lang/String;)V
+                """.trimIndent(),
+            )
+            val onDestroy = probes.methods.first { it.name == "onDestroy" }
+            onDestroy.ensureRegisters(2)
+            onDestroy.addInstructions(
+                0,
+                """
+                sget-object v0, Ljava/lang/System;->out:Ljava/io/PrintStream;
+                const-string v1, "MorpheLaunch onDestroy"
+                invoke-virtual {v0, v1}, Ljava/io/PrintStream;->println(Ljava/lang/String;)V
+                """.trimIndent(),
+            )
+
             // The RP0 error dialog (a/x1.run): shown when the integrity/server
             // verdict is bad, then MainActivity finishes. Neuter the dialog so
             // the app stays up for evaluation. The integrity token itself is
