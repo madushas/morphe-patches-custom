@@ -1,3 +1,9 @@
+## [1.0.3-dev.5](https://github.com/madushas/morphe-patches-custom/compare/v1.0.3-dev.4...v1.0.3-dev.5) (2026-12-05)
+
+### 🚀 Updated App Support
+
+* **MyDialog:** support verified version 18.7.2 ([2cfb714](https://github.com/madushas/morphe-patches-custom/commit/2cfb714ab583b7fe0a90fc46bf0fbe32acd130d8))
+
 ## [1.0.3-dev.4](https://github.com/madushas/morphe-patches-custom/compare/v1.0.3-dev.3...v1.0.3-dev.4) (2026-12-05)
 
 ### 🐛 Bug Fixes
