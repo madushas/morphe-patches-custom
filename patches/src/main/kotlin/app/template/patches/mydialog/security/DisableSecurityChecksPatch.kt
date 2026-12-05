@@ -148,7 +148,9 @@ val myDialogDisableSecurityChecksPatch = bytecodePatch(
             if (killIdx < 0) {
                 throw app.morphe.patcher.patch.PatchException("MyDialog 18.7.0: token_failed finish branch not found")
             }
-            integrityKill.addInstructions(killIdx, "return-void")
+            // Insert after :pswitch_3; at killIdx the return sits before the
+            // label and the switch jumps directly over it.
+            integrityKill.addInstructions(killIdx + 1, "return-void")
 
             // Play Integrity: on a rooted emulator the token request itself
             // fails (device not certified) and the JS shows a fatal dialog and
