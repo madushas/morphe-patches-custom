@@ -1,3 +1,9 @@
+## [1.1.0-dev.1](https://github.com/madushas/morphe-patches-custom/compare/v1.0.3-dev.5...v1.1.0-dev.1) (2026-12-05)
+
+### ✨ New Features
+
+* **MyDialog:** add opt-in Power Plan offer preview ([d4be116](https://github.com/madushas/morphe-patches-custom/commit/d4be116b6d77be85fcd5205898fa2e38ae27dd11))
+
 ## [1.0.3-dev.5](https://github.com/madushas/morphe-patches-custom/compare/v1.0.3-dev.4...v1.0.3-dev.5) (2026-12-05)
 
 ### 🚀 Updated App Support
