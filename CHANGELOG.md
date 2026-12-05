@@ -1,3 +1,9 @@
+## [1.0.3-dev.4](https://github.com/madushas/morphe-patches-custom/compare/v1.0.3-dev.3...v1.0.3-dev.4) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **MyDialog:** execute integrity exit suppression inside case ([82849af](https://github.com/madushas/morphe-patches-custom/commit/82849af1cef28675be82fc7b4e116714b4c97451))
+
 ## [1.0.3-dev.3](https://github.com/madushas/morphe-patches-custom/compare/v1.0.3-dev.2...v1.0.3-dev.3) (2026-12-05)
 
 ### 🐛 Bug Fixes
