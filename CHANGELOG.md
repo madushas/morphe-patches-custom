@@ -1,3 +1,9 @@
+## [1.0.3-dev.1](https://github.com/madushas/morphe-patches-custom/compare/v1.0.2...v1.0.3-dev.1) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **MyDialog:** trace launch lifecycle in dev builds ([ca3f17a](https://github.com/madushas/morphe-patches-custom/commit/ca3f17a8450efba3a3a605454e8c5defc6f96f88))
+
 ## [1.0.2](https://github.com/madushas/morphe-patches-custom/compare/v1.0.1...v1.0.2) (2026-12-05)
 
 ### 🐛 Bug Fixes
