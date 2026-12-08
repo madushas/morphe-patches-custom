@@ -19,6 +19,7 @@ plugin surface), so the fingerprints below use real dex names.
 | **Remove ads** | ✅ | No ad SDK ships; disables any ad-init provider and strips the ad-ID / ad-services / install-referrer permissions. |
 | **Disable trackers** | ✅ | Stops Adobe (Omniture) analytics (extension registration) + disables Adobe messaging components and sets Firebase collection opt-outs. |
 | **Nike obfuscator access-gate bypass** | ✅ | Forces `libnike-obfuscator.so`'s signing-certificate gate to allow, so the obfuscated OIDC client id decrypts on a re-signed build (fixes the `accounts.nike.com` HTTP 500 on sign-in). |
+| **App-wide dark theme** | ✅ | Copies the dark View-theme visual items while retaining the light theme's identity to avoid the startup relaunch loop. Compose dark mode remains a separate patch. |
 
 ## Dark mode
 
@@ -177,3 +178,45 @@ Device: patched APK installs and launches to `WelcomeActivity` with no
   `zipalign -c -v 4` → `Verification succesful`; native libraries remain deflated and
   `android:extractNativeLibs="true"`, so the patched `.so` is extracted at install time
   and no zip-alignment constraint applies to it.
+
+## Independent 4.80.1 audit (2026-12-08)
+
+This pass used `~/dev/work/nrc/apk_out` directly. The older statement that the
+obfuscator login fix had no device confirmation is historical: the later DEVLOG
+records a user-confirmed login on 2026-11-28. This audit did not repeat that sign-in.
+
+### Premium workout lead rejected
+
+`PremiumProviderImpl.isSubscribed()` already returns `true` in the unmodified app
+(`smali_classes3/com/nike/plusgps/features/programs/di/PremiumProviderImpl.smali:61-89`).
+The NTC `/cap/ntc_premium_exp/*` endpoints and `pd_is_premium` content field are
+therefore not evidence of a missing unlock patch. `pd_is_premium` describes a
+workout payload, not the local account's entitlement. Do not add a redundant
+premium spoof.
+
+### Additional tracker patches (static anchors verified)
+
+The current `Disable trackers` patch covers Adobe extension registration only.
+These independent paths remain:
+
+| Priority | Uncovered path | Exact anchor and safe form | Feature boundary |
+|---|---|---|---|
+| P1 | **Nike first-party event pipeline** | Both `smali_classes11/com/nike/analytics/implementation/internal/AnalyticsImpl.smali:715-750` and `smali_classes15/com/nike/mpe/capability/analytics/implementation/internal/AnalyticsImpl.smali:506-541` have a private `sendEvent(Map)` that iterates destination plugins. Return before that dispatch to suppress their screen/track/action events before Adobe, `analytics.nike.com/v1/batch`, and other destinations receive them. | Do not disable remote configuration or content APIs. This is the central first-party event sink, not a broad network block. |
+| P1 | **New Relic crash/performance telemetry** | `TelemetryModule.smali:497` calls `NewRelic.start(Context)`, and `NewRelicMonitoring.smali:632` starts the same static SDK. No-op `NewRelic.start(Context)` so crash, breadcrumb, handled-exception and HTTP-transaction collection never starts. | This is the first-party Crashlytics-style module deliberately left active by the old patch. It is not needed for run recording or sync. |
+| P1 | **Singular attribution/events** | `SingularWrapperImpl.smali:255` calls `Singular.init`, and `SingularAttributionTrackService$trackEvent$2.smali:230` calls `Singular.eventJSON`. The app also ships `sdk-api-v1.singular.net` and `s2s.singular.net`. | Suppress initialization/event delivery, but preserve the Singular-link navigation callback in `SingularWrapperImpl` (the `p7` callback at 266-271). Test deferred deep links separately rather than returning false blindly and losing them. |
+| P2 | **Optimizely impression/conversion upload** | `com/optimizely/ab/event/ForwardingEventProcessor.smali:52-89` creates and dispatches a LogEvent to `https://logx.optimizely.com/v1/events`. Return before `EventFactory.createLogEvent` / `dispatchEvent`. | Experiment activation and variation lookup can continue; only the upload processor is suppressed. |
+| P2 | **Urban Airship analytics (not push)** | `com/urbanairship/analytics/Analytics` queues and uploads events through `uploadEvents()`. Suppress the analytics upload method, not `UAirship`, `PushManager`, FCM, or channel registration. | Push must remain working as requested. Verify notification delivery after the change. |
+
+The first-party `sendEvent` patch is the highest-value addition because many MPE
+modules call `AnalyticsProvider.record`, which reaches this dispatch. It is better
+than enumerating hundreds of feature-module event call sites.
+
+### Verification required
+
+- Prove both `sendEvent` bodies return before `EventDestinationPlugin.didReceive`.
+- Capture startup and ordinary usage to show no `analytics.nike.com/v1/batch`,
+  Singular, Optimizely, New Relic, or Urban Airship analytics upload while login,
+  run sync, remote config, and push still work.
+- Test Singular deferred/deep links independently of attribution suppression.
+- Keep the existing Adobe extension-registration no-op; these patches close other
+  SDKs rather than replacing it.
