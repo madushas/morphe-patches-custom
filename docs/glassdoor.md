@@ -1,7 +1,7 @@
 # Glassdoor patches
 
-**App:** Glassdoor — Jobs & Careers (`com.glassdoor.app`) · **version 13.15.1** ·
-versionCode `125125` · minSdk 32 / targetSdk 36 · XAPK bundle
+**App:** Glassdoor — Jobs & Careers (`com.glassdoor.app`) · **version 13.16.0** ·
+versionCode `125340` · minSdk 32 / targetSdk 36 · XAPK bundle
 (base + `config.arm64_v8a` + `config.en` + `config.mdpi` splits).
 
 **Signer (SHA-256):** `417fbc259ee23a858641efaed3229cdca31cd9b514086c91fbe041b5c15fa952`.
@@ -83,3 +83,47 @@ narrow, documented boundary rather than a fingerprint failure.
 - **Device (RootEmu):** installs, launches, `topResumedActivity` =
   `com.glassdoor.app/.presentation.ui.MainActivity`, process alive, **0 `Fatal signal`,
   0 `FATAL EXCEPTION`**; the empty content is the documented VM-only residual above.
+
+## Independent 13.16.0 audit (2026-12-08)
+
+Fresh apktool output is retained at `~/dev/work/audit/glassdoor/apktool`.
+
+### Release priority: the empty UI is still the blocker
+
+The current patch reaches a live activity but not a usable job-search app. New feature
+work should not be described as device-useful until content is rendered and navigation,
+sign-in and API calls work.
+
+A new lead exists in 13.16.0: `MainActivity.smali:536-542` declares
+`setContentView$015(Lvq0;I)V`, which calls the AppCompat implementation. However, the
+restored `y(Bundle)` body at 2356-2379 still contains only `super.onCreate` and splash
+setup. The missing layout id and the rest of the VM-side UI construction are not in that
+body. Capture the original VM's `setContentView` argument and subsequent calls before
+attempting a reconstruction; the bridge alone does not fix the blank screen.
+
+### Additional telemetry patches
+
+| Priority | Path | Exact safe seam | Boundary |
+|---|---|---|---|
+| P1 | **Glassdoor first-party event upload** | `com.glassdoor.analytics.internal.worker.UploadEventsWorker.f(Lx15;)Ljava/lang/Object;` schedules the upload coroutine. Return WorkManager success immediately using the existing `Lkhf;->a()Ljhf;` result, instead of executing `fej.l(...)`. | Suppresses upload while leaving ordinary job APIs and local history alone. If long-term local queue growth matters, separately stop event insertion after the UI is usable. |
+| P1 | **RudderStack event pipeline** | `Low9;->b(Lf4m;)V` (`smali/ow9.smali:1204-1231`) is the central queue entry used by Rudder identify/track messages. Return void before its executor task is scheduled. `glassdoor-dataplane.rudderstack.com` is configured in `mo5.smali:13366`. | This drops event delivery without enumerating feature modules. Rudder source-config download may still occur; block it separately only if zero Rudder traffic is required. |
+| P1 | **Datadog RUM/trace upload** | `com.datadog.android.core.UploadWorker.f()Lkhf;` performs all upload tasks and returns `Lkhf;->a()Ljhf;` on success. Return that same success object at method entry. | Do not rely on disabling `DdRumContentProvider`: its `onCreate` only records process importance and does not stop the RUM monitor. This patch targets the actual upload worker. |
+| P2 | **Qualaroo surveys** | `smali_classes3/pck.smali:222-325` initializes Qualaroo with an API key and calls `Builder.init()`. Suppress this coroutine body's initialization path, preserving its `Unit` completion; also guard direct `showSurvey` calls if any remain. | Surveys are optional engagement UI, not job-search functionality. Do not touch Iterable/FCM push as part of this patch. |
+
+Amplitude Experiment is present as a feature-flag service (`api.lab.amplitude.com`,
+`flag.lab.amplitude.com`). Do not kill it merely because of its name: experiment
+assignment may be needed for app behavior. Separate event analytics from feature flags
+when the app is usable enough to A/B them.
+
+Iterable is still the push/inbox provider. Keep its token registration and notification
+routing; only evaluate its event analytics separately.
+
+### Verification required
+
+- Inspect the patched DEX to prove the three upload/queue methods return before any
+  network or executor work and Qualaroo never initializes.
+- After UI recovery, capture traffic during startup and ordinary use to verify no Rudder,
+  Datadog, first-party analytics or Qualaroo requests while job search, login and push
+  continue to work.
+- Do not mark the overall app verified merely because it reaches `MainActivity`; require
+  visible content, working navigation and successful authenticated API calls.
