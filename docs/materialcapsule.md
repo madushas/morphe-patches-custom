@@ -115,3 +115,32 @@ The XAPK ships **arm64-v8a native code only** (`config.arm64_v8a.apk` carries th
 translation — the test emulator has `libndk_translation.so`, so the app ran. On a
 translation-less x86_64 emulator the app will `UnsatisfiedLinkError` on the first
 `System.loadLibrary` of an androidx/mlkit native lib.
+
+## Independent 17.3 audit (2026-12-08)
+
+The real `com.pryshedko.mtisland.apk` was re-decoded at
+`~/dev/work/audit/materialcapsule/apktool`. The previous Pro A/B, PairIP and Firebase
+Analytics findings still match this fixture.
+
+### No additional Pro/ad/analytics patch is justified
+
+- The Pro surface remains the local Play-purchase predicate + AES-encrypted DataStore
+  described above. There is no second server-issued subscription system to unlock.
+- No additional display-ad SDK, Crashlytics, Firebase Performance, AppsFlyer, Sentry,
+  Amplitude, or other telemetry SDK was found. Do not add filler no-ops for absent SDKs.
+- `SettingsBackupRestore`, `guide_pro_features`, `UNLOCK_PRO_CARD`, and trial/subscription
+  product strings are UI/billing resources, not evidence of another entitlement gate.
+
+### Separate integrity service (not required for the current Pro unlock)
+
+`nv3.smali` calls app-owned `integrity/nonce` and `integrity/verify`, and `uv3.smali`
+drives that exchange plus the Play Integrity token flow. This is a distinct
+integrity/anti-tamper service, not the subscription issuer. It may record integrity status
+and installation/device data even though the local Pro A/B already succeeds.
+
+A future privacy patch can investigate suppressing that reporting, but it must not be
+sold as a Play Integrity bypass or as necessary for Pro. The correct work is to trace the
+`vv3`/`bw3` result and every integrity-status consumer first, then A/B app startup,
+widgets and Pro separately. Returning a fabricated result without that analysis risks
+fail-closed behavior; removing the integrity service outright is not justified by the
+current evidence.
