@@ -250,6 +250,15 @@ and preserved the three expected native instructions. No app-specific migration 
 3. Apply representative patches through the actual CLI and inspect DEX/manifest/output catalogue.
 4. Keep fixtures content-bound; a source edit must not silently reuse an old output.
 
+**Checkpoint:** `util.BundleVerifier` now independently validates non-empty DEX payloads,
+extension DEX, manifest version, SHA-256 and bundle/catalogue equality. PDB's legitimate
+cross-app duplicate patch names are compared as a multiset rather than rejected. The new
+`ExtensionDex` test inspects the built GmsCore runtime class rather than only its Java source.
+`scripts/verify-bundle.sh` runs tests before `buildAndroid`, then verifies the final artifact.
+The verifier caught and helped correct a stale catalogue missing the two Extract-native-libraries
+patches, and reproduced/rejected the JVM-only artifact left by `generatePatchesList` until
+`buildAndroid` was rerun. Final result: 87 patches verified with matching DEX/catalogue/SHA-256.
+
 ### Phase 2 — Runtime model
 
 1. Implement typed settings, schema migration, synchronous transaction + rollback, ready barrier.

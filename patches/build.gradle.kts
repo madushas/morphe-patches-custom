@@ -64,6 +64,7 @@ dependencies {
     compileOnly(libs.gson)
     patchListGeneratorClasspath(libs.gson)
     testImplementation("junit:junit:4.13.2")
+    testImplementation(libs.gson)
 }
 
 tasks {
@@ -74,6 +75,25 @@ tasks {
 
         classpath = sourceSets["main"].runtimeClasspath + patchListGeneratorClasspath
         mainClass.set("util.PatchListGeneratorKt")
+    }
+
+    register<JavaExec>("verifyBundle") {
+        description = "Independently verify an existing MPP without rebuilding or modifying it"
+        classpath = sourceSets["main"].runtimeClasspath + patchListGeneratorClasspath
+        mainClass.set("util.BundleVerifier")
+
+        // Resolve at execution time so unrelated tasks do not require verification properties.
+        doFirst {
+            val bundlePath = providers.gradleProperty("bundle")
+                .getOrElse("${layout.buildDirectory.get()}/libs/patches-${project.version}.mpp")
+            val patchListPath = providers.gradleProperty("patchList")
+                .getOrElse("${rootDir}/patches-list.json")
+            val expectedVersion = providers.gradleProperty("expectedVersion")
+                .getOrElse(project.version.toString())
+            val expectedSha = providers.gradleProperty("expectedSha256").orNull
+                ?: throw GradleException("Supply -PexpectedSha256=<sha256 of the independently built MPP>")
+            args = listOf(bundlePath, patchListPath, expectedVersion, expectedSha)
+        }
     }
 
     // Used by gradle-semantic-release-plugin.
