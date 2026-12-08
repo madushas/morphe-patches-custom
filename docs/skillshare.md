@@ -15,7 +15,7 @@ there is **no PairIP** and **no ad SDK**. Full static recon lives in
 |---|---|---|
 | **Unlock premium (client-side)** | ✅ | Forces `AppUser.isMember()` → true and `VideoMetadata.isLocked()` → false, so the paywall CTAs, premium badges and locked-lesson chrome are gone and every lesson row is playable/downloadable in the UI. |
 | **Remove ads** | ✅ | Force-disables any ad-SDK auto-init provider and strips the advertising-ID / ad-services permissions. The build ships no ad SDK, so this is the defensive pass. |
-| **Disable trackers** | ✅ | No-ops Sentry's init, Singular's init and the app-owned event sink. Firebase push/install-ID are kept. |
+| **Disable trackers** | ✅ | No-ops Sentry's init, Singular's init, the app-owned event sink and Crashlytics user/membership keys. Firebase push/install-ID are kept. **Firebase Crashlytics collection and legacy Google Analytics remain active; see the 2026-12-08 audit below.** |
 | **Disable Blueshift engagement SDK** | ⛔ | No-ops Blueshift's SDK init and app-open event. Off by default — Blueshift also drives rich push and the in-app inbox. |
 
 ## Entitlement model — what is client-side and what is not
@@ -184,3 +184,43 @@ block is the server's response, which `LocalVideoPresenter` swallows silently.
 Side effect of this probe: the two local download files listed above were deleted to force
 network playback. The "Download all" toggle is still on, so the course will re-download,
 but the download DB may report a stale "downloaded" state until it re-runs.
+
+## Independent 5.4.81 audit (2026-12-08)
+
+Fresh apktool decode is retained at `~/dev/work/audit/skillshare/apktool` because `/tmp`
+is wiped between restarts. The existing device-verified server-media verdict above still
+stands; none of the candidates below claims to unlock premium video.
+
+### Corrections to the old telemetry description
+
+Two active paths were omitted:
+
+1. **Legacy Google Analytics is active.** `Skillshare.smali:1403-1435` creates a tracker
+   for `UA-18525577-10` and calls `Tracker.c()`. That method registers automatic activity
+   lifecycle tracking (`Tracker.smali:351-442`), and `MainActivity` calls
+   `GoogleAnalytics.d(Activity)` / `e()` on resume/pause. `AnalyticsReceiver`,
+   `AnalyticsService` and `AnalyticsJobService` are enabled in the manifest.
+2. **Firebase Crashlytics is still active.** The manifest registers Crashlytics component
+   registrars. `FirebaseUserUpdater` also obtains the component in its static initializer.
+   The current patch only stops its custom username/membership keys; it does not stop crash
+   collection. Therefore the patch description's broad "no crash report is sent" wording
+   was incorrect and has been narrowed above.
+
+### Recommended additional patches
+
+| Priority | Patch | Exact static evidence and implementation seam | Boundary |
+|---|---|---|---|
+| P1 | **Disable legacy Google Analytics** | No-op `com.google.android.gms.analytics.Tracker.c()V`. This prevents the tracker from joining the lifecycle set; MainActivity's subsequent `GoogleAnalytics.d/e` calls then have no registered tracker. As defense in depth, `Tracker.d(Ljava/util/Map;)V` is the hit-dispatch method. | Does not touch Firebase Messaging, Auth0, playback or downloads. |
+| P1 | **Disable Firebase Crashlytics collection** | `com.google.firebase.crashlytics.internal.common.DataCollectionArbiter.a()Z` is the collection gate used by CrashlyticsController, IdManager and AppQualitySessions. Return false there rather than removing the registrar (which would break `FirebaseUserUpdater.<clinit>` component lookup). | Keeps the component present while suppressing report collection. Keep the existing custom-key no-op as defense in depth. |
+| P1 | **Surface playback/download failures** | `smali/androidx/activity/compose/a.smali:103-125`, consumer case `0x1c`, casts to `LocalVideoPresenter`, checks `VideoPlayerView`, calls `Throwable.getMessage()` and discards it. Add a bounded log and user-visible error Toast at this branch. | This does not make premium media work; it replaces the current blank, silent failure with an honest diagnostic. Do not force `BaseVideoPresenter.u(I)Z`, which would merely auto-advance into another server-refused lesson. |
+| P2 | **Disable Blueshift events, keep push/inbox** | `smali/com/blueshift/Blueshift.smali`: `trackAppOpen` at 3441/3461, `trackEvent` at 3472, plus notification-click/page-open event calls from `NotificationClicksActivity`. Suppress these event endpoints while leaving `initialize`, FCM token resync, inbox and notification routing intact. | Safer default than the existing all-or-nothing Blueshift patch. Test rich push, deep links and inbox separately. |
+| P2 | **Disable course auto-play** | `CourseDetailsActivity.smali:660-680` reads the `SHOULD_AUTO_PLAY` intent boolean. Force the local result false immediately after `getBooleanExtra`. | Stops opening a course from unexpectedly starting playback/mobile data. Explicit lesson taps still play. |
+
+### Do not add
+
+- Another `isMember`/`isLocked` spoof: both are already patched and the device A/B proved
+  that the remaining media gate is the backend stream response.
+- `BaseVideoPresenter.u(I)Z → true`: this only removes auto-advance's local check and can
+  walk into lessons the server will not stream.
+- Generic ad-network removal: this build still has no display-ad SDK. Google Cast's
+  `AdBreakClipInfo` is a model class, not evidence of Skillshare ad inventory.
