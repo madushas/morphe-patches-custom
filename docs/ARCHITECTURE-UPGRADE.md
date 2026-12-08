@@ -236,6 +236,13 @@ verification/
 3. Harden `MethodExtensions` failure behavior and add suspend/return-shape tests.
 4. Migrate one non-production-critical hook as the reference implementation, then inspect its DEX.
 
+**Checkpoint:** shared `RegisterLiveness`/`ControlFlow` and `MethodExtensions` hardening are
+implemented with focused tests covering branches, loops, packed/sparse switches, exception
+handlers, throwing writes, wide pairs and bodyless methods. Full `:patches:test :patches:check`
+passes. A final `buildAndroid` run after those tests produced a DEX-bearing MPP; that bundle
+applied all three We Love Deals patches with `--validate`, passed APK signature verification,
+and preserved the three expected native instructions. No app-specific migration has been done.
+
 ### Phase 1 — Reproducible verification
 
 1. Add `PatchContexts`/`ExtensionDex` test helpers and real fixture hashing.
