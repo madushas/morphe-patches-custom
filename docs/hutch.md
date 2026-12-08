@@ -18,6 +18,7 @@ string messages the JS gate returns.
 |---|---|---|
 | **Disable security checks** | ✅ | Force the device-integrity probes (jail-monkey + react-native-device-info) to answer "clean", so the app runs on rooted / adb-enabled / developer-options / emulator devices. |
 | **Disable SSL pinning** | ✅ | Unpins the react-native-ssl-pinning OkHttp client and trusts user-installed CAs, so HTTPS traffic can be intercepted. |
+| **Remove ads** | ✅ | Reroutes two ad/popup API routes in the Hermes bundle. **Audit caveat:** one replacement is itself the live Promotions feed, and the separate loyalty one-time popup is not covered; see the 2026-12-08 findings below. |
 | **Disable trackers** | ✅ | Turns off Google Analytics for Firebase (the app's only third-party analytics) and removes the advertising-ID permissions. Push (FCM/HMS) is untouched. |
 
 ## The security gate (client-side only)
@@ -85,3 +86,50 @@ Bytecode spot-checks on the patched dex: `j4.c.c()` → `const/4 v0,0 / return v
 `RNDeviceModule.isEmulatorSync()` → `return false`; `JailMonkeyModule.isDebuggedMode`
 → `sget Boolean.FALSE / invoke-interface Promise.resolve / return-void`;
 `B7.a.e` → `invoke-static B7.a.c / return-object`.
+
+## Independent 4.4.1 audit (2026-12-08)
+
+This pass used the retained Hermes decompile at
+`pdb_patch-private-fixtures/work/hutch_recon/hbc/index.js`, not just the previous patch
+comments.
+
+### Remove ads needs correction
+
+1. **`getAdvertData` is rerouted to a real promotions feed.** The replacement
+   `scapp/cmsOffer/getCmsOffers` is exactly what `getPromotions` calls for
+   `PromotionsScreen` (`index.js:733437-733451`). `getAds` assigns `response.data`
+   directly to the carousel state. A successful, array-compatible offers response is
+   therefore not proof of an empty ad state. The old "200 non-array body keeps the
+   carousel empty" assumption is unsafe even though it avoided the network-error banner.
+2. **The loyalty popup is a separate uncovered route.** `getPopUpBannerData` calls
+   `scapp/dashboard/getLoyaltyOnetimePopup` (`index.js:742663-742677`), not
+   `getAppPopupMessage`. The current patch only changes the latter, used by
+   `getPopUpMessageData`.
+3. **Forced popup rendering is broader than the two routes.** `RenderLoyaltyPopup`
+   (`index.js:735859`) reads `popUpBannerLength`, `getForcePopUpOpen == "ok"`, and
+   `loyaltyImagePath` before rendering `LoyaltyForcePopUps`. Other components include
+   `FlytxtForcePopup`, `DuelActPopup`, and `SingleActPopup`.
+
+**Recommended redesign:** replace the ad thunk's success value with a structured empty
+result, or suppress the relevant render functions, rather than rerouting to unrelated
+live APIs. Add a separate **Suppress forced promotional popups** patch for
+`getLoyaltyOnetimePopup` and the `RenderLoyaltyPopup` gate. Keep **My Offers** and
+**Promotions** available when the user opens them deliberately; do not block every
+`flyTextOffers`/`cmsOffer` endpoint merely to stop unsolicited popups.
+
+### Telemetry note
+
+The Hermes bundle includes the React-Native Firebase Analytics and Crashlytics JS
+namespaces, including `setCrashlyticsCollectionEnabled`. That does not by itself prove a
+native Crashlytics sink is active. The current documentation's "only Firebase Analytics"
+claim should be rechecked against the native manifest/dex before adding or claiming a
+Crashlytics patch. Adding `firebase_crashlytics_collection_enabled=false` is a harmless
+defensive opt-out if Crashlytics is present, but it is not evidence of a newly fixed leak.
+
+### Do not add
+
+- No subscription/premium unlock is justified by telecom package, offer, prepaid/postpaid,
+  loyalty, or promo-code fields. Those are account features, not a client-side Pro tier.
+- Do not block support/complaint endpoints to silence ads. In particular,
+  `loadComplainPageData` is a real support API and should not be reused as an ad-response
+  substitute.
