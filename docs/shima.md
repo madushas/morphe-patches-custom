@@ -71,3 +71,17 @@ future build adds it.
 - **Device (RootEmu, x86_64 Android 14):** `adb install -r -g` → Success; launches to
   `com.piyush.island/.MainActivity` (onboarding renders, including the island preview);
   process alive; **no `Fatal signal`, no `FATAL EXCEPTION`**.
+
+## Fixture warning / independent-audit status (2026-12-08)
+
+The file `pdb_patch-host-verification/fixtures/shima-0.5.1-partial.xapk` is **not Shima**.
+Its `base.apk` is `com.fitbit.FitbitMobile`
+`5.11.1.health-mobile-1104134730-1009077909` (versionCode 1104134730, SHA-256
+`c3ae85c5a5252e49f159a47ea8d4a1ef9a213551d03ddc89b468d99eb67404a9`). The matching
+host-verification JSON also reports `com.fitbit.FitbitMobile`, confirming this is a
+mislabeled fixture rather than a package-alias issue.
+
+Do not use that file to validate Shima or to infer Shima dex counts, telemetry, or Pro
+gates. No genuine Shima APK was present in the current fixture locations, so no new
+independent Shima finding is claimed in this pass. The previous Shima verification above
+is retained as historical evidence, not revalidated here.
