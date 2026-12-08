@@ -66,7 +66,9 @@ media. That is why no premium patch exists here.
 |---|---|---|
 | **Firebase Analytics** | `Lpa1;->a(Ljava/lang/String;Ljava/util/Map;)V` — app-owned wrapper, the single public method; sets the analytics user-id then forwards events | no-op |
 | **Heap** (session recording) | two manifest ContentProviders, `initOrder` 1 and 2 | disabled |
-| **Firebase Remote Config / Crashlytics / FCM** | — | **kept** — config/push/analytics infrastructure, not analytics sinks |
+| **Firebase Remote Config / FCM** | — | **kept** — configuration and push delivery |
+| **Firebase Crashlytics** | `firebase_data_collection_default_enabled=false` | indirectly suppressed by the global collection default; an explicit Crashlytics opt-out is recommended below |
+| **Firebase Performance** | `firebase_performance_collection_enabled=true` | **still enabled** — the explicit value overrides the generic default-off assumption |
 | **Mux** (video analytics) | — | **deliberately not patched** |
 
 The premium-wall string `0x7f110108` is **not** used as a fingerprint: it has no DEX
@@ -103,3 +105,53 @@ All three patches applied together with `--exclusive`:
 2. **Ads/telemetry at the SDK level** (Firebase's own auto-collection) is covered only by
    opt-outs + the app's wrapper; a future build wiring Firebase Analytics directly rather
    than through the wrapper would need re-auditing.
+
+## Independent 2026.11.05 audit (2026-12-08)
+
+Fresh apktool output is retained at `~/dev/work/audit/pluralsight/apktool`. The
+server-authoritative premium/media classification above remains unchanged.
+
+### Mux now has a safe, coroutine-preserving patch seam
+
+The older statement that Mux is reachable only through model setters is incorrect. The
+full path is present in
+`framework/data/repositoriesImpl/remote/datasourceImpl/MuxAnalyticsRemoteDataSourceImpl$initialize$3.smali:175-253`:
+
+1. `initialize$1` creates `CustomerData` and awaits a MediaController.
+2. `initialize$3.invokeSuspend` calls
+   `PlayerExtKt.monitorWithMuxData$default(...)` with environment key
+   `lqrjhpre582auf377f2rh0rkt`.
+3. The returned `MuxStatsSdkMedia3` is stored in `b`.
+4. `logEvent$3` and `release$2` already tolerate that field being null.
+
+**Recommended patch:** replace the body of `initialize$3.invokeSuspend` with
+`sget-object Lqg4;->a:Lqg4; return-object`, preserving the coroutine's `Unit` result.
+Do **not** clear the outer suspend wrapper or return null from a non-null SDK factory.
+This prevents Mux from ever attaching to the player, so its HTTP client and beacon batch
+tracker never start. Playback itself is untouched.
+
+This supersedes the "Mux cannot be patched safely" rationale; it still needs the usual
+fixture DEX verification and an online/offline playback device A/B before being marked
+verified.
+
+### Firebase Performance and Crashlytics
+
+- The manifest explicitly sets `firebase_performance_collection_enabled=true`
+  (`AndroidManifest.xml:33`). Flip this to `false` in `Disable tracker components`.
+  The existing generic `firebase_data_collection_default_enabled=false` should not be
+  relied on to override an explicit feature-specific true value.
+- Crashlytics has active code (`setUserId`, custom keys, playback logs and exceptions),
+  but its `DataCollectionArbiter.isAutomaticDataCollectionEnabled()` falls back to the
+  Firebase global default when no Crashlytics-specific flag is present. The current
+  patch's global false therefore should already suppress collection. Add
+  `firebase_crashlytics_collection_enabled=false` explicitly and, if a belt-and-suspenders
+  bytecode patch is wanted, force `isAutomaticDataCollectionEnabled()Z` false rather than
+  removing `CrashlyticsRegistrar` and breaking component lookup.
+
+### Do not add
+
+- No subscription/course-access spoof is proposed. `SubscriptionInfo`,
+  `CourseAccess.viewableModules`, `mayDownload`, `isEmbargoed`, and media URLs are
+  server-issued; a client-only flag change would be a UI experiment, not premium access.
+- No display-ad patch is justified by Media3's `source/ads` or privacy-sandbox model
+  classes. There is still no display-ad network in this build.
