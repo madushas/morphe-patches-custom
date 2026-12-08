@@ -301,3 +301,26 @@ patches applied, byte check confirms `c0 82 00 91` at `0x4e1884`/`0x5d5370` and
 Kept (outside the bundle, for future Flutter targets): `tools/welovedeals/wld-probe.js`
 and `gen_cid_map.py` — the Frida probe script documents the Dart unchecked-entry
 hook limitation and the class-id workflow; it is an instrument, not a patch.
+
+## 2026-12-08 — Additional audit: referral withdrawal is a separate gate
+
+The 1.2.0 AOT snapshot was rechecked. No Firebase, AppsFlyer, Adjust, Amplitude,
+Mixpanel, Sentry, Singular, OneSignal, or other analytics SDK is present, so there is no
+additional tracker patch to add. Maps/location, `share_plus`, and the Facebook page URL
+are features/links, not analytics SDKs.
+
+One useful candidate remains outside the device-verified three-site patch:
+
+- `/affiliates/referral-data`, `referral_fund_balance`, `referral_withdraw_min`, and the
+  message **"An active subscription plan is required to withdraw your referral earnings"**
+  show that referral withdrawal has its own subscription condition.
+- The current patch proves `User.has_active_subscription` and the redeem-screen paywall
+  only. It does **not** prove that referral withdrawal, affiliate payout, or any
+  server-side withdrawal authorization is bypassed.
+- Future work should resolve the referral-withdrawal call chain with blutter and identify
+  whether it reads the same User flag, `LOCATION_SUBSCRIPTION_ACTIVE`, or a separate
+  server response. Only the local presentation gate should be patched; withdrawal
+  validation and payout remain server-side.
+
+Do not mark this candidate as unlocked or infer it from the redeem A/B. It needs its own
+static anchor and a separate device test.
