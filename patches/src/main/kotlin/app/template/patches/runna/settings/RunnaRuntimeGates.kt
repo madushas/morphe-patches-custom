@@ -95,8 +95,13 @@ internal fun markRunnaStatus(key: String) {
         it.name == "<clinit>" && it.parameterTypes.isEmpty() && it.returnType == "V"
     } ?: throw PatchException("Runna settings status <clinit> is missing")
 
+    // Insert BEFORE the trailing return-void: appending after it leaves the stamp
+    // unreachable (the switch then reports not-installed and greys out).
+    val instructions = clinit.implementation!!.instructions
+    val insertAt = instructions.indexOfLast { it.opcode == com.android.tools.smali.dexlib2.Opcode.RETURN_VOID }
+    if (insertAt < 0) throw PatchException("Runna settings status <clinit> has no return — unexpected shape")
     clinit.addInstructions(
-        clinit.implementation!!.instructions.size,
+        insertAt,
         """
         const-string v0, "$key"
         invoke-static { v0 }, $RUNNA_STATUS->enable(Ljava/lang/String;)V
