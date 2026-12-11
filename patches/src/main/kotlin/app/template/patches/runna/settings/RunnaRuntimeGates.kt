@@ -1,9 +1,11 @@
 package app.template.patches.runna.settings
 
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.mutableClassDefByOrNull
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
@@ -48,14 +50,16 @@ internal fun MutableClass.wrapWithGate(
     if (methods.any { it.name == renamed }) return // idempotent on re-run
     orig.name = renamed
 
-    // Wrapper frame: parameter registers (this + params) plus 4 locals (v0 gate
-    // result, v1-v3 scratch for the return block). Non-static: all these bridges
-    // are instance methods; assert it so the p0=this assumption stays honest.
+    // Wrapper frame: parameter registers (this + params, with wide J/D params
+    // taking TWO slots) plus 4 locals (v0 gate result, v1-v3 scratch for the
+    // return block). Non-static: all these bridges are instance methods; assert
+    // it so the p0=this assumption stays honest.
     check(!AccessFlags.STATIC.isSet(orig.accessFlags)) {
         "$methodName is static — the wrapper assumes an instance method."
     }
-    val total = parameterTypes.size + 1 + 4
-    val lastParam = "p${parameterTypes.size}"
+    val paramRegs = 1 + registerSlots(parameterTypes)
+    val total = paramRegs + 4
+    val lastParam = "p${paramRegs - 1}"
 
     val wrapper = ImmutableMethod(
         orig.definingClass,
@@ -113,3 +117,7 @@ internal fun MutableClass.bridgeMethod(
 
 /** The Promise parameter register of an instance method: p0=this, so pN, N=params. */
 internal fun promiseRegister(parameterTypes: List<String>): String = "p${parameterTypes.size}"
+
+/** Dex register slots a parameter list occupies (wide J/D take two). */
+internal fun registerSlots(parameterTypes: List<String>): Int =
+    parameterTypes.sumOf { if (it == "J" || it == "D") 2 else 1 }
