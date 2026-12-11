@@ -223,7 +223,12 @@ verification/
 - Do not copy Hush's large app-specific feature sets or duplicate settings/name/status mappings.
 - Do not introduce a second custom reference index before measuring; use patcher-native indexes.
 - Do not add a network update checker merely because Hush has one.
-- Do not upgrade patcher independently: PDB remains on 2.0.1 because of Manager compatibility.
+- Do not upgrade patcher independently without a suite/fixture/CLI validation run. On 2026-12-12
+  the shared toolchain was upgraded deliberately to `software.morphe.patches 2.3.0` and patcher
+  2.9.0 after all tests, the WLD fixture, and the current Desktop CLI passed. Manager 2.11.0 is
+  the matching current floor.
+- Patcher 2.9 MPPs carry JVM classes under `META-INF/morphe/patch-classes`, not `classes.dex`;
+  Desktop dexes them at apply time. Verification must accept this payload.
 - Do not force one visual theme across host apps; share behavior and information architecture only.
 
 ## Implementation order
