@@ -1,11 +1,32 @@
 # Runna patches
 
-**App:** Runna (`com.runbuddy.prod`) · target **8.63.0** · APKS split bundle · React Native / Hermes.
+**App:** Runna (`com.runbuddy.prod`) · targets **8.63.0** and **9.0.0** · APKS split bundle · React Native / Hermes.
 
 Evidence for this audit: current patch sources plus the 8.63.0 apktool tree at
 `~/dev/sandbox/runna_patch/work/apktool` and decompiled Hermes at
-`~/dev/sandbox/runna_patch/work/hermes/index.android.bundle.js`.
-No patch code has been changed yet.
+`~/dev/sandbox/runna_patch/work/hermes/index.android.bundle.js`; the 9.0.0 port
+was verified against `~/dev/sandbox/runna_patch/work/apktool-9.0.0` and
+`hermes-9.0.0/` (merged container versionCode 2098, targetSdk 36).
+
+## 9.0.0 port (2026-12-12)
+
+Anchor re-verification — the native structure did **not** change materially:
+
+| Anchor | 9.0.0 state |
+|---|---|
+| RevenueCat `EntitlementInfosMapperKt.map(EntitlementInfos)Map` | unchanged (`.locals 6`) |
+| expo-updates enabled check `expo/modules/updates/d$b.l(Context,Map)Z` | unchanged, both literals intact |
+| Iterable `com.iterable.iterableapi.I.I0(Context)V` | unchanged |
+| Intercom `initialize(Application,String,String)V`, Embrace `start(Context)V` (now instance method via `Companion`), Sentry/AppsFlyer/Mixpanel bridges | unchanged |
+| Manifest: 3 expo-dev-client links, Facebook flags, 3 AppMeasurement + 3 Sentry components, `extractNativeLibs="false"`, `app_name` | unchanged |
+| JS: `entitlements.active.premium` checks, `lockedV3` (241 refs), `FREE_TRIAL_LOCKED`, `subscriptionStatusV2`, `ROUTE_PAYWALL_STACK` | unchanged |
+| expo/fetch text callback | **renamed**: lambda `Vi/e$c` → `zj/e$c`, resolver interface `Lkj/s;` → `LOj/s;` (fingerprint updated) |
+| Firebase Installations SDK | **R8-minified**: `FirebaseInstallationServiceClient` → `Re/c`, hash getter → `Re/c.f()`; the header call site keeps both fingerprint literals. Shared patch extended with a behaviour fingerprint on the sole `AndroidUtilsLight.getPackageCertificateHashBytes` caller (globally unique) |
+
+New patches for 9.0.0: `Fix Firebase (push after re-signing)` (enables the shared
+cert-hash fix for Runna; fixes the FirebaseInstallations 403 so FCM push can
+register) and the premium rewrite scoping below. `Debug: log premium hooks
+(alpha)` is a triage aid — remove before release.
 
 ## Current coverage
 
@@ -100,9 +121,9 @@ navigation call that presents the paywall. Do not globally force all
 paywall-looking feature flags off: some may select the purchase/restore flow that
 must remain reachable.
 
-## Correction needed in the existing premium hook
+## Correction needed in the existing premium hook — IMPLEMENTED 2026-12-12
 
-`UnlockPremiumPatch` currently performs these replacements in **every** Expo fetch
+`UnlockPremiumPatch` used to perform these replacements in **every** Expo fetch
 text response:
 
 - `"isLocked":true` → false
@@ -126,6 +147,11 @@ Narrow it before adding more response patches:
    truthful.
 
 This is a correctness fix, not a request to remove the plan unlock.
+**Implemented** for 9.0.0: all four replacements are now gated on the payload
+containing the `"lockedV3"` plan marker, so only plan-shaped responses are
+rewritten. This is also the prime suspect for the reported screen freezes on
+non-plan screens (account/billing payloads were being rewritten into
+inconsistent state).
 
 ## Rejected / unsupported candidates
 
