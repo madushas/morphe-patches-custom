@@ -100,15 +100,21 @@ public final class RuntimeSettings {
     }
 
     public <T> EffectiveSetting<T> get(Setting<T> definition) {
+        // Canonical by-key lookup: callers (MorpheSettings.effectiveBoolean, the settings
+        // activity) construct convenience Setting instances from a key alone, so identity
+        // can never match. The registered definition is authoritative for defaults, stock
+        // and installed state; unknown keys still fail loudly.
         Setting<?> registered = settings.get(definition.key());
-        if (registered != definition) {
-            throw new IllegalArgumentException("Unregistered or redefined setting: " + definition.key());
+        if (registered == null) {
+            throw new IllegalArgumentException("Unregistered setting: " + definition.key());
         }
+        @SuppressWarnings("unchecked")
+        Setting<T> canonical = (Setting<T>) registered;
 
-        Object raw = store.snapshot().get(definition.key());
-        T saved = definition.savedOrDefault(raw);
-        T effective = ready && definition.installed() && !paused ? saved : definition.stockValue();
+        Object raw = store.snapshot().get(canonical.key());
+        T saved = canonical.savedOrDefault(raw);
+        T effective = ready && canonical.installed() && !paused ? saved : canonical.stockValue();
         return new EffectiveSetting<>(
-                saved, effective, definition.installed(), ready, paused);
+                saved, effective, canonical.installed(), ready, paused);
     }
 }
