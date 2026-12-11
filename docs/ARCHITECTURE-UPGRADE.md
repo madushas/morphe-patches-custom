@@ -259,6 +259,12 @@ The verifier caught and helped correct a stale catalogue missing the two Extract
 patches, and reproduced/rejected the JVM-only artifact left by `generatePatchesList` until
 `buildAndroid` was rerun. Final result: 87 patches verified with matching DEX/catalogue/SHA-256.
 
+Device-application follow-up: `BundleVerifier` had to move out of the shipped patch JAR into
+the test source set — Morphe's patch loader saw its Gson import and failed with
+`NoClassDefFoundError: com/google/gson/JsonObject`. After moving/deleting main sources, an
+incremental `buildAndroid` also left a stale MPP without `classes.dex`; a clean rebuild was
+required. Both are now part of the delivery rule.
+
 ### Phase 2 — Runtime model
 
 1. Implement typed settings, schema migration, synchronous transaction + rollback, ready barrier.

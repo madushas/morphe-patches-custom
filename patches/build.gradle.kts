@@ -79,7 +79,9 @@ tasks {
 
     register<JavaExec>("verifyBundle") {
         description = "Independently verify an existing MPP without rebuilding or modifying it"
-        classpath = sourceSets["main"].runtimeClasspath + patchListGeneratorClasspath
+        // The verifier reads Gson and lives in the test source set on purpose: it must not
+        // enter the shipped patch JAR, whose classes Morphe loads without Gson.
+        classpath = sourceSets["test"].runtimeClasspath + patchListGeneratorClasspath
         mainClass.set("util.BundleVerifier")
 
         // Resolve at execution time so unrelated tasks do not require verification properties.
