@@ -28,6 +28,43 @@ cert-hash fix for Runna; fixes the FirebaseInstallations 403 so FCM push can
 register) and the premium rewrite scoping below. `Debug: log premium hooks
 (alpha)` is a triage aid — remove before release.
 
+## Architecture: native Morphe settings (hushgram pattern, 2026-12-12)
+
+Runna follows the repo's hushgram-adapted architecture (the MyDialog implementation):
+
+- `Morphe settings` ships a native settings screen with its **own launcher icon**
+  (activity-alias) — Runna's own settings screen is JavaScript, so there is no native
+  fragment to hook; the alias is the entry point.
+- Runtime switches follow the **SettingsStatus double gate**: a hook acts only when
+  the patch was applied (status stamped at patch time via `markRunnaStatus`) AND the
+  user switch is on (`MorpheSettings.effectiveBoolean`, SharedPreferences, fail-open
+  to stock behavior when settings never initialize). The settings page shows a
+  switch only when `RunnaSettingsStatus.installed(key)` — a switch for a patch that
+  was not applied can never act.
+- Extension payload: `app.template.extension.runna.*` in the shared
+  `extensions/extension.mpe` (`extendWith` once, from `runnaSettingsPatch`).
+- Hooks never throw: every bridge gate falls through to the app's own path on any
+  failure.
+
+Runtime switches (all default on, Privacy section):
+| Switch | Hooks |
+|---|---|
+| Disable Firebase Analytics events | 5 invertase bridge methods (logEvent, setAnalyticsCollectionEnabled, setDefaultEventParameters, setUserId, setUserProperty) resolve null |
+| Disable Facebook app events | 5 fbsdk bridge methods (logEvent, logProductItem, logPurchase, logPushNotificationOpen, setUserData) return early; login untouched |
+| Disable Intercom event tracking | `IntercomModule.logEvent` resolves TRUE; Support untouched |
+
+Patch-time debloat (no switch):
+| Patch | Effect |
+|---|---|
+| Remove advertising identifier permissions | strips AD_ID + 4 ACCESS_ADSERVICES_* entries (fail-closed) |
+| Neutralize JavaScript event trackers | Hermes same-length rewrite of the EventsTracker endpoint (`https://www.runna.com/events` → `.invalid`) |
+| (existing) Disable startup trackers / analytics components | Embrace, Iterable, AppsFlyer, Mixpanel, Sentry bridges; AppMeasurement + Sentry providers |
+| (existing) Fix Firebase / Disable Expo OTA / dev tools / premium | unchanged |
+
+Known gap: the Snowplow collector endpoint is resolved at runtime (no static URL
+literal in the 9.0.0 bundle), so it cannot be neutralized by a same-length Hermes
+rewrite; its JS init remains, with the native transport-side telemetry already cut.
+
 ## Current coverage
 
 | Area | Current implementation | Important boundary |
