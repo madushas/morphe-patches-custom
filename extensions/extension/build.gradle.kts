@@ -19,5 +19,6 @@ android {
 
 dependencies {
     implementation("org.lsposed.hiddenapibypass:hiddenapibypass:4.3")
+    implementation(libs.gson)
     testImplementation("junit:junit:4.13.2")
 }

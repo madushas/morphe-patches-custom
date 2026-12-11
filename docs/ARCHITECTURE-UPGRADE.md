@@ -266,6 +266,16 @@ patches, and reproduced/rejected the JVM-only artifact left by `generatePatchesL
 3. Add strict backup/restore tests: wrong types, duplicate keys, trailing content, unsupported
    schemas, partial write failure and reset of external recovery state.
 
+**Checkpoint:** host-neutral `Setting`, `EffectiveSetting`, `SettingsStore`, `RuntimeSettings`,
+`SettingsBackup`, `StartupRecovery` and the synchronous `SharedPreferencesSettingsStore` are
+implemented in the shared extension. Hooks resolve stock values while settings are not ready,
+paused or uninstalled. `apply` validates the whole document before persistence, commits
+synchronously, and rolls back partial writes. Backup/restore rejects duplicate keys, wrong types,
+unknown keys, unsupported schema versions and trailing content; reset clears saved values and
+pause state. Recovery persists unfinished startups and enters safe mode on the third attempt.
+`:extensions:extension:testDebugUnitTest` and `:extensions:extension:check` pass; a final
+`buildAndroid` MPP containing the extension DEX verified cleanly (87 patches).
+
 ### Phase 3 — Composition and feature flags
 
 1. Add `HookOwner` and `PatchPresence`; migrate one existing multi-feature host.
