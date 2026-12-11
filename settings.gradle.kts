@@ -17,7 +17,7 @@ pluginManagement {
 }
 
 plugins {
-    id("app.morphe.patches") version "2.1.0-dev.1"
+    id("software.morphe.patches") version "2.3.0"
 }
 
 @Suppress("UnstableApiUsage")
