@@ -18,7 +18,13 @@ object Constants {
                 // 8.63.0 as reported by the APKS container header (versionCode 2090).
                 version = "8.63.0",
                 versionCode = 2090,
-            )
+            ),
+            AppTarget(
+                // 9.0.0 as reported by the merged APKS manifest (versionCode 2098,
+                // targetSdk 36). Anchor re-verification for 9.0.0 lives in docs/runna.md.
+                version = "9.0.0",
+                versionCode = 2098,
+            ),
         )
     )
 }
