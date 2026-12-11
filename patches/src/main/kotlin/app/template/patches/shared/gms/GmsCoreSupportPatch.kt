@@ -280,16 +280,18 @@ fun gmsCoreSupportResourcePatch(
             }
 
             applicationNode.upsertMeta(
-                "$gmsCoreVendor.android.gms.SPOOFED_PACKAGE_NAME",
+                "$gmsCoreVendor.SPOOFED_PACKAGE_NAME",
                 originalPackageName,
             )
             applicationNode.upsertMeta(
-                "$gmsCoreVendor.android.gms.SPOOFED_PACKAGE_SIGNATURE",
+                "$gmsCoreVendor.SPOOFED_PACKAGE_SIGNATURE",
                 spoofedPackageSignature,
             )
+            // MicroG reads the MICROG_PACKAGE_NAME key from the vendor GROUP, not the
+            // full package: app.revanced.MICROG_PACKAGE_NAME.
             applicationNode.upsertMeta(
-                "$gmsCoreVendor.MICROG_PACKAGE_NAME",
-                "$gmsCoreVendor.android.gms",
+                "${gmsVendorGroup(gmsCoreVendor)}.MICROG_PACKAGE_NAME",
+                gmsCoreVendor,
             )
         }
     }
@@ -446,7 +448,12 @@ val gmsCoreVendorOption by stringOption(
 
                     applicationNode.upsertMeta("$vendor.SPOOFED_PACKAGE_NAME", originalPackageName)
                     if (sig != null) applicationNode.upsertMeta("$vendor.SPOOFED_PACKAGE_SIGNATURE", sig)
-                    applicationNode.upsertMeta("$vendor.MICROG_PACKAGE_NAME", vendor)
+                    // MicroG reads the MICROG_PACKAGE_NAME key from the vendor GROUP, not the
+                    // full package: app.revanced.MICROG_PACKAGE_NAME.
+                    applicationNode.upsertMeta(
+                        "${gmsVendorGroup(vendor)}.MICROG_PACKAGE_NAME",
+                        vendor,
+                    )
 
                     // Rewrite GMS permissions (com.google.* → vendor) and, when the app is being
                     // renamed, the app's own declared permissions/authorities so the manifest stays
