@@ -10,134 +10,23 @@ import app.morphe.patcher.patch.loadPatchesFromJar
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import java.io.File
-import java.net.URLClassLoader
-import java.util.jar.Manifest
+import java.util.jar.JarFile
+import kotlin.reflect.KClass
+import kotlin.reflect.KType
+import kotlin.reflect.KVariance
 
-fun main() {
-    // build/libs accumulates one bundle per version, so pick the *newest* version
-    // explicitly. Taking the first file the directory listing happens to return
-    // silently generates the patch list from a stale bundle.
-    fun versionKey(name: String): Int =
-        name.removePrefix("patches-").removeSuffix(".mpp")
-            .split('.')
-            .fold(0) { acc, part -> acc * 1000 + (part.takeWhile(Char::isDigit).toIntOrNull() ?: 0) }
+fun main(args: Array<String>) {
+    require(args.size == 1) { "Expected a patch bundle path." }
+    val patchBundle = File(args[0])
+    val version = JarFile(patchBundle).use {
+        it.manifest?.mainAttributes?.getValue("Version")
+    } ?: error("Patch bundle has no Version in its manifest: $patchBundle")
 
-    val bundles = File("build/libs/").listFiles { file ->
-        val fileName = file.name
-        !fileName.contains("javadoc") &&
-                !fileName.contains("sources") &&
-                fileName.endsWith(".mpp")
-    }.orEmpty()
-    require(bundles.isNotEmpty()) { "no patch bundle (.mpp) found in build/libs" }
-
-    val patchFiles = setOf(bundles.maxByOrNull { versionKey(it.name) }!!)
-    val loadedPatches = loadPatchesFromJar(patchFiles)
-    val patchClassLoader = URLClassLoader(patchFiles.map { it.toURI().toURL() }.toTypedArray())
-    val manifest = patchClassLoader.getResources("META-INF/MANIFEST.MF")
-
-    while (manifest.hasMoreElements()) {
-        Manifest(manifest.nextElement().openStream())
-            .mainAttributes
-            .getValue("Version")
-            ?.let {
-                generatePatchList(it, loadedPatches)
-                generateReadme(it, loadedPatches)
-            }
-    }
-}
-
-/**
- * Regenerate the patch list inside README.md, between `<!-- PATCHES_START -->` and
- * `<!-- PATCHES_END -->` — the same convention the official Morphe/ReVanced bundles use.
- *
- * The structure mirrors the upstream standard:
- *   - one `<details>` block per supported app, `<details>` for the universal patches last;
- *   - a "🎯 Supported versions" table (🧪 marks an experimental target);
- *   - a "💊 Patch | 📜 Description | ⚙️ Options" table.
- *
- * Grouping is by **compatible package**, not by an authored category — patches that
- * declare no package (the shared/universal ones) go in the 🌐 block. There is no
- * per-patch category anywhere in the catalogue (upstream emits `category: null` for
- * every patch), so nothing here invents one.
- */
-@Suppress("DEPRECATION")
-private fun generateReadme(version: String, patches: Set<Patch<*>>) {
-    val readme = File("../README.md")
-    if (!readme.exists()) return
-    val text = readme.readText()
-    val startMarker = "<!-- PATCHES_START -->"
-    val endMarker = "<!-- PATCHES_END -->"
-    val startIdx = text.indexOf(startMarker)
-    val endIdx = text.indexOf(endMarker)
-    if (startIdx < 0 || endIdx < 0) return
-
-    fun anchor(name: String) = name.lowercase()
-        .map { if (it.isLetterOrDigit()) it else '-' }
-        .joinToString("")
-        .trim('-')
-
-    val apps = sortedMapOf<String, MutableList<Patch<*>>>()
-    val universal = mutableListOf<Patch<*>>()
-    patches.sortedBy { it.name }.forEach { patch ->
-        val compat = patch.compatibility.orEmpty()
-        if (compat.isEmpty()) {
-            universal += patch
-        } else {
-            compat.forEach { c ->
-                apps.getOrPut(c.name ?: c.packageName ?: "Unknown") { mutableListOf() } += patch
-            }
-        }
-    }
-
-    fun render(name: String, list: List<Patch<*>>): String = buildString {
-        appendLine("<details>")
-        appendLine("<summary>$name&nbsp;&nbsp;•&nbsp;&nbsp;${list.size} patches</summary>")
-        appendLine("<br>")
-        appendLine()
-        val targets = list.flatMap { it.compatibility.orEmpty() }
-            .flatMap { it.targets }
-            .distinctBy { it.version }
-        if (targets.isNotEmpty()) {
-            appendLine("**🎯 Supported versions:**")
-            appendLine()
-            appendLine("| " + targets.joinToString(" | ") {
-                (if (it.isExperimental) "🧪&nbsp;" else "") + (it.version ?: "?")
-            } + " |")
-            appendLine("| " + targets.joinToString(" | ") { ":---:" } + " |")
-            appendLine()
-        }
-        appendLine("| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |")
-        appendLine("|----------|----------------|-----------|")
-        list.forEach { p ->
-            val options = p.options.values
-                .map { "• " + (it.title ?: it.key) }
-                .joinToString("<br>")
-            appendLine(
-                "| [${p.name}](#${anchor(p.name!!)}) | ${p.description ?: ""} | $options |",
-            )
-        }
-        appendLine()
-        appendLine("</details>")
-        appendLine()
-    }
-
-    val sb = StringBuilder()
-    sb.appendLine()
-    sb.appendLine(
-        "> **[v$version](https://github.com/madushas/morphe-patches-custom/releases/tag/v$version)**" +
-            "&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;${patches.size} patches total",
-    )
-    sb.appendLine()
-    apps.forEach { (name, list) -> sb.append(render("📦 $name", list)) }
-    if (universal.isNotEmpty()) sb.append(render("🌐 Universal", universal))
-
-    val head = text.substring(0, startIdx + startMarker.length)
-    val tail = text.substring(endIdx)
-    readme.writeText(head + "\n" + sb.toString() + tail)
+    generatePatchList(version, loadPatchesFromJar(setOf(patchBundle)))
 }
 
 @Suppress("DEPRECATION")
-private fun generatePatchList(version: String, patches: Set<Patch<*>>) {
+private fun generatePatchList(version: String, patches: Set<Patch>) {
     val listJson = File("../patches-list.json")
 
     val patchesMap = patches.sortedBy { it.name }.map { patch ->
@@ -145,11 +34,7 @@ private fun generatePatchList(version: String, patches: Set<Patch<*>>) {
             name = patch.name!!,
             description = patch.description,
             default = patch.default,
-            // Grouping label declared by patch.category("…"). The official bundle
-            // never populates this (it emits category: null for every patch), so a
-            // real value here is strictly extra metadata for tools that group patches.
             category = patch.category,
-            dependencies = patch.dependencies.map { it.javaClass.simpleName },
             // Map each Compatibility to a JsonCompatibility object with full metadata.
             // Patches with null compatiblePackages are universal (apply to any app).
             compatiblePackages = patch.compatibility?.map { compat ->
@@ -161,6 +46,7 @@ private fun generatePatchList(version: String, patches: Set<Patch<*>>) {
                     // Format as #RRGGBB string for readability; null if not set
                     appIconColor = compat.appIconColor?.let { "#%06X".format(it) },
                     signatures = compat.signatures,
+                    formFactor = compat.formFactor?.name,
                     targets = compat.targets.map { target ->
                         JsonCompatibility.Target(
                             version = target.version,
@@ -178,7 +64,7 @@ private fun generatePatchList(version: String, patches: Set<Patch<*>>) {
                     title = option.title,
                     description = option.description,
                     required = option.required,
-                    type = option.type.toString(),
+                    type = option.type.kotlinName(),
                     default = option.default,
                     values = option.values,
                 )
@@ -197,12 +83,33 @@ private fun generatePatchList(version: String, patches: Set<Patch<*>>) {
         "NOTE",
         "Do NOT manually edit this file. This file is automatically updated when " +
                 "semantic release (release.yml) runs. Manually editing this file can break " +
-                "your releases and break third party tools that use this file."
+                "your releases and break third party tools that use this file. " +
+                "If you are not using semantic release, then on every release regenerate this file " +
+                "by running \"./gradlew generatePatchesList\" and commit patches-list.json with " +
+                "patches-bundle.json"
     )
     jsonObject.addProperty("version", version)
     jsonObject.add("patches", gson.toJsonTree(patchesMap))
 
     listJson.writeText(gson.toJson(jsonObject))
+}
+
+/**
+ * The type with Kotlin class names, such as kotlin.collections.List<kotlin.String>.
+ * [KType.toString] only gives these names when kotlin-reflect is on the classpath.
+ * Without it, it gives Java names with a "(Kotlin reflection is not available)" suffix.
+ */
+private fun KType.kotlinName(): String {
+    val name = (classifier as? KClass<*>)?.qualifiedName ?: classifier.toString()
+    val arguments = if (arguments.isEmpty()) "" else arguments.joinToString(prefix = "<", postfix = ">") {
+        val argumentName = it.type?.kotlinName() ?: return@joinToString "*"
+        when (it.variance) {
+            KVariance.IN -> "in $argumentName"
+            KVariance.OUT -> "out $argumentName"
+            else -> argumentName
+        }
+    }
+    return name + arguments + if (isMarkedNullable) "?" else ""
 }
 
 /** JSON representation of a patch entry in patches-list.json. */
@@ -211,12 +118,8 @@ private class JsonPatch(
     val name: String? = null,
     val description: String? = null,
     val default: Boolean = true,
-    /**
-     * Grouping label from `category("…")`, e.g. "Ads", "Privacy", "PairIP".
-     * Null when a patch does not declare one.
-     */
+    /** Null when the patch declares no category and is left ungrouped. */
     val category: String? = null,
-    val dependencies: List<String>,
     /** Null means the patch is universal and applies to any app. */
     val compatiblePackages: List<JsonCompatibility>? = null,
     val options: List<Option>,
@@ -247,6 +150,8 @@ private class JsonCompatibility(
     val appIconColor: String?,
     /** Valid SHA-256 signatures of the app. */
     val signatures: Set<String>?,
+    /** Device form factor of the app, e.g. MOBILE, TV. Null means all form factors. */
+    val formFactor: String?,
     val targets: List<Target>,
 ) {
     class Target(

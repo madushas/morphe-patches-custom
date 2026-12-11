@@ -86,4 +86,33 @@ class BundleVerifierTest {
             BundleVerifier.requireCatalogue(metadata, listOf("Two"), "1.0")
         }
     }
+
+    @Test
+    fun `patch class payload requires versioned manifest and class files`() {
+        val jar = temp.newFile("classes.mpp")
+        JarOutputStream(jar.outputStream()).use { out ->
+            out.putNextEntry(ZipEntry("META-INF/morphe/patch-classes"))
+            out.write("version=1\nmax-class-file-version=55\napp.example.PatchKt\n".toByteArray())
+            out.closeEntry()
+            out.putNextEntry(ZipEntry("app/example/PatchKt.class"))
+            out.write(ByteArray(16))
+            out.closeEntry()
+        }
+
+        JarFile(jar).use { BundleVerifier.requirePatchClasses(it) }
+    }
+
+    @Test
+    fun `patch class payload without class files is rejected`() {
+        val jar = temp.newFile("empty-classes.mpp")
+        JarOutputStream(jar.outputStream()).use { out ->
+            out.putNextEntry(ZipEntry("META-INF/morphe/patch-classes"))
+            out.write("version=1\nmax-class-file-version=55\n".toByteArray())
+            out.closeEntry()
+        }
+
+        assertThrows(IllegalArgumentException::class.java) {
+            JarFile(jar).use { BundleVerifier.requirePatchClasses(it) }
+        }
+    }
 }

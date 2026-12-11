@@ -18,7 +18,8 @@ import java.util.jar.JarFile
 
 /** Independent checks for an on-disk MPP. This never builds or repairs an artifact. */
 object BundleVerifier {
-    private val DEX_PAYLOADS = listOf("classes.dex", "extensions/extension.mpe")
+    private val DEX_PAYLOADS = listOf("extensions/extension.mpe")
+    private const val PATCH_CLASSES_MANIFEST = "META-INF/morphe/patch-classes"
 
     @JvmStatic
     fun main(args: Array<String>) {
@@ -38,6 +39,7 @@ object BundleVerifier {
 
         JarFile(bundle).use { jar ->
             requireDexEntries(jar, DEX_PAYLOADS)
+            requirePatchClasses(jar)
             require(jar.manifest.mainAttributes.getValue("Version") == expectedVersion) {
                 "Bundle version does not match $expectedVersion"
             }
@@ -55,7 +57,7 @@ object BundleVerifier {
         }
         requireCatalogue(metadata, bundledNames, expectedVersion)
 
-        println("Verified ${bundle.name}: ${bundledNames.size} patches, DEX payloads, catalogue and SHA-256")
+        println("Verified ${bundle.name}: ${bundledNames.size} patches, payloads, catalogue and SHA-256")
     }
 
     /** Every required payload exists, starts with a DEX header and declares classes. */
@@ -75,6 +77,27 @@ object BundleVerifier {
                 require(classDefinitions > 0) { "Bundle DEX has no classes: $name" }
             }
         }
+    }
+
+    /**
+     * Patcher 2.9+ ships JVM classes plus a payload manifest; Desktop dexes them at apply time.
+     * Require a versioned manifest and at least one actual class entry.
+     */
+    fun requirePatchClasses(jar: JarFile) {
+        val entry = requireNotNull(jar.getJarEntry(PATCH_CLASSES_MANIFEST)) {
+            "Bundle is missing $PATCH_CLASSES_MANIFEST"
+        }
+        require(entry.size > 0) { "Bundle entry is empty: $PATCH_CLASSES_MANIFEST" }
+        val lines = jar.getInputStream(entry).bufferedReader().readLines()
+        require(lines.firstOrNull() == "version=1") {
+            "Unsupported patch-classes manifest: ${lines.firstOrNull()}"
+        }
+        val classNames = lines.drop(1).filter { it.isNotBlank() && !it.startsWith("max-class-file-version=") }
+        require(classNames.isNotEmpty()) { "Patch-classes manifest lists no classes" }
+        val hasClassEntry = jar.entries().asSequence().any {
+            !it.isDirectory && it.name.endsWith(".class")
+        }
+        require(hasClassEntry) { "Bundle contains no patch class files" }
     }
 
     /** Metadata version and its patch-name multiset must match the actual bundle. */

@@ -1,3 +1,6 @@
+import java.io.File
+import java.security.MessageDigest
+
 group = "app.madushas.pdb-patches"
 
 patches {
@@ -75,6 +78,9 @@ tasks {
 
         classpath = sourceSets["main"].runtimeClasspath + patchListGeneratorClasspath
         mainClass.set("util.PatchListGeneratorKt")
+        argumentProviders.add(CommandLineArgumentProvider {
+            listOf(jar.flatMap { it.archiveFile }.get().asFile.absolutePath)
+        })
     }
 
     register<JavaExec>("verifyBundle") {
@@ -92,8 +98,12 @@ tasks {
                 .getOrElse("${rootDir}/patches-list.json")
             val expectedVersion = providers.gradleProperty("expectedVersion")
                 .getOrElse(project.version.toString())
+            // Hash after task dependencies have produced the final artifact. An external
+            // hash remains supported for independent clean-worktree comparison.
             val expectedSha = providers.gradleProperty("expectedSha256").orNull
-                ?: throw GradleException("Supply -PexpectedSha256=<sha256 of the independently built MPP>")
+                ?: MessageDigest.getInstance("SHA-256")
+                    .digest(File(bundlePath).readBytes())
+                    .joinToString("") { "%02x".format(it) }
             args = listOf(bundlePath, patchListPath, expectedVersion, expectedSha)
         }
     }

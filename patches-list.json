@@ -1,5 +1,5 @@
 {
-  "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
+  "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
   "version": "0.7.5",
   "patches": [
     {
@@ -7,7 +7,6 @@
       "description": "Replaces standard dark mode with pure black backgrounds on OLED/AMOLED screens — saves battery and looks cleaner at night. The dark surface colors (#141413 / #21211f / #43423f) are remapped to a black ladder; light mode is untouched.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.strava",
@@ -16,6 +15,7 @@
           "apkFileType": "APKS",
           "appIconColor": "#FC4C02",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "486.9",
@@ -63,7 +63,6 @@
       "description": "Removes Pdb's base-APK split requirement (requiredSplitTypes=base__abi,base__density) so the single patched APK installs. Required when patching the App Bundle's base APK.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "pdb.app",
@@ -72,6 +71,7 @@
           "apkFileType": "APK",
           "appIconColor": "#6C5CE7",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "2.135.1",
@@ -95,10 +95,6 @@
       "description": "Disables Glassdoor's PairIP integrity/licence verification (full VM + native check), restores the real Application class, removes the licence activity, and restores the runtime strings the VM would have provided.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "ResourcePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.glassdoor.app",
@@ -109,6 +105,7 @@
           "signatures": [
             "417fbc259ee23a858641efaed3229cdca31cd9b514086c91fbe041b5c15fa952"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "13.16.0",
@@ -144,9 +141,6 @@
       "description": "Disables Shima+'s PairIP licence/trial verification, restores the real Application class and removes the licence activity.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.piyush.island",
@@ -157,6 +151,7 @@
           "signatures": [
             "eebb863d29141f9157d3c50b47d05d1eb8a734d0c46781b9e3d015b71b751d1d"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "0.5.1",
@@ -180,9 +175,6 @@
       "description": "Disables Material Capsule's PairIP / Play licence verification so the app runs after Morphe re-signs it. Restores the real Application class (com.pryshedko.mtisland.App).",
       "default": true,
       "category": null,
-      "dependencies": [
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.pryshedko.mtisland",
@@ -193,6 +185,7 @@
           "signatures": [
             "63e05db5ac02a4147a134b5209edca396cce8c46a9edb09b3173d3d5c821341e"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "17.3",
@@ -213,9 +206,6 @@
       "description": "Disables Pdb's PairIP / Play licence verification so the app runs after Morphe re-signs it. Restores the real Application class (pdb.app.App).",
       "default": true,
       "category": null,
-      "dependencies": [
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "pdb.app",
@@ -224,6 +214,7 @@
           "apkFileType": "APK",
           "appIconColor": "#6C5CE7",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "2.135.1",
@@ -247,7 +238,6 @@
       "description": "Disables Pluralsight's PairIP / Play licence verification (including its custom-trial re-check) so the app runs after Morphe re-signs it. Launch gate only — subscriptions and course access are validated by Pluralsight's servers.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.pluralsight",
@@ -258,6 +248,7 @@
           "signatures": [
             "8f7fc4fb327d54d6669dad0715f792fded4d353ffc6055b9750524b76ae31bcf"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "2026.11.05",
@@ -281,7 +272,6 @@
       "description": "Disables We Love Deals' PairIP / Play licence verification (including its custom-trial re-check) so the app runs after Morphe re-signs it. Launch gate only — the Flutter deals logic and any server-side checks are untouched.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.thina.welovedeals",
@@ -292,6 +282,7 @@
           "signatures": [
             "eb7eaf29abbe462c70dddc9e6ddead80a9ee53fbbbb32a0e02bd4c7c2836953a"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "1.2.0",
@@ -315,7 +306,6 @@
       "description": "Adds a 'Chat' entry to the profile screen's ⋯ menu: opens your conversation with that user when one exists, otherwise their profile (channels are server-created — no fake channel making).",
       "default": false,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "pdb.app",
@@ -324,6 +314,7 @@
           "apkFileType": "APK",
           "appIconColor": "#6C5CE7",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "2.135.1",
@@ -347,7 +338,6 @@
       "description": "Renames the Runna app on your home screen (Settings > Apps) to the value of the runnaAppName option. Leave the option empty to keep the original name.",
       "default": false,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.runbuddy.prod",
@@ -356,6 +346,7 @@
           "apkFileType": "APKS",
           "appIconColor": "#1B1B1B",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "8.63.0",
@@ -389,7 +380,6 @@
       "description": "Renames the Strava app on your home screen (Settings > Apps) to the value of the stravaAppName option. Leave the option empty to keep the original name.",
       "default": false,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.strava",
@@ -398,6 +388,7 @@
           "apkFileType": "APKS",
           "appIconColor": "#FC4C02",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "486.9",
@@ -455,7 +446,6 @@
       "description": "No-ops AppsFlyer's start() and logEvent() entry points, so no install attribution or analytics events are sent.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.glassdoor.app",
@@ -466,6 +456,7 @@
           "signatures": [
             "417fbc259ee23a858641efaed3229cdca31cd9b514086c91fbe041b5c15fa952"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "13.16.0",
@@ -501,7 +492,6 @@
       "description": "No-ops AppsFlyer's start() and logEvent() entry points, so no install attribution or analytics events are sent.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "jooble.org",
@@ -512,6 +502,7 @@
           "signatures": [
             "b04f1f3ee9399ec2a19a4d5dfe2d9bfe708726d1a0ad20ab3dd8464d0d66fd5f"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "1.49.0",
@@ -547,7 +538,6 @@
       "description": "Neutralizes AppsFlyer attribution/telemetry: the SDK is never initialized or started, and the JS bridge reports success as usual.",
       "default": true,
       "category": "Privacy",
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "net.omobio.dialogsc",
@@ -556,6 +546,7 @@
           "apkFileType": "APK",
           "appIconColor": "#F26522",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "18.7.0",
@@ -591,7 +582,6 @@
       "description": "No-ops Blueshift's SDK initialisation, identification and event endpoints, so no campaign, push or in-app-message engagement data is sent. Off by default: Blueshift also drives rich push and the in-app inbox, so enabling this can stop in-app messages and inbox content from appearing.",
       "default": false,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.skillshare.Skillshare",
@@ -602,6 +592,7 @@
           "signatures": [
             "da27959206fe1efefc8cbeb8922f6ff3a88f615135e663afef9fdfd82b83aaf4"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "5.4.81",
@@ -625,7 +616,6 @@
       "description": "Stops CleverTap session/activity tracking and push-click attribution. Push notifications themselves keep working.",
       "default": true,
       "category": "Privacy",
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "net.omobio.dialogsc",
@@ -634,6 +624,7 @@
           "apkFileType": "APK",
           "appIconColor": "#F26522",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "18.7.0",
@@ -669,7 +660,6 @@
       "description": "Stops the app from downloading a production JavaScript bundle over the embedded one on every launch. Required by bundle patches so a later Expo update cannot replace the patched JavaScript, and removes a network round trip from each cold start.",
       "default": true,
       "category": "Performance",
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.runbuddy.prod",
@@ -678,6 +668,7 @@
           "apkFileType": "APKS",
           "appIconColor": "#1B1B1B",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "8.63.0",
@@ -701,7 +692,6 @@
       "description": "Makes Firebase Performance's connection wrapper a pass-through (no perf telemetry) and reports installs as Play-installed regardless of the actual installer.",
       "default": true,
       "category": "Privacy",
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "net.omobio.dialogsc",
@@ -710,6 +700,7 @@
           "apkFileType": "APK",
           "appIconColor": "#F26522",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "18.7.0",
@@ -745,7 +736,6 @@
       "description": "Disables PairIP license verification, VM checks, and repeated background checks.",
       "default": false,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": null,
       "options": []
     },
@@ -754,9 +744,6 @@
       "description": "Unpins the react-native-ssl-pinning OkHttp client so HTTPS traffic can be intercepted, and trusts user-installed CAs (targetSdk 35). Normal TLS validation stays intact.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.omobio.etisalatone",
@@ -767,6 +754,7 @@
           "signatures": [
             "76700e2a20bf441efba368d36e1cfc186c2ef30053e1c5ecb3fec6e32233459d"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "4.4.1",
@@ -790,9 +778,6 @@
       "description": "Removes certificate pinning at both layers (OkHttp pin comparison and the platform network-security-config pin-set) and trusts user-installed CAs, so HTTPS traffic can be inspected with a MITM proxy. Normal TLS validation stays intact.",
       "default": true,
       "category": "Security",
-      "dependencies": [
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "net.omobio.dialogsc",
@@ -801,6 +786,7 @@
           "apkFileType": "APK",
           "appIconColor": "#F26522",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "18.7.0",
@@ -833,10 +819,9 @@
     },
     {
       "name": "Disable analytics components",
-      "description": "Disables Firebase AppMeasurement, the Sentry startup providers and the Facebook SDK auto-init in the manifest (they run before Application.onCreate) and adds the official Firebase analytics opt-out flags. Less cold-start work, no native analytics collection. Crash reporting through Sentry stops.",
+      "description": "Disables Firebase AppMeasurement and the Sentry startup providers in the manifest (they run before Application.onCreate), switches off Facebook automatic app-event logging and adds the official Firebase analytics opt-out flags. Less cold-start work, no native analytics collection. Crash reporting through Sentry stops.",
       "default": true,
       "category": "Privacy",
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.runbuddy.prod",
@@ -845,6 +830,7 @@
           "apkFileType": "APKS",
           "appIconColor": "#1B1B1B",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "8.63.0",
@@ -868,7 +854,6 @@
       "description": "Forces the RootBeer library's detection methods to report a non-rooted device, for apps that use it to refuse to run. Only affects RootBeer; app-specific root checks are not covered.",
       "default": false,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": null,
       "options": []
     },
@@ -877,7 +862,6 @@
       "description": "Stops Hutch from refusing to run on rooted, adb-enabled, developer-options or emulator devices. The device-integrity probes (jail-monkey + react-native-device-info) all answer \"clean\".",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.omobio.etisalatone",
@@ -888,6 +872,7 @@
           "signatures": [
             "76700e2a20bf441efba368d36e1cfc186c2ef30053e1c5ecb3fec6e32233459d"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "4.4.1",
@@ -911,7 +896,6 @@
       "description": "Stops MyDialog from exiting itself on root/debug/emulator/adb detection and on Play Integrity failure. Signature verification is reported clean so patched builds pass.",
       "default": true,
       "category": "Security",
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "net.omobio.dialogsc",
@@ -920,6 +904,7 @@
           "apkFileType": "APK",
           "appIconColor": "#F26522",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "18.7.0",
@@ -952,10 +937,9 @@
     },
     {
       "name": "Disable startup trackers",
-      "description": "Stops Embrace (APM), Intercom (support chat), Iterable (marketing messaging), AppsFlyer (attribution), Mixpanel (analytics) and the Sentry native bridge from initialising. They all hook app startup; disabling them shortens cold start and stops their background collection. Marketing push through Iterable and Sentry crash reporting stop working.",
+      "description": "Stops Embrace (APM), Iterable (marketing messaging), AppsFlyer (attribution), Mixpanel (analytics) and the Sentry native bridge from initialising. They all hook app startup; disabling them shortens cold start and stops their background collection. Marketing push through Iterable and Sentry crash reporting stop working. Intercom is left alone so the Support tab keeps working.",
       "default": true,
       "category": "Privacy",
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.runbuddy.prod",
@@ -964,6 +948,7 @@
           "apkFileType": "APKS",
           "appIconColor": "#1B1B1B",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "8.63.0",
@@ -987,7 +972,6 @@
       "description": "Disables the AppsFlyer install-referrer receiver/provider and any Google measurement component, turns Crashlytics and Firebase/Google-Analytics collection off, and removes the install-referrer permission. FCM push is kept.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.glassdoor.app",
@@ -998,6 +982,7 @@
           "signatures": [
             "417fbc259ee23a858641efaed3229cdca31cd9b514086c91fbe041b5c15fa952"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "13.16.0",
@@ -1033,7 +1018,6 @@
       "description": "Disables Adobe's extension-discovery service and messaging activities and sets the Firebase Analytics collection opt-outs.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.nike.plusgps",
@@ -1044,6 +1028,7 @@
           "signatures": [
             "25512576dacc619bd925d1ea05a3e140311d31b0b853183abe1d9da8fd3f240f"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "4.80.0",
@@ -1079,7 +1064,6 @@
       "description": "Disables Heap's two auto-init ContentProviders (behavioural session recording) and sets the Firebase analytics collection opt-outs. FCM push and remote config are kept.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.pluralsight",
@@ -1090,6 +1074,7 @@
           "signatures": [
             "8f7fc4fb327d54d6669dad0715f792fded4d353ffc6055b9750524b76ae31bcf"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "2026.11.05",
@@ -1113,7 +1098,6 @@
       "description": "Disables Google Analytics for Firebase collection (the app's only third-party analytics) and removes the advertising-ID permissions. Push notifications keep working.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.omobio.etisalatone",
@@ -1124,6 +1108,7 @@
           "signatures": [
             "76700e2a20bf441efba368d36e1cfc186c2ef30053e1c5ecb3fec6e32233459d"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "4.4.1",
@@ -1147,7 +1132,6 @@
       "description": "Disables AppsFlyer/Facebook/Google measurement components, switches Facebook app events and Firebase/Crashlytics/Google-Analytics collection off, and removes the install-referrer permission. Push notifications are kept.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "jooble.org",
@@ -1158,6 +1142,7 @@
           "signatures": [
             "b04f1f3ee9399ec2a19a4d5dfe2d9bfe708726d1a0ad20ab3dd8464d0d66fd5f"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "1.49.0",
@@ -1193,7 +1178,6 @@
       "description": "Disables Google Analytics for Firebase measurement and switches off Firebase Analytics / Advertising-ID data collection via the official opt-out flags.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.pryshedko.mtisland",
@@ -1204,6 +1188,7 @@
           "signatures": [
             "63e05db5ac02a4147a134b5209edca396cce8c46a9edb09b3173d3d5c821341e"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "17.3",
@@ -1224,7 +1209,6 @@
       "description": "Disables Google Analytics measurement and Facebook SDK auto-init, and turns off Firebase Analytics/AdID data collection via their official opt-out flags.",
       "default": true,
       "category": "Privacy",
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "net.omobio.dialogsc",
@@ -1233,6 +1217,7 @@
           "apkFileType": "APK",
           "appIconColor": "#F26522",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "18.7.0",
@@ -1268,7 +1253,6 @@
       "description": "Disables Adobe (Omniture) analytics by stopping the Adobe Experience Platform extension registration, so no tracking payload is built or sent.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.nike.plusgps",
@@ -1279,6 +1263,7 @@
           "signatures": [
             "25512576dacc619bd925d1ea05a3e140311d31b0b853183abe1d9da8fd3f240f"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "4.80.0",
@@ -1314,7 +1299,6 @@
       "description": "Disables Google Analytics measurement and Yandex AppMetrica telemetry, and turns off Crashlytics/Analytics data collection via their official opt-out flags.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "pdb.app",
@@ -1323,6 +1307,7 @@
           "apkFileType": "APK",
           "appIconColor": "#6C5CE7",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "2.135.1",
@@ -1346,7 +1331,6 @@
       "description": "No-ops Pluralsight's own Firebase Analytics event sink (pa1.a), so no usage event and no analytics user-id is sent. SDK components are disabled by 'Disable tracker components'. Mux video analytics is deliberately left alone (see the docs): it is reachable only through suspend wrappers.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.pluralsight",
@@ -1357,6 +1341,7 @@
           "signatures": [
             "8f7fc4fb327d54d6669dad0715f792fded4d353ffc6055b9750524b76ae31bcf"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "2026.11.05",
@@ -1380,7 +1365,6 @@
       "description": "Adds the official analytics/Crashlytics collection opt-out flags, disables any Google measurement component and removes the install-referrer permission. Shima+ itself ships no telemetry SDK.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.piyush.island",
@@ -1391,6 +1375,7 @@
           "signatures": [
             "eebb863d29141f9157d3c50b47d05d1eb8a734d0c46781b9e3d015b71b751d1d"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "0.5.1",
@@ -1414,7 +1399,6 @@
       "description": "No-ops the crash-reporting (Sentry), attribution (Singular), the app-owned analytics event sink and the Crashlytics user-identity custom keys, so no crash report, install-attribution or usage event is sent and no username or membership flag is attached to crash reports. Firebase push and install-ID are left intact.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.skillshare.Skillshare",
@@ -1425,6 +1409,7 @@
           "signatures": [
             "da27959206fe1efefc8cbeb8922f6ff3a88f615135e663afef9fdfd82b83aaf4"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "5.4.81",
@@ -1448,7 +1433,6 @@
       "description": "Extends Nike Run Club's dark theme to the View-based screens (top bar, toolbars, settings shell) by pointing the light theme alias at Nike's own shipped dark theme. Pairs with 'Enable dark mode', which covers the Compose surface.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.nike.plusgps",
@@ -1459,6 +1443,7 @@
           "signatures": [
             "25512576dacc619bd925d1ea05a3e140311d31b0b853183abe1d9da8fd3f240f"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "4.80.0",
@@ -1494,7 +1479,6 @@
       "description": "Turns on Nike Run Club's built-in dark theme by forcing the DefaultDesignManager colour-mode gate, so the Compose UI renders dark.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.nike.plusgps",
@@ -1505,6 +1489,7 @@
           "signatures": [
             "25512576dacc619bd925d1ea05a3e140311d31b0b853183abe1d9da8fd3f240f"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "4.80.0",
@@ -1540,7 +1525,6 @@
       "description": "Registers the Extra Settings activity and bundles its resources so the custom settings menu integrates into the Strava UI; also applies the accent color.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.strava",
@@ -1549,6 +1533,7 @@
           "apkFileType": "APKS",
           "appIconColor": "#FC4C02",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "486.9",
@@ -1640,9 +1625,6 @@
       "description": "Adds a dedicated 'Extra Settings' menu at the top of the app Settings to toggle patch features on or off — theme mode switching, patch toggles and patch info. Accent color is a build-time option.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.strava",
@@ -1651,6 +1633,95 @@
           "apkFileType": "APKS",
           "appIconColor": "#FC4C02",
           "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "486.9",
+              "versionCodes": {
+                "ARM64_V8A": 12400193,
+                "ARMEABI_V7A": 12400193,
+                "X86_64": 12400193,
+                "X86": 12400193
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "486.11",
+              "versionCodes": {
+                "ARM64_V8A": 12400195,
+                "ARMEABI_V7A": 12400195,
+                "X86_64": 12400195,
+                "X86": 12400195
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "490.15",
+              "versionCodes": {
+                "ARM64_V8A": 12400619,
+                "ARMEABI_V7A": 12400619,
+                "X86_64": 12400619,
+                "X86": 12400619
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Extract native libraries (emulator support)",
+      "description": "Flips android:extractNativeLibs to true so the ARM-only libraries are unpacked to disk. Required to run Runna on x86_64 emulators with ARM translation (otherwise it dies at React startup with 'couldn't find DSO to load: libreactnative.so'). On real devices it only costs disk space.",
+      "default": false,
+      "category": "Misc",
+      "compatiblePackages": [
+        {
+          "packageName": "com.runbuddy.prod",
+          "name": "Runna",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#1B1B1B",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.63.0",
+              "versionCodes": {
+                "ARM64_V8A": 2090,
+                "ARMEABI_V7A": 2090,
+                "X86_64": 2090,
+                "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Extract native libraries (emulator support)",
+      "description": "Flips android:extractNativeLibs to true so the ARM-only libraries are unpacked to disk. Required to run Strava on x86_64 emulators with ARM translation (otherwise it dies at startup with 'couldn't find DSO to load'). On real devices it only costs disk space.",
+      "default": false,
+      "category": "Misc",
+      "compatiblePackages": [
+        {
+          "packageName": "com.strava",
+          "name": "Strava",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#FC4C02",
+          "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "486.9",
@@ -1698,9 +1769,6 @@
       "description": "Fixes Firebase services (push notifications, Remote Config, Firebase Auth) that break after Morphe re-signs the app with a different certificate.\n\nApply with Original app certificate patch — no other config needed.",
       "default": false,
       "category": null,
-      "dependencies": [
-        "RawResourcePatch"
-      ],
       "compatiblePackages": null,
       "options": []
     },
@@ -1709,7 +1777,6 @@
       "description": "Replaces the IMSI lookup with the public getSimOperator() call so the pre-login flow passes on Android 11+ where re-signed builds lost carrier privileges ('App Error: NO IMSI'). Falls back to Dialog's 41305 on SIM-less devices.",
       "default": true,
       "category": "Compatibility",
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "net.omobio.dialogsc",
@@ -1718,6 +1785,7 @@
           "apkFileType": "APK",
           "appIconColor": "#F26522",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "18.7.0",
@@ -1753,7 +1821,6 @@
       "description": "Gives the default launcher icon a real foreground. The base APK ships an adaptive icon with a null foreground (the visible icon normally comes from a theme alias enabled at runtime).",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "pdb.app",
@@ -1762,6 +1829,7 @@
           "apkFileType": "APK",
           "appIconColor": "#6C5CE7",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "2.135.1",
@@ -1785,7 +1853,6 @@
       "description": "Points the launcher activity at the AppCompat @style/AppTheme instead of the splash theme, whose runtime theme-swap lives in the removed PairIP VM.",
       "default": false,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.glassdoor.app",
@@ -1796,6 +1863,7 @@
           "signatures": [
             "417fbc259ee23a858641efaed3229cdca31cd9b514086c91fbe041b5c15fa952"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "13.16.0",
@@ -1831,7 +1899,6 @@
       "description": "Adds a draggable quick-actions bubble to the main screen (profile IDs / receipts / pause toggles, copy your profile id, open Pdb Extras). Toggle: Pdb Extras → Quick → 'Show floating power button'.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "pdb.app",
@@ -1840,6 +1907,7 @@
           "apkFileType": "APK",
           "appIconColor": "#6C5CE7",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "2.135.1",
@@ -1863,10 +1931,6 @@
       "description": "Routes Google Play Services calls through MicroG instead of real GPS.\n\nWorks for: Google apps (YouTube, Maps, News, Photos) and third-party apps using classic Google Sign-In (Android 13 and below).\n\nDoes not work for: Android 14+ Credential Manager sign-in (most modern third-party apps), Play Integrity / SafetyNet checks, or apps with custom auth.\n\nRequires MicroG RE installed. Apply with Original app certificate patch.",
       "default": false,
       "category": null,
-      "dependencies": [
-        "RawResourcePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": null,
       "options": [
         {
@@ -1911,7 +1975,6 @@
       "description": "Routes RN network traffic through 127.0.0.1:8080 on the device (adb reverse tunnel to mitmproxy). Off by default; needs the tunnel and a trusted CA.",
       "default": false,
       "category": "Utility",
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "net.omobio.dialogsc",
@@ -1920,6 +1983,7 @@
           "apkFileType": "APK",
           "appIconColor": "#F26522",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "18.7.0",
@@ -1974,7 +2038,6 @@
       "description": "Silences the Facebook SDK's remaining phone-home: app-event uploads (/activities, /app) and the SDK config fetch (mobile_sdk_gk). The SDK class init stays alive (required by RN); only transmission dies.",
       "default": true,
       "category": "Privacy",
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "net.omobio.dialogsc",
@@ -1983,6 +2046,7 @@
           "apkFileType": "APK",
           "appIconColor": "#F26522",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "18.7.0",
@@ -2018,7 +2082,6 @@
       "description": "Forces the client-side Pro entitlement (custom colors, card/anim controls, full-size player, app search, widgets, gestures). Material Capsule's premium is a local flag derived from a Play purchase query and stored AES-encrypted on-device — it is NOT server-re-validated, so the whole set opens. No purchase is fabricated; real purchases and restore still work.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.pryshedko.mtisland",
@@ -2029,6 +2092,7 @@
           "signatures": [
             "63e05db5ac02a4147a134b5209edca396cce8c46a9edb09b3173d3d5c821341e"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "17.3",
@@ -2049,7 +2113,6 @@
       "description": "Forces the app's client-side pro flag (isProUser → true) and the local ProStatus model: premium-badge UI, client-gated perks (unlimited rewinds, hide online, extra IRL slots) and pro-only screens open. Honestly: features the SERVER re-validates (premium Soul filters, coins, boosts, some AI limits) still refuse — that is a backend check no client patch can lift.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "pdb.app",
@@ -2058,6 +2121,7 @@
           "apkFileType": "APK",
           "appIconColor": "#6C5CE7",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "2.135.1",
@@ -2081,7 +2145,6 @@
       "description": "Nike Run Club's libnike-obfuscator.so refuses to decrypt its client configuration when the APK is not signed with Nike's key, which breaks the OIDC login (accounts.nike.com answers HTTP 500). This patch forces the library's access gate to allow the transform in every ABI, so the OIDC client id decrypts correctly on re-signed builds.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.nike.plusgps",
@@ -2092,6 +2155,7 @@
           "signatures": [
             "25512576dacc619bd925d1ea05a3e140311d31b0b853183abe1d9da8fd3f240f"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "4.80.0",
@@ -2127,7 +2191,6 @@
       "description": "Lifts Pdb's client-side cap of 3 profile-visitor views per hour (the 'slow down' sheet). Toggle: Pdb Extras → Limits → 'No profile-visitor limit'. The bytecode ships always-on and is inert until the switch is on.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "pdb.app",
@@ -2136,6 +2199,7 @@
           "apkFileType": "APK",
           "appIconColor": "#6C5CE7",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "2.135.1",
@@ -2159,7 +2223,6 @@
       "description": "Trusts user-installed certificate authorities and disables declarative pin-set enforcement, so a debugging proxy can intercept HTTPS traffic. Covers network-security-config pinning only; in-code pinning (e.g. OkHttp CertificatePinner) needs its own patch. Normal TLS validation is otherwise unchanged.",
       "default": false,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": null,
       "options": []
     },
@@ -2168,9 +2231,6 @@
       "description": "Adds a single Pdb Extras entry to the top of Pdb's Settings screen.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "pdb.app",
@@ -2179,6 +2239,7 @@
           "apkFileType": "APK",
           "appIconColor": "#6C5CE7",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "2.135.1",
@@ -2202,7 +2263,6 @@
       "description": "Adds the Pdb Extras entry to the Settings screen and registers the extension components.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "pdb.app",
@@ -2211,6 +2271,7 @@
           "apkFileType": "APK",
           "appIconColor": "#6C5CE7",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "2.135.1",
@@ -2234,7 +2295,6 @@
       "description": "Automatically reads the signing certificate from the APK you are patching — no original app installed or file provided needed. Only fill the options below if you are patching an APK that was already re-signed (e.g. a previously patched build): in that case point to the original APK file, or enter the certificate manually.",
       "default": false,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": null,
       "options": [
         {
@@ -2280,7 +2340,6 @@
       "description": "Copies the bundled MMKV library to a fresh file name so a stale copy from another ABI can never be loaded (fixes emulator crashes; no effect on a clean device).",
       "default": false,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "pdb.app",
@@ -2289,6 +2348,7 @@
           "apkFileType": "APK",
           "appIconColor": "#6C5CE7",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "2.135.1",
@@ -2312,7 +2372,6 @@
       "description": "Removes the server-driven AI overlay FAB from every screen and surfaces the Morphe patch version on the side-menu footer (\"ID ⚡<version>\" next to the device id).",
       "default": true,
       "category": "Ads",
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "net.omobio.dialogsc",
@@ -2321,6 +2380,7 @@
           "apkFileType": "APK",
           "appIconColor": "#F26522",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "18.7.0",
@@ -2356,7 +2416,6 @@
       "description": "Strips the leftover expo-development-client deep links (staging/dev/prod schemes) from the production app, so it no longer advertises itself as an Expo development client.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.runbuddy.prod",
@@ -2365,6 +2424,7 @@
           "apkFileType": "APKS",
           "appIconColor": "#1B1B1B",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "8.63.0",
@@ -2388,7 +2448,6 @@
       "description": "Removes the advertising-ID, ad-services and install-referrer permissions (and disables any ad-SDK init provider). Glassdoor ships no third-party ad SDK.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.glassdoor.app",
@@ -2399,6 +2458,7 @@
           "signatures": [
             "417fbc259ee23a858641efaed3229cdca31cd9b514086c91fbe041b5c15fa952"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "13.16.0",
@@ -2434,7 +2494,6 @@
       "description": "Blocks Hutch's server-driven ads (the home banner carousel and the popup banner) by breaking their API routes in the Hermes bundle, so ad data is never fetched and the ad components render nothing. Hutch bundles no ad SDK; this covers the app's own ad delivery.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.omobio.etisalatone",
@@ -2445,6 +2504,7 @@
           "signatures": [
             "76700e2a20bf441efba368d36e1cfc186c2ef30053e1c5ecb3fec6e32233459d"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "4.4.1",
@@ -2468,7 +2528,6 @@
       "description": "Stops Google Mobile Ads from initialising (removes the AdMob app id) and strips the advertising-ID, ad-services and install-referrer permissions. Ad slots in the Flutter UI cannot be removed, but they no longer fill.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "jooble.org",
@@ -2479,6 +2538,7 @@
           "signatures": [
             "b04f1f3ee9399ec2a19a4d5dfe2d9bfe708726d1a0ad20ab3dd8464d0d66fd5f"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "1.49.0",
@@ -2514,7 +2574,6 @@
       "description": "Material Capsule ships no ad SDK or ad placement; this additionally disables any ad-SDK auto-init provider and removes the advertising-ID / ad-services permissions so no advertising ID is exposed.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.pryshedko.mtisland",
@@ -2525,6 +2584,7 @@
           "signatures": [
             "63e05db5ac02a4147a134b5209edca396cce8c46a9edb09b3173d3d5c821341e"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "17.3",
@@ -2545,7 +2605,6 @@
       "description": "Nike Run Club ships no ad SDK or placement; this disables any ad-SDK auto-init provider and removes the advertising-ID / ad-services / referrer permissions so no advertising ID is exposed.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.nike.plusgps",
@@ -2556,6 +2615,7 @@
           "signatures": [
             "25512576dacc619bd925d1ea05a3e140311d31b0b853183abe1d9da8fd3f240f"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "4.80.0",
@@ -2591,7 +2651,6 @@
       "description": "Disables Pdb's ad SDKs (GMS, AppLovin, Vungle, Yandex, Pangle) and turns off in-app ad initialisation.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "pdb.app",
@@ -2600,6 +2659,7 @@
           "apkFileType": "APK",
           "appIconColor": "#6C5CE7",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "2.135.1",
@@ -2623,7 +2683,6 @@
       "description": "Shima+ ships no ad SDK or ad placement; this additionally disables any ad-SDK auto-init provider and removes the advertising-ID / ad-services / install-referrer permissions so no advertising ID is exposed.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.piyush.island",
@@ -2634,6 +2693,7 @@
           "signatures": [
             "eebb863d29141f9157d3c50b47d05d1eb8a734d0c46781b9e3d015b71b751d1d"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "0.5.1",
@@ -2657,7 +2717,6 @@
       "description": "Skillshare ships no ad SDK or ad placement; this additionally disables any ad-SDK auto-init provider and removes the advertising-ID / ad-services permissions so no advertising ID is exposed.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.skillshare.Skillshare",
@@ -2668,6 +2727,7 @@
           "signatures": [
             "da27959206fe1efefc8cbeb8922f6ff3a88f615135e663afef9fdfd82b83aaf4"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "5.4.81",
@@ -2691,7 +2751,6 @@
       "description": "We Love Deals ships no ad SDK, no ad placement and no advertising permission. This only disables any ad-SDK auto-init provider for future builds and removes the vestigial Play-licence permission.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.thina.welovedeals",
@@ -2702,6 +2761,7 @@
           "signatures": [
             "eb7eaf29abbe462c70dddc9e6ddead80a9ee53fbbbb32a0e02bd4c7c2836953a"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "1.2.0",
@@ -2725,7 +2785,6 @@
       "description": "Strips selected capability permissions (notifications, camera, microphone, media/storage, location, contacts, calendar, nearby devices, sensors, installed-apps visibility) from the app's manifest. Off by default — disabling a permission the app needs breaks the feature that uses it.",
       "default": false,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": null,
       "options": [
         {
@@ -2825,9 +2884,6 @@
       "description": "Blocks hidden background tracking: strips Sentry, Embrace, Facebook and Snowplow analytics, disables Firebase analytics, empties the advertising ID and suppresses the local analytics-event cache — better privacy and less background data. Push notifications keep working; the first-party Strava network sender remains active.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.strava",
@@ -2836,6 +2892,7 @@
           "apkFileType": "APKS",
           "appIconColor": "#FC4C02",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "486.9",
@@ -2883,7 +2940,6 @@
       "description": "Hides subscription banners, upgrade pop-ups, promo cards and feed clutter. Covers Strava's server-driven modular promos (matched by shape so new server types stay covered), the subscription bottom-sheet upsells and the dedicated upsell screens (Year in Sport 2026, Best Efforts Data Peek, Device Connect). Runtime toggles in Extra Settings; the Settings Subscriptions section is stripped.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.strava",
@@ -2892,6 +2948,7 @@
           "apkFileType": "APKS",
           "appIconColor": "#FC4C02",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "486.9",
@@ -2939,7 +2996,6 @@
       "description": "Appends the numeric profile id (#1234567) after every profile name — Soul cards, chat headers, lists. Toggle: Pdb Extras → 'Show profile IDs on names'. The bytecode ships always-on and is inert until the switch is enabled, so the toggle works without rebuilding.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "pdb.app",
@@ -2948,6 +3004,7 @@
           "apkFileType": "APK",
           "appIconColor": "#6C5CE7",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "2.135.1",
@@ -2971,7 +3028,6 @@
       "description": "Records every Soul profile you see or like into a local, on-device history (Pdb Extras / power button → 'Soul history'), so swipes survive the server's short feed window.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "pdb.app",
@@ -2980,6 +3036,7 @@
           "apkFileType": "APK",
           "appIconColor": "#6C5CE7",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "2.135.1",
@@ -3003,7 +3060,6 @@
       "description": "Reports Widevine L1 (hardware DRM) to apps that check DRM level locally.\n\nUseful for apps that refuse to play HD/4K content on L3 devices or after re-signing.\n\nDoes not bypass server-side DRM - Netflix, Disney+ and similar are not affected.",
       "default": false,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": null,
       "options": [
         {
@@ -3040,11 +3096,6 @@
       "description": "Makes the app think its signing certificate is unchanged after Morphe re-signs it.\n\nUseful when an app crashes or shows a tamper warning because it checks its own certificate.\n\nDoes not bypass Play Integrity / SafetyNet hardware attestation.\n\nApply with Original app certificate patch.",
       "default": false,
       "category": null,
-      "dependencies": [
-        "ResourcePatch",
-        "RawResourcePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": null,
       "options": [
         {
@@ -3063,7 +3114,6 @@
       "description": "Makes the app think it was installed from a specific store (default: Google Play).\n\nUseful when an app blocks features or shows errors because it detects it was not installed from the Play Store.\n\nOnly affects what the app itself sees - does not change the real system install record.",
       "default": false,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": null,
       "options": [
         {
@@ -3089,7 +3139,6 @@
       "description": "Makes NativeUtils.setAppToken() return the stock app's certificate hash instead of the patched build's, so the server-side device/app integrity verdict ('App Error: NO IMSI') is not tripped by the re-signed APK.",
       "default": true,
       "category": "Compatibility",
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "net.omobio.dialogsc",
@@ -3098,6 +3147,7 @@
           "apkFileType": "APK",
           "appIconColor": "#F26522",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "18.7.0",
@@ -3133,7 +3183,6 @@
       "description": "Reports an active `premium` entitlement to Runna's JavaScript layer, clears the backend's client-side plan lock flags and subscription status, unlocking premium screens, all plan weeks and the plan footer without a Play purchase.",
       "default": true,
       "category": "Premium",
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.runbuddy.prod",
@@ -3142,6 +3191,7 @@
           "apkFileType": "APKS",
           "appIconColor": "#1B1B1B",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "8.63.0",
@@ -3165,7 +3215,6 @@
       "description": "Unlocks paid Strava Subscriber features — training analysis, advanced stats and the subscriber surfaces — by spoofing the PAID subscription state with a far-future expiry. Also re-enables password login after OTP.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.strava",
@@ -3174,6 +3223,7 @@
           "apkFileType": "APKS",
           "appIconColor": "#FC4C02",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "486.9",
@@ -3221,7 +3271,6 @@
       "description": "Forces every \"pro_unlock\" entitlement check to true, unlocking the client-side Pro features without touching the signed purchase store.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.piyush.island",
@@ -3232,6 +3281,7 @@
           "signatures": [
             "eebb863d29141f9157d3c50b47d05d1eb8a734d0c46781b9e3d015b71b751d1d"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "0.5.1",
@@ -3265,7 +3315,6 @@
       "description": "Flips the server-sent feature flags showO2A/showO2AShop/showO2ABuy/showUber/showDeleteAccount to true in every API response before the JS sees it, revealing app screens the server hides.",
       "default": true,
       "category": "Utility",
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "net.omobio.dialogsc",
@@ -3274,6 +3323,7 @@
           "apkFileType": "APK",
           "appIconColor": "#F26522",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "18.7.0",
@@ -3309,7 +3359,6 @@
       "description": "Forces User.has_active_subscription to true in the Dart AOT snapshot (both JSON parse sites), the flag every premium gate branches on, and NOPs the redeem paywall's own branch (tbnz on the gate bool at 0x58eea0) so the redeem flow always runs. Vendor-issued redemption codes and anything the backend re-validates stay server-gated.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.thina.welovedeals",
@@ -3320,6 +3369,7 @@
           "signatures": [
             "eb7eaf29abbe462c70dddc9e6ddead80a9ee53fbbbb32a0e02bd4c7c2836953a"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "1.2.0",
@@ -3343,7 +3393,6 @@
       "description": "Forces the app's client-side entitlement flags (isMember → true, isLocked → false) so premium badges, paywall CTAs and locked-lesson chrome are gone and every lesson row is playable/downloadable in the UI. Honestly: the video stream itself is served by Skillshare's backend, so premium lessons may still fail to play — that is a server-side check.",
       "default": true,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.skillshare.Skillshare",
@@ -3354,6 +3403,7 @@
           "signatures": [
             "da27959206fe1efefc8cbeb8922f6ff3a88f615135e663afef9fdfd82b83aaf4"
           ],
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": "5.4.81",
@@ -3365,94 +3415,6 @@
               },
               "isExperimental": false,
               "minSdk": 21,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Extract native libraries (emulator support)",
-      "description": "Flips android:extractNativeLibs to true so the ARM-only libraries are unpacked to disk. Required to run Runna on x86_64 emulators with ARM translation (otherwise it dies at React startup with 'couldn't find DSO to load: libreactnative.so'). On real devices it only costs disk space.",
-      "default": false,
-      "category": "Misc",
-      "dependencies": [],
-      "compatiblePackages": [
-        {
-          "packageName": "com.runbuddy.prod",
-          "name": "Runna",
-          "description": null,
-          "apkFileType": "APKS",
-          "appIconColor": "#1B1B1B",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "8.63.0",
-              "versionCodes": {
-                "ARM64_V8A": 2090,
-                "ARMEABI_V7A": 2090,
-                "X86_64": 2090,
-                "X86": 2090
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Extract native libraries (emulator support)",
-      "description": "Flips android:extractNativeLibs to true so the ARM-only libraries are unpacked to disk. Required to run Strava on x86_64 emulators with ARM translation (otherwise it dies at startup with 'couldn't find DSO to load'). On real devices it only costs disk space.",
-      "default": false,
-      "category": "Misc",
-      "dependencies": [],
-      "compatiblePackages": [
-        {
-          "packageName": "com.strava",
-          "name": "Strava",
-          "description": null,
-          "apkFileType": "APKS",
-          "appIconColor": "#FC4C02",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "486.9",
-              "versionCodes": {
-                "ARM64_V8A": 12400193,
-                "ARMEABI_V7A": 12400193,
-                "X86_64": 12400193,
-                "X86": 12400193
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "486.11",
-              "versionCodes": {
-                "ARM64_V8A": 12400195,
-                "ARMEABI_V7A": 12400195,
-                "X86_64": 12400195,
-                "X86": 12400195
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "490.15",
-              "versionCodes": {
-                "ARM64_V8A": 12400619,
-                "ARMEABI_V7A": 12400619,
-                "X86_64": 12400619,
-                "X86": 12400619
-              },
-              "isExperimental": false,
-              "minSdk": null,
               "description": null
             }
           ]
