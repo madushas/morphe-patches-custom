@@ -1,13 +1,13 @@
 package app.template.patches.runna.trackers
 
-import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.template.patches.runna.RunnaKeys
 import app.template.patches.runna.settings.RUNNA_HOOKS
-import app.template.patches.runna.settings.insertBooleanGate
 import app.template.patches.runna.settings.markRunnaStatus
+import app.template.patches.runna.settings.promiseRegister
 import app.template.patches.runna.settings.runnaSettingsPatch
+import app.template.patches.runna.settings.wrapWithGate
 import app.template.patches.runna.shared.Constants.COMPATIBILITY_RUNNA
 
 /**
@@ -17,7 +17,8 @@ import app.template.patches.runna.shared.Constants.COMPATIBILITY_RUNNA
  * `logScreenView` is observable in logcat on 9.0.0. Firebase Messaging classes are
  * separate and stay untouched, so push keeps working.
  *
- * Each method resolves its promise with null and returns while the switch is on.
+ * Each method is wrapped (original renamed, never modified) and resolves its
+ * promise with null while the switch is on.
  */
 private const val CLASS_NAME =
     "Lio/invertase/firebase/analytics/ReactNativeFirebaseAnalyticsModule;"
@@ -54,23 +55,13 @@ val disableFirebaseAnalyticsPatch = bytecodePatch(
     execute {
         val cls = mutableClassDefBy(CLASS_NAME)
         for ((name, params) in PROMISE_METHODS) {
-            val method = cls.methods.singleOrNull {
-                it.name == name && it.parameterTypes == params
-            } ?: throw PatchException(
-                "Firebase analytics bridge: $name(${params.size} params) moved — re-audit.",
-            )
-            // Instance methods: p0 is the receiver, so the Promise sits at pN where
-            // N = parameter count. (p1 would be the first real parameter.)
-            val promise = "p${params.size}"
+            val promise = promiseRegister(params)
             val returnBlock = """
-                const/4 v0, 0x0
-                invoke-interface {$promise}, Lcom/facebook/react/bridge/Promise;->resolve(Ljava/lang/Object;)V
+                const/4 v1, 0x0
+                invoke-interface {$promise, v1}, Lcom/facebook/react/bridge/Promise;->resolve(Ljava/lang/Object;)V
                 return-void
                 """.trimIndent()
-            method.insertBooleanGate(
-                "$RUNNA_HOOKS->disableFirebaseAnalytics()Z",
-                returnBlock,
-            )
+            cls.wrapWithGate(name, params, "$RUNNA_HOOKS->disableFirebaseAnalytics()Z", returnBlock)
         }
         markRunnaStatus(RunnaKeys.FIREBASE_ANALYTICS)
     }
