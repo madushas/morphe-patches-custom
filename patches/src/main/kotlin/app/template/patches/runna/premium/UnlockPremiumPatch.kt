@@ -23,7 +23,7 @@ private const val PREMIUM_PRODUCT = "runna_annual_2w"
  * Patcher instruction objects expose registers in the method's full frame, while
  * textual smali distinguishes local (`v`) registers from parameter (`p`) registers.
  */
-private fun smaliRegisterName(method: Method, index: Int): String {
+internal fun smaliRegisterName(method: Method, index: Int): String {
     val parameterCount = method.parameterTypes.size +
         if (AccessFlags.STATIC.isSet(method.accessFlags)) 0 else 1
     val firstParameter = method.implementation!!.registerCount - parameterCount
@@ -45,8 +45,9 @@ private fun smaliRegisterName(method: Method, index: Int): String {
  * bridge is fed from that cache, so no request to the RevenueCat API is involved.
  * The backend still reports a non-paying `userProfile.subscriptionStatus`, but it
  * ships the full plan payload and only marks the weeks with a client-side
- * `lockedV3` flag. A second hook rewrites that flag in the GraphQL response, so the
- * plan weeks open without a purchase.
+ * `lockedV3` flag. A second hook rewrites those fields in plan-shaped GraphQL
+ * responses only (scoped by the `lockedV3` marker), so the plan weeks open
+ * without a purchase while every other response passes through untouched.
  *
  * Deliberately not patched: `CustomerInfo.getActiveSubscriptions()`. Runna's
  * subscription management screen reads it; spoofing it would misreport the
@@ -201,6 +202,13 @@ val unlockPremiumPatch = bytecodePatch(
          * `ExpoFetchModule` text callback, which decodes the collected body bytes as
          * UTF-8 and resolves the JS promise with the resulting string. Rewriting that
          * string flips both lock fields before Apollo parses the JSON.
+         *
+         * The rewrite is scoped with a `lockedV3` marker check (the field only ever
+         * appears in plan-shaped GraphQL payloads): account, billing, restore and
+         * remote-config responses pass through byte-identical. Rewriting every
+         * response — the 8.63.0 behaviour — misreports account state on non-plan
+         * screens and is the prime suspect for the reported screen freezes. This
+         * implements the correction recorded in docs/runna.md.
          */
         val textCallback = ExpoFetchTextResponseFingerprint.method
         val decodeIndex = textCallback.implementation!!.instructions.indexOfFirst { instruction ->
@@ -233,6 +241,11 @@ val unlockPremiumPatch = bytecodePatch(
         textCallback.addInstructions(
             decodeIndex + 1,
             """
+                const-string $scratchA, "\"lockedV3\""
+                invoke-virtual {$body, $scratchA}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+                move-result $scratchB
+                if-eqz $scratchB, :morphe_premium_skip
+
                 const-string $scratchA, "\"isLocked\":true"
                 const-string $scratchB, "\"isLocked\":false"
                 invoke-virtual {$body, $scratchA, $scratchB}, Ljava/lang/String;->replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
@@ -249,6 +262,8 @@ val unlockPremiumPatch = bytecodePatch(
                 const-string $scratchB, "\"subscriptionStatusV2\":\"PREMIUM\""
                 invoke-virtual {$body, $scratchA, $scratchB}, Ljava/lang/String;->replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
                 move-result-object $body
+
+                :morphe_premium_skip
             """,
         )
     }
