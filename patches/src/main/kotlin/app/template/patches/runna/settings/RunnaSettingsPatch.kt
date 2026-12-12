@@ -83,24 +83,11 @@ val runnaSettingsPatch = patch(
 internal fun applySettingsManifest(doc: Document) {
     val application = doc.getElementsByTagName("application").item(0) as Element
 
+    // Non-exported: the only entry is the profile-page row inside the app (no
+    // launcher alias — the user declined the extra home-screen icon).
     val activity = doc.createElement("activity")
     activity.setAttribute("android:name", SETTINGS_ACTIVITY)
     activity.setAttribute("android:label", "Morphe settings")
     activity.setAttribute("android:exported", "false")
     application.appendChild(activity)
-
-    val alias = doc.createElement("activity-alias")
-    alias.setAttribute("android:name", "$SETTINGS_ACTIVITY.Launcher")
-    alias.setAttribute("android:targetActivity", SETTINGS_ACTIVITY)
-    alias.setAttribute("android:label", "Morphe settings")
-    alias.setAttribute("android:exported", "true")
-    val filter = doc.createElement("intent-filter")
-    val action = doc.createElement("action")
-    action.setAttribute("android:name", "android.intent.action.MAIN")
-    filter.appendChild(action)
-    val category = doc.createElement("category")
-    category.setAttribute("android:name", "android.intent.category.LAUNCHER")
-    filter.appendChild(category)
-    alias.appendChild(filter)
-    application.appendChild(alias)
 }
