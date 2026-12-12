@@ -4,6 +4,7 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.template.patches.runna.RunnaKeys
+import app.template.patches.runna.shared.Constants.COMPATIBILITY_RUNNA
 import app.template.patches.runna.settings.RUNNA_HOOKS
 import app.template.patches.runna.settings.markRunnaStatus
 import app.template.patches.runna.settings.runnaSettingsPatch
