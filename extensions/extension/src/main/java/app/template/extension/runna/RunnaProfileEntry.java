@@ -99,10 +99,11 @@ public final class RunnaProfileEntry {
 
     /**
      * Screen-space bottom coordinate of the first TextView carrying the exact text,
-     * or null. Depth-limited: the RN hierarchy is wide, not deep.
+     * or null. The RN hierarchy nests deeply (each JS view is a native view), so the
+     * depth bound is generous; the walk is throttled by the caller.
      */
     private static int[] findTextBottom(ViewGroup root, String text, int depth) {
-        if (depth > 24) return null;
+        if (depth > 64) return null;
         for (int i = 0; i < root.getChildCount(); i++) {
             View child = root.getChildAt(i);
             if (child instanceof TextView) {
