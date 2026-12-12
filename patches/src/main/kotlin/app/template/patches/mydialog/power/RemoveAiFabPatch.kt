@@ -3,6 +3,7 @@ package app.template.patches.mydialog.power
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.rawResourcePatch
 import app.template.patches.shared.Constants.MYDIALOG_COMPATIBILITY
+import app.template.patches.shared.Constants.MYDIALOG_COMPATIBILITY_PROD
 import java.io.FileNotFoundException
 import java.security.MessageDigest
 
@@ -40,7 +41,7 @@ val myDialogRemoveAiFabPatch = rawResourcePatch(
     default = true,
 ) {
     category("Ads")
-    compatibleWith(MYDIALOG_COMPATIBILITY)
+    compatibleWith(MYDIALOG_COMPATIBILITY, MYDIALOG_COMPATIBILITY_PROD)
 
     execute {
         val file = get(BUNDLE, true)

@@ -24,7 +24,7 @@ and the app notes say so plainly instead of pretending otherwise.
 
 <!-- PATCHES_START -->
 
-> **[v0.7.4](https://github.com/madushas/morphe-patches-custom/releases/tag/v0.7.4)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;83 patches total
+> **[v0.7.5](https://github.com/madushas/morphe-patches-custom/releases/tag/v0.7.5)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;85 patches total
 
 <details>
 <summary>📦 Glassdoor&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
@@ -190,7 +190,7 @@ and the app notes say so plainly instead of pretending otherwise.
 </details>
 
 <details>
-<summary>📦 Runna&nbsp;&nbsp;•&nbsp;&nbsp;4 patches</summary>
+<summary>📦 Runna&nbsp;&nbsp;•&nbsp;&nbsp;6 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -200,9 +200,11 @@ and the app notes say so plainly instead of pretending otherwise.
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
+| [Custom app name](#custom-app-name) | Renames the Runna app on your home screen (Settings > Apps) to the value of the runnaAppName option. Leave the option empty to keep the original name. | • Custom launcher name |
 | [Disable Expo OTA updates](#disable-expo-ota-updates) | Stops the app from downloading a production JavaScript bundle over the embedded one on every launch. Required by bundle patches so a later Expo update cannot replace the patched JavaScript, and removes a network round trip from each cold start. |  |
-| [Disable analytics components](#disable-analytics-components) | Disables Firebase AppMeasurement and the Sentry startup providers in the manifest (they run before Application.onCreate) and adds the official Firebase analytics opt-out flags. Less cold-start work, no native analytics collection. Crash reporting through Sentry stops. |  |
-| [Disable startup trackers](#disable-startup-trackers) | Stops Embrace (APM), Intercom (support chat), Iterable (marketing messaging) and the Sentry native bridge from initialising. All four hook app startup; disabling them shortens cold start and stops their background collection. Marketing push through Iterable and Sentry crash reporting stop working. |  |
+| [Disable analytics components](#disable-analytics-components) | Disables Firebase AppMeasurement, the Sentry startup providers and the Facebook SDK auto-init in the manifest (they run before Application.onCreate) and adds the official Firebase analytics opt-out flags. Less cold-start work, no native analytics collection. Crash reporting through Sentry stops. |  |
+| [Disable startup trackers](#disable-startup-trackers) | Stops Embrace (APM), Intercom (support chat), Iterable (marketing messaging), AppsFlyer (attribution), Mixpanel (analytics) and the Sentry native bridge from initialising. They all hook app startup; disabling them shortens cold start and stops their background collection. Marketing push through Iterable and Sentry crash reporting stop working. |  |
+| [Remove Expo dev tools](#remove-expo-dev-tools) | Strips the leftover expo-development-client deep links (staging/dev/prod schemes) from the production app, so it no longer advertises itself as an Expo development client. |  |
 | [Unlock Premium](#unlock-premium) | Reports an active `premium` entitlement to Runna's JavaScript layer, clears the backend's client-side plan lock flags and subscription status, unlocking premium screens, all plan weeks and the plan footer without a Play purchase. |  |
 
 </details>
@@ -258,7 +260,7 @@ and the app notes say so plainly instead of pretending otherwise.
 | [Custom app name](#custom-app-name) | Renames the Strava app on your home screen (Settings > Apps) to the value of the stravaAppName option. Leave the option empty to keep the original name. | • Custom launcher name |
 | [Extra settings resources](#extra-settings-resources) | Registers the Extra Settings activity and bundles its resources so the custom settings menu integrates into the Strava UI; also applies the accent color. | • Accent color<br>• Export SuperUser debug console<br>• Unlock share overlay designs |
 | [Extra settings screen](#extra-settings-screen) | Adds a dedicated 'Extra Settings' menu at the top of the app Settings to toggle patch features on or off — theme mode switching, patch toggles and patch info. Accent color is a build-time option. |  |
-| [Remove telemetry](#remove-telemetry) | Blocks hidden background tracking: strips Sentry, Embrace and Facebook analytics, disables Firebase analytics, empties the advertising ID and suppresses the local analytics-event cache — better privacy and less background data. Push notifications keep working; the first-party Strava network sender remains active. |  |
+| [Remove telemetry](#remove-telemetry) | Blocks hidden background tracking: strips Sentry, Embrace, Facebook and Snowplow analytics, disables Firebase analytics, empties the advertising ID and suppresses the local analytics-event cache — better privacy and less background data. Push notifications keep working; the first-party Strava network sender remains active. |  |
 | [Remove upsells & promos](#remove-upsells---promos) | Hides subscription banners, upgrade pop-ups, promo cards and feed clutter. Covers Strava's server-driven modular promos (matched by shape so new server types stay covered), the subscription bottom-sheet upsells and the dedicated upsell screens (Year in Sport 2026, Best Efforts Data Peek, Device Connect). Runtime toggles in Extra Settings; the Settings Subscriptions section is stripped. |  |
 | [Unlock Premium](#unlock-premium) | Unlocks paid Strava Subscriber features — training analysis, advanced stats and the subscriber surfaces — by spoofing the PAID subscription state with a far-future expiry. Also re-enables password login after OTP. |  |
 

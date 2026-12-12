@@ -78,9 +78,7 @@ internal fun MutableClass.wrapWithGate(
         ImmutableMethodImplementation(total, emptyList(), emptyList(), emptyList()),
     ).toMutable()
 
-    wrapper.addInstructions(
-        0,
-        """
+    val gateText = """
         invoke-static {}, $hook
         move-result v0
         if-eqz v0, :morphe_gate_orig
@@ -88,8 +86,12 @@ internal fun MutableClass.wrapWithGate(
         :morphe_gate_orig
         $delegateOpcode {p0 .. $lastParam}, ${orig.definingClass}->$renamed(${parameterTypes.joinToString("")})${orig.returnType}
         $defaultReturn
-        """.trimIndent(),
-    )
+        """.trimIndent()
+    if (System.getenv("MORPHE_DEBUG_GATES") != null) {
+        println("=== gate text for $methodName (registers $total, lastParam $lastParam) ===")
+        gateText.lines().forEachIndexed { index, line -> println(String.format("%3d: %s", index + 1, line)) }
+    }
+    wrapper.addInstructions(0, gateText)
     methods.add(wrapper)
 }
 

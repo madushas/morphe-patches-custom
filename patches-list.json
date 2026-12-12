@@ -359,6 +359,18 @@
               "isExperimental": false,
               "minSdk": null,
               "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
             }
           ]
         }
@@ -440,6 +452,50 @@
           "values": null
         }
       ]
+    },
+    {
+      "name": "Debug: log premium hooks (alpha)",
+      "description": "ALPHA ONLY — log markers for the premium entitlement spoof and the plan-response rewrite gate (tag MorpheRunna). Use to triage freezes and verify the gate scopes correctly. Remove before any release build.",
+      "default": false,
+      "category": "Debug",
+      "compatiblePackages": [
+        {
+          "packageName": "com.runbuddy.prod",
+          "name": "Runna",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#1B1B1B",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.63.0",
+              "versionCodes": {
+                "ARM64_V8A": 2090,
+                "ARMEABI_V7A": 2090,
+                "X86_64": 2090,
+                "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Disable AppsFlyer",
@@ -540,6 +596,53 @@
       "category": "Privacy",
       "compatiblePackages": [
         {
+          "packageName": "test.omobio.dialogsc",
+          "name": "MyDialog",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F26522",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 1130100232,
+                "ARMEABI_V7A": 1130100232,
+                "X86_64": 1130100232,
+                "X86": 1130100232
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 1130100213,
+                "ARMEABI_V7A": 1130100213,
+                "X86_64": 1130100213,
+                "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
           "packageName": "net.omobio.dialogsc",
           "name": "MyDialog",
           "description": null,
@@ -548,6 +651,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.0",
               "versionCodes": {
@@ -618,6 +733,53 @@
       "category": "Privacy",
       "compatiblePackages": [
         {
+          "packageName": "test.omobio.dialogsc",
+          "name": "MyDialog",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F26522",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 1130100232,
+                "ARMEABI_V7A": 1130100232,
+                "X86_64": 1130100232,
+                "X86": 1130100232
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 1130100213,
+                "ARMEABI_V7A": 1130100213,
+                "X86_64": 1130100213,
+                "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
           "packageName": "net.omobio.dialogsc",
           "name": "MyDialog",
           "description": null,
@@ -626,6 +788,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.0",
               "versionCodes": {
@@ -657,7 +831,7 @@
     },
     {
       "name": "Disable Expo OTA updates",
-      "description": "Stops the app from downloading a production JavaScript bundle over the embedded one on every launch. Required by bundle patches so a later Expo update cannot replace the patched JavaScript, and removes a network round trip from each cold start.",
+      "description": "Stops the app from downloading a production JavaScript bundle over the patched one on every launch. Required by bundle patches so a later Expo update cannot replace the patched JavaScript, and removes a network round trip from each cold start. On by default. Turn it off in Morphe settings > Performance.",
       "default": true,
       "category": "Performance",
       "compatiblePackages": [
@@ -681,6 +855,106 @@
               "isExperimental": false,
               "minSdk": null,
               "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable Facebook app events",
+      "description": "Drops the purchase, product, push-open and profile events that Runna's JavaScript logs through the Facebook bridge; login keeps working. On by default. Turn it off in Morphe settings > Privacy.",
+      "default": true,
+      "category": "Privacy",
+      "compatiblePackages": [
+        {
+          "packageName": "com.runbuddy.prod",
+          "name": "Runna",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#1B1B1B",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.63.0",
+              "versionCodes": {
+                "ARM64_V8A": 2090,
+                "ARMEABI_V7A": 2090,
+                "X86_64": 2090,
+                "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable Firebase Analytics events",
+      "description": "Drops the analytics events, screen views and user properties that Runna's JavaScript logs through the Firebase bridge; push notifications keep working. On by default. Turn it off in Morphe settings > Privacy.",
+      "default": true,
+      "category": "Privacy",
+      "compatiblePackages": [
+        {
+          "packageName": "com.runbuddy.prod",
+          "name": "Runna",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#1B1B1B",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.63.0",
+              "versionCodes": {
+                "ARM64_V8A": 2090,
+                "ARMEABI_V7A": 2090,
+                "X86_64": 2090,
+                "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
             }
           ]
         }
@@ -694,7 +968,7 @@
       "category": "Privacy",
       "compatiblePackages": [
         {
-          "packageName": "net.omobio.dialogsc",
+          "packageName": "test.omobio.dialogsc",
           "name": "MyDialog",
           "description": null,
           "apkFileType": "APK",
@@ -702,6 +976,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.0",
               "versionCodes": {
@@ -721,6 +1007,97 @@
                 "ARMEABI_V7A": 1130100213,
                 "X86_64": 1130100213,
                 "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "net.omobio.dialogsc",
+          "name": "MyDialog",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F26522",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 1130100232,
+                "ARMEABI_V7A": 1130100232,
+                "X86_64": 1130100232,
+                "X86": 1130100232
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 1130100213,
+                "ARMEABI_V7A": 1130100213,
+                "X86_64": 1130100213,
+                "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable Intercom event tracking",
+      "description": "Skips Intercom's analytics event logging while Help Center and Support conversations keep working. On by default. Turn it off in Morphe settings > Privacy.",
+      "default": true,
+      "category": "Privacy",
+      "compatiblePackages": [
+        {
+          "packageName": "com.runbuddy.prod",
+          "name": "Runna",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#1B1B1B",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.63.0",
+              "versionCodes": {
+                "ARM64_V8A": 2090,
+                "ARMEABI_V7A": 2090,
+                "X86_64": 2090,
+                "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
               },
               "isExperimental": false,
               "minSdk": null,
@@ -780,6 +1157,53 @@
       "category": "Security",
       "compatiblePackages": [
         {
+          "packageName": "test.omobio.dialogsc",
+          "name": "MyDialog",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F26522",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 1130100232,
+                "ARMEABI_V7A": 1130100232,
+                "X86_64": 1130100232,
+                "X86": 1130100232
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 1130100213,
+                "ARMEABI_V7A": 1130100213,
+                "X86_64": 1130100213,
+                "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
           "packageName": "net.omobio.dialogsc",
           "name": "MyDialog",
           "description": null,
@@ -788,6 +1212,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.0",
               "versionCodes": {
@@ -839,6 +1275,18 @@
                 "ARMEABI_V7A": 2090,
                 "X86_64": 2090,
                 "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
               },
               "isExperimental": false,
               "minSdk": null,
@@ -898,6 +1346,53 @@
       "category": "Security",
       "compatiblePackages": [
         {
+          "packageName": "test.omobio.dialogsc",
+          "name": "MyDialog",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F26522",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 1130100232,
+                "ARMEABI_V7A": 1130100232,
+                "X86_64": 1130100232,
+                "X86": 1130100232
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 1130100213,
+                "ARMEABI_V7A": 1130100213,
+                "X86_64": 1130100213,
+                "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
           "packageName": "net.omobio.dialogsc",
           "name": "MyDialog",
           "description": null,
@@ -906,6 +1401,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.0",
               "versionCodes": {
@@ -937,9 +1444,9 @@
     },
     {
       "name": "Disable startup trackers",
-      "description": "Stops Embrace (APM), Iterable (marketing messaging), AppsFlyer (attribution), Mixpanel (analytics) and the Sentry native bridge from initialising. They all hook app startup; disabling them shortens cold start and stops their background collection. Marketing push through Iterable and Sentry crash reporting stop working. Intercom is left alone so the Support tab keeps working.",
+      "description": "Installs runtime switches for the five startup SDKs: Embrace (APM), Iterable (marketing), AppsFlyer (attribution), Mixpanel (analytics) and the Sentry bridge. All off by default — configure them in Morphe settings > Startup trackers.",
       "default": true,
-      "category": "Privacy",
+      "category": "Trackers",
       "compatiblePackages": [
         {
           "packageName": "com.runbuddy.prod",
@@ -957,6 +1464,18 @@
                 "ARMEABI_V7A": 2090,
                 "X86_64": 2090,
                 "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1211,6 +1730,53 @@
       "category": "Privacy",
       "compatiblePackages": [
         {
+          "packageName": "test.omobio.dialogsc",
+          "name": "MyDialog",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F26522",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 1130100232,
+                "ARMEABI_V7A": 1130100232,
+                "X86_64": 1130100232,
+                "X86": 1130100232
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 1130100213,
+                "ARMEABI_V7A": 1130100213,
+                "X86_64": 1130100213,
+                "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
           "packageName": "net.omobio.dialogsc",
           "name": "MyDialog",
           "description": null,
@@ -1219,6 +1785,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.0",
               "versionCodes": {
@@ -1702,6 +2280,18 @@
               "isExperimental": false,
               "minSdk": null,
               "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
             }
           ]
         }
@@ -1765,6 +2355,50 @@
       "options": []
     },
     {
+      "name": "Fix Firebase (push after re-signing)",
+      "description": "Makes Firebase Installations (and therefore FCM push registration) work again by sending the original app certificate hash to Firebase instead of the re-signing certificate. Fixes the 403 on FirebaseInstallations registration.",
+      "default": true,
+      "category": "Misc",
+      "compatiblePackages": [
+        {
+          "packageName": "com.runbuddy.prod",
+          "name": "Runna",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#1B1B1B",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.63.0",
+              "versionCodes": {
+                "ARM64_V8A": 2090,
+                "ARMEABI_V7A": 2090,
+                "X86_64": 2090,
+                "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Fix Firebase after re-signing",
       "description": "Fixes Firebase services (push notifications, Remote Config, Firebase Auth) that break after Morphe re-signs the app with a different certificate.\n\nApply with Original app certificate patch — no other config needed.",
       "default": false,
@@ -1779,6 +2413,53 @@
       "category": "Compatibility",
       "compatiblePackages": [
         {
+          "packageName": "test.omobio.dialogsc",
+          "name": "MyDialog",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F26522",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 1130100232,
+                "ARMEABI_V7A": 1130100232,
+                "X86_64": 1130100232,
+                "X86": 1130100232
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 1130100213,
+                "ARMEABI_V7A": 1130100213,
+                "X86_64": 1130100213,
+                "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
           "packageName": "net.omobio.dialogsc",
           "name": "MyDialog",
           "description": null,
@@ -1787,6 +2468,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.0",
               "versionCodes": {
@@ -1977,6 +2670,53 @@
       "category": "Utility",
       "compatiblePackages": [
         {
+          "packageName": "test.omobio.dialogsc",
+          "name": "MyDialog",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F26522",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 1130100232,
+                "ARMEABI_V7A": 1130100232,
+                "X86_64": 1130100232,
+                "X86": 1130100232
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 1130100213,
+                "ARMEABI_V7A": 1130100213,
+                "X86_64": 1130100213,
+                "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
           "packageName": "net.omobio.dialogsc",
           "name": "MyDialog",
           "description": null,
@@ -1985,6 +2725,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.0",
               "versionCodes": {
@@ -2040,6 +2792,53 @@
       "category": "Privacy",
       "compatiblePackages": [
         {
+          "packageName": "test.omobio.dialogsc",
+          "name": "MyDialog",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F26522",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 1130100232,
+                "ARMEABI_V7A": 1130100232,
+                "X86_64": 1130100232,
+                "X86": 1130100232
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 1130100213,
+                "ARMEABI_V7A": 1130100213,
+                "X86_64": 1130100213,
+                "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
           "packageName": "net.omobio.dialogsc",
           "name": "MyDialog",
           "description": null,
@@ -2048,6 +2847,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.0",
               "versionCodes": {
@@ -2130,6 +2941,197 @@
                 "ARMEABI_V7A": 2709,
                 "X86_64": 2709,
                 "X86": 2709
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Morphe settings",
+      "description": "Adds a native Morphe settings entry with runtime switches, recovery, backup/restore and diagnostics. Static compatibility changes remain built in.",
+      "default": true,
+      "category": "Settings",
+      "compatiblePackages": [
+        {
+          "packageName": "test.omobio.dialogsc",
+          "name": "MyDialog",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F26522",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 1130100232,
+                "ARMEABI_V7A": 1130100232,
+                "X86_64": 1130100232,
+                "X86": 1130100232
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 1130100213,
+                "ARMEABI_V7A": 1130100213,
+                "X86_64": 1130100213,
+                "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "net.omobio.dialogsc",
+          "name": "MyDialog",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F26522",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 1130100232,
+                "ARMEABI_V7A": 1130100232,
+                "X86_64": 1130100232,
+                "X86": 1130100232
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 1130100213,
+                "ARMEABI_V7A": 1130100213,
+                "X86_64": 1130100213,
+                "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Morphe settings",
+      "description": "Adds a native Morphe settings entry (own launcher icon) with runtime privacy switches, recovery, backup/restore and diagnostics. Static compatibility changes remain built in.",
+      "default": true,
+      "category": "Settings",
+      "compatiblePackages": [
+        {
+          "packageName": "com.runbuddy.prod",
+          "name": "Runna",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#1B1B1B",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.63.0",
+              "versionCodes": {
+                "ARM64_V8A": 2090,
+                "ARMEABI_V7A": 2090,
+                "X86_64": 2090,
+                "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Neutralize JavaScript event trackers",
+      "description": "Points Runna's in-app JavaScript event uploader at a dead endpoint so app events never leave the device. The Snowplow endpoint is resolved at runtime and cannot be rewritten statically. Works as soon as you patch it in, with no switch.",
+      "default": true,
+      "category": "Privacy",
+      "compatiblePackages": [
+        {
+          "packageName": "com.runbuddy.prod",
+          "name": "Runna",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#1B1B1B",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.63.0",
+              "versionCodes": {
+                "ARM64_V8A": 2090,
+                "ARMEABI_V7A": 2090,
+                "X86_64": 2090,
+                "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
               },
               "isExperimental": false,
               "minSdk": null,
@@ -2374,6 +3376,53 @@
       "category": "Ads",
       "compatiblePackages": [
         {
+          "packageName": "test.omobio.dialogsc",
+          "name": "MyDialog",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F26522",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 1130100232,
+                "ARMEABI_V7A": 1130100232,
+                "X86_64": 1130100232,
+                "X86": 1130100232
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 1130100213,
+                "ARMEABI_V7A": 1130100213,
+                "X86_64": 1130100213,
+                "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
           "packageName": "net.omobio.dialogsc",
           "name": "MyDialog",
           "description": null,
@@ -2382,6 +3431,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.0",
               "versionCodes": {
@@ -2433,6 +3494,18 @@
                 "ARMEABI_V7A": 2090,
                 "X86_64": 2090,
                 "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
               },
               "isExperimental": false,
               "minSdk": null,
@@ -2773,6 +3846,50 @@
               },
               "isExperimental": false,
               "minSdk": 24,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove advertising identifier permissions",
+      "description": "Strips the AD_ID and ACCESS_ADSERVICES_* permissions from the manifest so Play services returns a zeroed advertising ID. Works as soon as you patch it in, with no switch.",
+      "default": true,
+      "category": "Privacy",
+      "compatiblePackages": [
+        {
+          "packageName": "com.runbuddy.prod",
+          "name": "Runna",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#1B1B1B",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.63.0",
+              "versionCodes": {
+                "ARM64_V8A": 2090,
+                "ARMEABI_V7A": 2090,
+                "X86_64": 2090,
+                "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
+              },
+              "isExperimental": false,
+              "minSdk": null,
               "description": null
             }
           ]
@@ -3141,6 +4258,53 @@
       "category": "Compatibility",
       "compatiblePackages": [
         {
+          "packageName": "test.omobio.dialogsc",
+          "name": "MyDialog",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F26522",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 1130100232,
+                "ARMEABI_V7A": 1130100232,
+                "X86_64": 1130100232,
+                "X86": 1130100232
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 1130100213,
+                "ARMEABI_V7A": 1130100213,
+                "X86_64": 1130100213,
+                "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
           "packageName": "net.omobio.dialogsc",
           "name": "MyDialog",
           "description": null,
@@ -3149,6 +4313,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.0",
               "versionCodes": {
@@ -3180,7 +4356,7 @@
     },
     {
       "name": "Unlock Premium",
-      "description": "Reports an active `premium` entitlement to Runna's JavaScript layer, clears the backend's client-side plan lock flags and subscription status, unlocking premium screens, all plan weeks and the plan footer without a Play purchase.",
+      "description": "Reports an active premium entitlement and unlocks plan weeks, share images and stickers on-device, and removes the join-Premium banners. Subscription management and restore purchases stay truthful. On by default. Turn it off in Morphe settings > Premium.",
       "default": true,
       "category": "Premium",
       "compatiblePackages": [
@@ -3200,6 +4376,18 @@
                 "ARMEABI_V7A": 2090,
                 "X86_64": 2090,
                 "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3317,6 +4505,53 @@
       "category": "Utility",
       "compatiblePackages": [
         {
+          "packageName": "test.omobio.dialogsc",
+          "name": "MyDialog",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F26522",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 1130100232,
+                "ARMEABI_V7A": 1130100232,
+                "X86_64": 1130100232,
+                "X86": 1130100232
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 1130100213,
+                "ARMEABI_V7A": 1130100213,
+                "X86_64": 1130100213,
+                "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
           "packageName": "net.omobio.dialogsc",
           "name": "MyDialog",
           "description": null,
@@ -3325,6 +4560,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.0",
               "versionCodes": {

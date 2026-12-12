@@ -2,8 +2,14 @@ package app.template.patches.mydialog.trackers
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
+import app.template.patches.mydialog.HOOKS
+import app.template.patches.mydialog.MyDialogKeys
+import app.template.patches.mydialog.insertBooleanGate
 import app.template.patches.mydialog.isRebuiltNative
+import app.template.patches.mydialog.markMyDialogStatus
+import app.template.patches.mydialog.settings.myDialogSettingsPatch
 import app.template.patches.shared.Constants.MYDIALOG_COMPATIBILITY
+import app.template.patches.shared.Constants.MYDIALOG_COMPATIBILITY_PROD
 import app.template.patches.shared.clearBody
 import app.template.patches.shared.ensureRegisters
 import app.template.patches.shared.returnEarly
@@ -38,19 +44,19 @@ val myDialogDisableCleverTapPatch = bytecodePatch(
     default = true,
 ) {
     category("Privacy")
-    compatibleWith(MYDIALOG_COMPATIBILITY)
+    compatibleWith(MYDIALOG_COMPATIBILITY, MYDIALOG_COMPATIBILITY_PROD)
+    dependsOn(myDialogSettingsPatch)
 
     execute {
+        markMyDialogStatus(MyDialogKeys.CLEVERTAP)
         if (isRebuiltNative()) {
             // 18.7.0: no instance, no tracking.
             val init = mutableClassDefBy(CT_INIT_CLASS).methods.first {
                 it.name == CT_INIT_METHOD && it.returnType == CT_INIT_CLASS &&
                     it.parameterTypes == listOf("Landroid/content/Context;")
             }
-            init.clearBody()
-            init.ensureRegisters(1)
-            init.addInstructions(
-                0,
+            init.insertBooleanGate(
+                "$HOOKS->disableCleverTap()Z",
                 """
                 const/4 v0, 0x0
                 return-object v0
@@ -62,27 +68,31 @@ val myDialogDisableCleverTapPatch = bytecodePatch(
                 it.name == CT_URL_BUILDER_METHOD && it.returnType == "Ljava/lang/String;" &&
                     it.parameterTypes == listOf("Z")
             }
-            url.clearBody()
-            // Instance method: p0=this, p1=z — scratch must start at v2.
-            url.ensureRegisters(3)
-            url.addInstructions(
-                0,
+            url.insertBooleanGate(
+                "$HOOKS->disableCleverTap()Z",
                 """
-                const-string v2, "127.0.0.1"
-                return-object v2
+                const-string v0, "127.0.0.1"
+                return-object v0
                 """.trimIndent(),
             )
         } else {
             // 18.6.5.
-            CleverTapLifecycleInit.method.returnEarly()
-            CleverTapRnInit.method.returnEarly()
-            CleverTapPushTracking.method.returnEarly()
+            CleverTapLifecycleInit.method.insertBooleanGate(
+                "$HOOKS->disableCleverTap()Z",
+                "return-void",
+            )
+            CleverTapRnInit.method.insertBooleanGate(
+                "$HOOKS->disableCleverTap()Z",
+                "return-void",
+            )
+            CleverTapPushTracking.method.insertBooleanGate(
+                "$HOOKS->disableCleverTap()Z",
+                "return-void",
+            )
 
             val h = CtApiDomainResolver.method
-            h.clearBody()
-            h.ensureRegisters(2)
-            h.addInstructions(
-                0,
+            h.insertBooleanGate(
+                "$HOOKS->disableCleverTap()Z",
                 """
                 const-string v0, "127.0.0.1"
                 return-object v0
