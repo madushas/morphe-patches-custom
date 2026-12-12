@@ -7,11 +7,16 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 
 internal const val RUNNA_HOOKS = "Lapp/template/extension/runna/RunnaHooks;"
 internal const val RUNNA_STATUS = "Lapp/template/extension/runna/RunnaSettingsStatus;"
+
+/** Dex register slots a parameter list occupies (wide J/D take two). */
+internal fun registerSlots(parameterTypes: List<String>): Int =
+    parameterTypes.sumOf { if (it == "J" || it == "D") 2 else 1 }
 
 /**
  * Wraps a bridge/SDK method with a runtime boolean gate, hushgram-style.
@@ -24,17 +29,18 @@ internal const val RUNNA_STATUS = "Lapp/template/extension/runna/RunnaSettingsSt
  *   if-eqz v0, :morphe_gate_orig      // no → original body runs unchanged
  *   <returnBlock>                     // yes → stub return
  *   :morphe_gate_orig
- *   invoke-[virtual|static]/range {p0 .. pN}, <class>-><name>$morphe(<params>)<return>
- *   <default return>
+ *   invoke-.../range {p0 .. pN}, <class>-><name>$morphe(<params>)<return>
+ *   move-result[-object|-wide] vX     // non-void only
+ *   return[-object|-wide] vX
  *
- * Works for instance AND static methods (the receiver register only exists for
- * instance methods). Why a wrapper instead of injecting at index 0: SDK entry
- * methods often have ZERO locals, so v0 IS the first parameter — writing the
- * gate's Boolean there makes ART reject the whole class at load ("instance field
- * access on object that has non-reference type Boolean"; the dex2oat oracle
- * caught exactly this). Growing the register count instead would shift every
- * parameter register the original body references by absolute number. A fresh
- * wrapper owns its frame, so the original body needs no changes at all.
+ * Works for instance AND static methods, public AND private (the delegate uses the
+ * opcode the original access flags demand). Why a wrapper instead of injecting at
+ * index 0: SDK entry methods often have ZERO locals, so v0 IS the first parameter —
+ * writing the gate's Boolean there makes ART reject the whole class at load
+ * ("instance field access on object that has non-reference type Boolean"; the
+ * dex2oat oracle caught exactly this). Growing the register count instead would
+ * shift every parameter register the original body references by absolute number.
+ * A fresh wrapper owns its frame, so the original body needs no changes at all.
  */
 internal fun MutableClass.wrapWithGate(
     methodName: String,
@@ -65,7 +71,15 @@ internal fun MutableClass.wrapWithGate(
         AccessFlags.PRIVATE.isSet(orig.accessFlags) -> "invoke-direct/range"
         else -> "invoke-virtual/range"
     }
-    val defaultReturn = defaultReturnFor(orig.returnType)
+    // After delegating, the wrapper must return the delegate's result: a bare
+    // `return-object`/`return-wide` is invalid smali — move-result first (v0 is
+    // dead by then: the gate's Boolean was consumed by the branch).
+    val delegateTail = when (orig.returnType) {
+        "V" -> "return-void"
+        "J", "D" -> "move-result-wide v0\n        return-wide"
+        "Z", "B", "C", "S", "I", "F" -> "move-result v0\n        return v0"
+        else -> "move-result-object v0\n        return-object v0"
+    }
 
     val wrapper = ImmutableMethod(
         orig.definingClass,
@@ -78,29 +92,19 @@ internal fun MutableClass.wrapWithGate(
         ImmutableMethodImplementation(total, emptyList(), emptyList(), emptyList()),
     ).toMutable()
 
-    val gateText = """
+    wrapper.addInstructions(
+        0,
+        """
         invoke-static {}, $hook
         move-result v0
         if-eqz v0, :morphe_gate_orig
         $returnBlock
         :morphe_gate_orig
         $delegateOpcode {p0 .. $lastParam}, ${orig.definingClass}->$renamed(${parameterTypes.joinToString("")})${orig.returnType}
-        $defaultReturn
-        """.trimIndent()
-    if (System.getenv("MORPHE_DEBUG_GATES") != null) {
-        println("=== gate text for $methodName (registers $total, lastParam $lastParam) ===")
-        gateText.lines().forEachIndexed { index, line -> println(String.format("%3d: %s", index + 1, line)) }
-    }
-    wrapper.addInstructions(0, gateText)
+        $delegateTail
+        """.trimIndent(),
+    )
     methods.add(wrapper)
-}
-
-/** The return instruction that ends the wrapper after delegating. */
-internal fun defaultReturnFor(returnType: String): String = when (returnType) {
-    "V" -> "return-void"
-    "J", "D" -> "return-wide"
-    "Z", "B", "C", "S", "I", "F" -> "return"
-    else -> "return-object"
 }
 
 /** Marks a Runna feature as installed for the native settings page. */
@@ -114,7 +118,7 @@ internal fun markRunnaStatus(key: String) {
     // Insert BEFORE the trailing return-void: appending after it leaves the stamp
     // unreachable (the switch then reports not-installed and greys out).
     val instructions = clinit.implementation!!.instructions
-    val insertAt = instructions.indexOfLast { it.opcode == com.android.tools.smali.dexlib2.Opcode.RETURN_VOID }
+    val insertAt = instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
     if (insertAt < 0) throw PatchException("Runna settings status <clinit> has no return — unexpected shape")
     clinit.addInstructions(
         insertAt,
@@ -124,21 +128,3 @@ internal fun markRunnaStatus(key: String) {
         """.trimIndent(),
     )
 }
-
-/** Looks up a bridge method strictly; used by the gate patches. */
-internal fun MutableClass.bridgeMethod(
-    methodName: String,
-    parameterTypes: List<String>,
-): MutableMethod =
-    methods.singleOrNull {
-        it.name == methodName && it.parameterTypes == parameterTypes
-    } ?: throw PatchException(
-        "$methodName(${parameterTypes.size} params) moved — re-audit the bridge.",
-    )
-
-/** The Promise parameter register of an instance method: p0=this, so pN, N=params. */
-internal fun promiseRegister(parameterTypes: List<String>): String = "p${parameterTypes.size}"
-
-/** Dex register slots a parameter list occupies (wide J/D take two). */
-internal fun registerSlots(parameterTypes: List<String>): Int =
-    parameterTypes.sumOf { if (it == "J" || it == "D") 2 else 1 }
