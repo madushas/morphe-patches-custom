@@ -19,6 +19,14 @@ internal fun registerSlots(parameterTypes: List<String>): Int =
     parameterTypes.sumOf { if (it == "J" || it == "D") 2 else 1 }
 
 /**
+ * The Promise parameter register of an instance-method bridge: p0 is the receiver,
+ * so the last declared parameter sits at pN with N = parameter count. (Only valid
+ * for parameter lists without wide J/D entries before the promise — true for every
+ * bridge gated so far.)
+ */
+internal fun promiseRegister(parameterTypes: List<String>): String = "p${parameterTypes.size}"
+
+/**
  * Wraps a bridge/SDK method with a runtime boolean gate, hushgram-style.
  *
  * The original body is RENAMED (never touched — its registers, types and try-blocks
