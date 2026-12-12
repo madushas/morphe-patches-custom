@@ -4,7 +4,11 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import app.template.patches.runna.shared.Constants.COMPATIBILITY_RUNNA
+import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 
@@ -38,6 +42,39 @@ val runnaSettingsPatch = patch(
                 0,
                 "invoke-static/range { p0 .. p0 }, $RUNNA_HOOKS->onApplicationCreate(Landroid/content/Context;)V",
             )
+
+        // The profile-page entry row re-syncs on every MainActivity resume.
+        val activity = mutableClassDefBy("Lcom/runbuddyapp/MainActivity;")
+        val onResume = activity.methods.firstOrNull {
+            it.name == "onResume" && it.parameterTypes.isEmpty()
+        }
+        if (onResume != null) {
+            onResume.addInstructions(
+                0,
+                "invoke-static/range { p0 .. p0 }, $RUNNA_HOOKS->onActivityResume(Landroid/app/Activity;)V",
+            )
+        } else {
+            // ReactActivity subclasses rarely override onResume — add the override.
+            val hook = ImmutableMethod(
+                "Lcom/runbuddyapp/MainActivity;",
+                "onResume",
+                emptyList(),
+                "V",
+                AccessFlags.PUBLIC.value,
+                emptySet(),
+                emptySet(),
+                ImmutableMethodImplementation(1, emptyList(), emptyList(), emptyList()),
+            ).toMutable()
+            hook.addInstructions(
+                0,
+                """
+                invoke-super {p0}, Lcom/facebook/react/ReactActivity;->onResume()V
+                invoke-static/range { p0 .. p0 }, $RUNNA_HOOKS->onActivityResume(Landroid/app/Activity;)V
+                return-void
+                """.trimIndent(),
+            )
+            activity.methods.add(hook)
+        }
 
         document("AndroidManifest.xml").use(::applySettingsManifest)
     }

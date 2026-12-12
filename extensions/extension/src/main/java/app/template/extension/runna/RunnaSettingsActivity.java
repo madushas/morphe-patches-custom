@@ -20,6 +20,33 @@ public final class RunnaSettingsActivity extends MorpheSettingsActivity {
 
     @Override
     protected void buildContent(LinearLayout root) {
+        section("Premium");
+        toggle(RunnaSettings.PRO_UNLOCK, "Unlock Premium",
+                "Reports an active premium entitlement and unlocks plan weeks, share images "
+                    + "and stickers on-device. Also removes the join-Premium banners on the "
+                    + "profile and support pages. Subscription management and restore "
+                    + "purchases stay truthful.",
+                installed(RunnaSettings.PRO_UNLOCK), true);
+
+        section("Startup trackers");
+        toggle(RunnaSettings.EMBRACE, "Disable Embrace (APM)",
+                "Stops the performance monitor: startup spans, session capture and config "
+                    + "fetching leave the cold-start path.",
+                installed(RunnaSettings.EMBRACE), true);
+        toggle(RunnaSettings.ITERABLE, "Disable Iterable (marketing)",
+                "Stops in-app marketing messaging and its push handling. Marketing push from "
+                    + "Iterable stops; transactional push is unaffected.",
+                installed(RunnaSettings.ITERABLE), true);
+        toggle(RunnaSettings.APPSFLYER, "Disable AppsFlyer (attribution)",
+                "Stops install attribution and session tracking.",
+                installed(RunnaSettings.APPSFLYER), true);
+        toggle(RunnaSettings.MIXPANEL, "Disable Mixpanel (analytics)",
+                "Stops product analytics collection.",
+                installed(RunnaSettings.MIXPANEL), true);
+        toggle(RunnaSettings.SENTRY, "Disable Sentry (crash reporting)",
+                "Stops the native crash-reporting bridge; JavaScript crash capture stops too.",
+                installed(RunnaSettings.SENTRY), true);
+
         section("Privacy");
         toggle(RunnaSettings.FIREBASE_ANALYTICS, "Disable Firebase Analytics events",
                 "Screen views, events and user properties logged from JavaScript are dropped. "
@@ -34,12 +61,16 @@ public final class RunnaSettingsActivity extends MorpheSettingsActivity {
                     + "keep working.",
                 installed(RunnaSettings.INTERCOM_EVENTS), true);
 
+        section("Performance");
+        toggle(RunnaSettings.EXPO_OTA, "Disable Expo OTA updates",
+                "Stops the app from downloading a JavaScript bundle over the patched one on "
+                    + "every launch.",
+                installed(RunnaSettings.EXPO_OTA), true);
+
         section("Built-in changes");
-        note("Startup trackers (Embrace, Iterable, AppsFlyer, Mixpanel, Sentry), ad identifiers, "
-            + "the pure-JavaScript event trackers, Expo OTA updates and dev deep links are "
-            + "disabled at patch time and are not runtime switches.");
-        note("Premium unlock rewrites plan responses on-device; subscription management and "
-            + "restore purchases stay truthful.");
+        note("Ad identifiers, the pure-JavaScript event trackers, the analytics manifest "
+            + "components and the Expo dev deep links are disabled at patch time and are not "
+            + "runtime switches.");
 
         pauseControl();
         backupControls();
@@ -60,6 +91,13 @@ public final class RunnaSettingsActivity extends MorpheSettingsActivity {
 
     private static Setting<?>[] definitions() {
         return new Setting<?>[] {
+                new Setting<>(RunnaSettings.PRO_UNLOCK, Boolean.class, true, false, true),
+                new Setting<>(RunnaSettings.EMBRACE, Boolean.class, true, false, true),
+                new Setting<>(RunnaSettings.ITERABLE, Boolean.class, true, false, true),
+                new Setting<>(RunnaSettings.APPSFLYER, Boolean.class, true, false, true),
+                new Setting<>(RunnaSettings.MIXPANEL, Boolean.class, true, false, true),
+                new Setting<>(RunnaSettings.SENTRY, Boolean.class, true, false, true),
+                new Setting<>(RunnaSettings.EXPO_OTA, Boolean.class, true, false, true),
                 new Setting<>(RunnaSettings.FIREBASE_ANALYTICS, Boolean.class, true, false, true),
                 new Setting<>(RunnaSettings.FACEBOOK_EVENTS, Boolean.class, true, false, true),
                 new Setting<>(RunnaSettings.INTERCOM_EVENTS, Boolean.class, true, false, true),

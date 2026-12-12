@@ -1,5 +1,6 @@
 package app.template.extension.runna;
 
+import android.app.Activity;
 import android.content.Context;
 import app.template.extension.shared.settings.MorpheSettings;
 import app.template.extension.shared.settings.Setting;
@@ -15,6 +16,49 @@ public final class RunnaHooks {
         } catch (Throwable ignored) {
             // Fail open: hooks read stock behavior when settings cannot initialize.
         }
+    }
+
+    /** Called from MainActivity.onResume — wires the in-app profile-page entry row. */
+    public static void onActivityResume(Activity activity) {
+        try {
+            RunnaProfileEntry.attach(activity);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** The entitlement mapper and plan-response rewrite return the synthetic premium state when true. */
+    public static boolean proUnlock() {
+        return MorpheSettings.effectiveBoolean(RunnaSettings.PRO_UNLOCK, false);
+    }
+
+    /** The Embrace APM SDK start is suppressed when true. */
+    public static boolean disableEmbrace() {
+        return MorpheSettings.effectiveBoolean(RunnaSettings.EMBRACE, false);
+    }
+
+    /** Iterable's marketing-messaging init is suppressed when true. */
+    public static boolean disableIterable() {
+        return MorpheSettings.effectiveBoolean(RunnaSettings.ITERABLE, false);
+    }
+
+    /** AppsFlyer's attribution init is suppressed when true. */
+    public static boolean disableAppsFlyer() {
+        return MorpheSettings.effectiveBoolean(RunnaSettings.APPSFLYER, false);
+    }
+
+    /** Mixpanel's analytics init is suppressed when true. */
+    public static boolean disableMixpanel() {
+        return MorpheSettings.effectiveBoolean(RunnaSettings.MIXPANEL, false);
+    }
+
+    /** The Sentry native bridge init is suppressed when true. */
+    public static boolean disableSentry() {
+        return MorpheSettings.effectiveBoolean(RunnaSettings.SENTRY, false);
+    }
+
+    /** Expo OTA update checks report disabled when true. */
+    public static boolean disableExpoOta() {
+        return MorpheSettings.effectiveBoolean(RunnaSettings.EXPO_OTA, false);
     }
 
     /** The analytics bridge methods resolve their promise with null and return when true. */
@@ -34,6 +78,13 @@ public final class RunnaHooks {
 
     private static Setting<?>[] definitions() {
         return new Setting<?>[] {
+                new Setting<>(RunnaSettings.PRO_UNLOCK, Boolean.class, true, false, true),
+                new Setting<>(RunnaSettings.EMBRACE, Boolean.class, true, false, true),
+                new Setting<>(RunnaSettings.ITERABLE, Boolean.class, true, false, true),
+                new Setting<>(RunnaSettings.APPSFLYER, Boolean.class, true, false, true),
+                new Setting<>(RunnaSettings.MIXPANEL, Boolean.class, true, false, true),
+                new Setting<>(RunnaSettings.SENTRY, Boolean.class, true, false, true),
+                new Setting<>(RunnaSettings.EXPO_OTA, Boolean.class, true, false, true),
                 new Setting<>(RunnaSettings.FIREBASE_ANALYTICS, Boolean.class, true, false, true),
                 new Setting<>(RunnaSettings.FACEBOOK_EVENTS, Boolean.class, true, false, true),
                 new Setting<>(RunnaSettings.INTERCOM_EVENTS, Boolean.class, true, false, true),

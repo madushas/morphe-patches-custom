@@ -84,6 +84,13 @@ val runnaDebugLoggingPatch = bytecodePatch(
                 const-string $scratchB, "premium gate: SKIP (non-plan payload)"
                 invoke-static {$scratchA, $scratchB}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
                 :morphe_dbg_done
+                const-string $scratchA, "sticker"
+                invoke-virtual {$body, $scratchA}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+                move-result $scratchB
+                if-eqz $scratchB, :morphe_dbg_no_dump
+                const-string $scratchA, "MorpheRunna-CAT"
+                invoke-static {$scratchA, $body}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+                :morphe_dbg_no_dump
             """,
         )
 
