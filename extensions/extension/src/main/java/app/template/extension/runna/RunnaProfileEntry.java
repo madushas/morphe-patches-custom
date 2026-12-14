@@ -36,6 +36,20 @@ public final class RunnaProfileEntry {
     private static long lastScan;
     private static Runnable ticker;
 
+    /** Collects a short list of visible texts for the one-shot diagnostic log. */
+    private static void dumpTexts(ViewGroup root, StringBuilder sb, int depth) {
+        if (depth > 256 || sb.length() > 700) return;
+        for (int i = 0; i < root.getChildCount() && sb.length() < 700; i++) {
+            View child = root.getChildAt(i);
+            if (child instanceof TextView) {
+                CharSequence t = ((TextView) child).getText();
+                if (t != null && t.length() > 1) sb.append('[').append(t).append("] ");
+            } else if (child instanceof ViewGroup) {
+                dumpTexts((ViewGroup) child, sb, depth + 1);
+            }
+        }
+    }
+
     /**
      * Reconciles the button with the CURRENT content view. React Native's
      * bridgeless runtime re-sets the activity's content view (rebuilding
