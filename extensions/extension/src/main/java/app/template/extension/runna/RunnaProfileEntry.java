@@ -24,10 +24,9 @@ import android.widget.TextView;
  * Hooks never throw: any failure leaves the app exactly as stock.
  */
 public final class RunnaProfileEntry {
-    // The row sits between the Referral Code row (above) and the MY STUFF section
-    // header (below) — both stable text markers of the profile page.
-    private static final String MARKER_ABOVE = "Referral Code";
-    private static final String MARKER_BELOW = "MY STUFF";
+    // The profile screen's root group carries this testID as its content description
+    // (verified in the a11y tree: RN maps screen testIDs to content-desc).
+    private static final String SCREEN_TEST_ID = "account-overview-screen";
     private static final long SCAN_INTERVAL_MS = 250;
 
     private static boolean wired = false;
@@ -75,24 +74,19 @@ public final class RunnaProfileEntry {
             int[] contentOrigin = new int[2];
             contentRoot.getLocationOnScreen(contentOrigin);
 
-            int[] above = findTextSpan(contentRoot, MARKER_ABOVE, 0);
-            int[] below = findTextSpan(contentRoot, MARKER_BELOW, 0);
-            if (above == null || below == null) {
+            // The profile screen's root group, found by its testID.
+            ViewGroup screenRoot = findScreenRoot(contentRoot, SCREEN_TEST_ID, 0);
+            if (screenRoot == null) {
                 overlay.setVisibility(View.GONE);
                 return;
             }
-            // Both markers on screen and in natural order (above sits before below):
-            // row top = the ABOVE text's bottom; row bottom = the BELOW text's top.
-            int top = above[1] - contentOrigin[1] + dp(activity, 2);
-            int bottom = below[0] - contentOrigin[1] - dp(activity, 2);
-            int height = bottom - top;
-            if (height < dp(activity, 26) || height > dp(activity, 90)) {
-                overlay.setVisibility(View.GONE);
-                return;
-            }
+            int[] screenPos = new int[2];
+            screenRoot.getLocationOnScreen(screenPos);
+            int top = screenPos[1] - contentOrigin[1] + dp(activity, 2);
+
             FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) overlay.getLayoutParams();
             params.topMargin = top;
-            params.height = height;
+            params.height = dp(activity, 52);
             overlay.setLayoutParams(params);
             overlay.setVisibility(View.VISIBLE);
         } catch (Throwable ignored) {
@@ -100,22 +94,21 @@ public final class RunnaProfileEntry {
     }
 
     /**
-     * Screen-space [top, bottom] of the first TextView carrying the exact text, or
-     * null. The RN hierarchy nests deeply (each JS view is a native view), so the
-     * depth bound is generous; the walk is throttled by the caller.
+     * The profile screen's root group, found by the screen testID that React Native
+     * exposes as the group's content description. The RN hierarchy nests deeply
+     * (each JS view is a native view), so the depth bound is generous; the walk is
+     * throttled by the caller.
      */
-    private static int[] findTextSpan(ViewGroup root, String text, int depth) {
+    private static ViewGroup findScreenRoot(ViewGroup root, String testId, int depth) {
         if (depth > 64) return null;
         for (int i = 0; i < root.getChildCount(); i++) {
             View child = root.getChildAt(i);
-            if (child instanceof TextView) {
-                if (text.equals(((TextView) child).getText().toString())) {
-                    int[] out = new int[2];
-                    child.getLocationOnScreen(out);
-                    return new int[] { out[1], out[1] + child.getHeight() };
-                }
-            } else if (child instanceof ViewGroup) {
-                int[] found = findTextSpan((ViewGroup) child, text, depth + 1);
+            CharSequence desc = child.getContentDescription();
+            if (desc != null && testId.contentEquals(desc) && child instanceof ViewGroup) {
+                return (ViewGroup) child;
+            }
+            if (child instanceof ViewGroup) {
+                ViewGroup found = findScreenRoot((ViewGroup) child, testId, depth + 1);
                 if (found != null) return found;
             }
         }
