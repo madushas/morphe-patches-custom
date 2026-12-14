@@ -90,7 +90,7 @@ val runnaDebugLoggingPatch = bytecodePatch(
                 if-eqz $scratchB, :morphe_dbg_no_dump
                 invoke-virtual {$body}, Ljava/lang/String;->length()I
                 move-result $scratchB
-                const/4 $scratchA, 0x320
+                const/16 $scratchA, 0x320
                 invoke-static {$scratchB, $scratchA}, Ljava/lang/Math;->min(II)I
                 move-result $scratchB
                 const/4 $scratchA, 0x0
@@ -105,7 +105,7 @@ val runnaDebugLoggingPatch = bytecodePatch(
                 if-eqz $scratchB, :morphe_dbg_no_sub
                 invoke-virtual {$body}, Ljava/lang/String;->length()I
                 move-result $scratchB
-                const/4 $scratchA, 0x320
+                const/16 $scratchA, 0x320
                 invoke-static {$scratchB, $scratchA}, Ljava/lang/Math;->min(II)I
                 move-result $scratchB
                 const/4 $scratchA, 0x0
