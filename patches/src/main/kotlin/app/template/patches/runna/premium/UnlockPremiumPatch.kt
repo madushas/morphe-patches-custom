@@ -59,9 +59,10 @@ internal fun smaliRegisterName(method: com.android.tools.smali.dexlib2.iface.Met
  * behind the same Pro switch, with two independent scope gates:
  *
  * - payloads containing `lockedV3` (plan-shaped): the week lock flags flip;
- * - payloads containing `subscriptionStatusV2` (account-shaped): the subscription
+ * - payloads containing `subscriptionStatus` (account-shaped): the subscription
  *   status flips to premium, which removes the join-Premium banners on the profile
- *   and support pages.
+ *   and support pages. The profile query carries `subscriptionStatus` alone (no V2
+ *   field — captured on device), so the gate keys on the base field name.
  *
  * Every other response passes through byte-identical. RevenueCat's own networking
  * does not flow through expo/fetch, so `getActiveSubscriptions()` and the
@@ -243,10 +244,6 @@ val unlockPremiumPatch = bytecodePatch(
                 move-result-object $body
 
                 :morphe_status_gate
-                // The account-shaped payloads (profile/support) carry subscriptionStatus
-                // alone; plan payloads may also carry the V2 field. Gate on the base
-                // field name so both shapes flip (captured on device: the profile
-                // query returns subscriptionStatus FREE_TRIAL without a V2 field).
                 const-string $scratchA, "\"subscriptionStatus\""
                 invoke-virtual {$body, $scratchA}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
                 move-result $scratchB
