@@ -30,15 +30,31 @@ public final class RunnaProfileEntry {
     private static final long SCAN_INTERVAL_MS = 250;
 
     private static boolean wired = false;
+    private static boolean dumpedOnce = false;
     private static FrameLayout button;
     private static ViewGroup contentRoot;
     private static long lastScan;
+
+    /** Collects a short list of visible texts for the one-shot diagnostic log. */
+    private static void dumpTexts(ViewGroup root, StringBuilder sb, int depth) {
+        if (depth > 64 || sb.length() > 700) return;
+        for (int i = 0; i < root.getChildCount() && sb.length() < 700; i++) {
+            View child = root.getChildAt(i);
+            if (child instanceof TextView) {
+                CharSequence t = ((TextView) child).getText();
+                if (t != null && t.length() > 1) sb.append('[').append(t).append("] ");
+            } else if (child instanceof ViewGroup) {
+                dumpTexts((ViewGroup) child, sb, depth + 1);
+            }
+        }
+    }
 
     private RunnaProfileEntry() {
     }
 
     public static void attach(final Activity activity) {
         try {
+            android.util.Log.i("MorpheRunna", "entry attach called");
             if (!wired) {
                 ViewGroup content = activity.findViewById(android.R.id.content);
                 if (content == null) return;
@@ -59,7 +75,8 @@ public final class RunnaProfileEntry {
                 wired = true;
             }
             sync(activity);
-        } catch (Throwable ignored) {
+        } catch (Throwable failure) {
+            android.util.Log.w("MorpheRunna", "entry attach failed", failure);
         }
     }
 
@@ -76,9 +93,24 @@ public final class RunnaProfileEntry {
 
             int[] marker = findTextBounds(contentRoot, MARKER, 0);
             if (marker == null) {
+                if (button.getVisibility() != View.GONE) {
+                    android.util.Log.i("MorpheRunna", "entry hidden (marker gone)");
+                }
                 button.setVisibility(View.GONE);
+                // One-shot diagnostic of what the scan actually sees on this screen.
+                if (!dumpedOnce) {
+                    dumpedOnce = true;
+                    StringBuilder sb = new StringBuilder();
+                    dumpTexts(contentRoot, sb, 0);
+                    android.util.Log.i("MorpheRunna", "entry marker absent; visible texts: " + sb);
+                }
                 return;
             }
+            if (button.getVisibility() != View.VISIBLE) {
+                android.util.Log.i("MorpheRunna", "entry marker found at "
+                    + marker[0] + "," + marker[1] + " " + (marker[3] - marker[1]) + "px tall");
+            }
+            dumpedOnce = false;
             // Same row as EDIT PROFILE, to its left. Marker bounds are screen-space;
             // the button lives in the content view, so subtract the content origin.
             int height = marker[3] - marker[1];
