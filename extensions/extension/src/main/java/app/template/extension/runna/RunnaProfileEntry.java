@@ -37,7 +37,7 @@ public final class RunnaProfileEntry {
 
     /** Collects a short list of visible texts for the one-shot diagnostic log. */
     private static void dumpTexts(ViewGroup root, StringBuilder sb, int depth) {
-        if (depth > 64 || sb.length() > 700) return;
+        if (depth > 256 || sb.length() > 700) return;
         for (int i = 0; i < root.getChildCount() && sb.length() < 700; i++) {
             View child = root.getChildAt(i);
             if (child instanceof TextView) {
@@ -135,7 +135,9 @@ public final class RunnaProfileEntry {
      * view), so the depth bound is generous; the walk is throttled by the caller.
      */
     private static int[] findTextBounds(ViewGroup root, String text, int depth) {
-        if (depth > 64) return null;
+        // React Native nests one native view per JS node; profile screens exceed
+        // 100 levels. Skip invisible subtrees to keep the throttled walk cheap.
+        if (depth > 256 || root.getVisibility() != View.VISIBLE) return null;
         for (int i = 0; i < root.getChildCount(); i++) {
             View child = root.getChildAt(i);
             if (child instanceof TextView) {
