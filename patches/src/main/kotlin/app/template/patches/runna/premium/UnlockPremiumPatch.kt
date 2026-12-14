@@ -243,7 +243,11 @@ val unlockPremiumPatch = bytecodePatch(
                 move-result-object $body
 
                 :morphe_status_gate
-                const-string $scratchA, "\"subscriptionStatusV2\""
+                // The account-shaped payloads (profile/support) carry subscriptionStatus
+                // alone; plan payloads may also carry the V2 field. Gate on the base
+                // field name so both shapes flip (captured on device: the profile
+                // query returns subscriptionStatus FREE_TRIAL without a V2 field).
+                const-string $scratchA, "\"subscriptionStatus\""
                 invoke-virtual {$body, $scratchA}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
                 move-result $scratchB
                 if-eqz $scratchB, :morphe_premium_skip
