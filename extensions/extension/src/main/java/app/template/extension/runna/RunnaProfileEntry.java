@@ -34,18 +34,39 @@ public final class RunnaProfileEntry {
     private static FrameLayout button;
     private static ViewGroup contentRoot;
     private static long lastScan;
+    private static Runnable ticker;
 
-    /** Collects a short list of visible texts for the one-shot diagnostic log. */
-    private static void dumpTexts(ViewGroup root, StringBuilder sb, int depth) {
-        if (depth > 256 || sb.length() > 700) return;
-        for (int i = 0; i < root.getChildCount() && sb.length() < 700; i++) {
-            View child = root.getChildAt(i);
-            if (child instanceof TextView) {
-                CharSequence t = ((TextView) child).getText();
-                if (t != null && t.length() > 1) sb.append('[').append(t).append("] ");
-            } else if (child instanceof ViewGroup) {
-                dumpTexts((ViewGroup) child, sb, depth + 1);
+    /**
+     * Reconciles the button with the CURRENT content view. React Native's
+     * bridgeless runtime re-sets the activity's content view (rebuilding
+     * ContentFrameLayout) on host events, which silently discards any view we
+     * added — so every tick re-wires the button into the fresh content view if
+     * it vanished, then re-positions it.
+     */
+    private static void reconcile(final Activity activity) {
+        try {
+            ViewGroup content = activity.findViewById(android.R.id.content);
+            if (content == null) return;
+            if (content != contentRoot || button == null || button.getParent() == null) {
+                if (button != null && button.getParent() instanceof ViewGroup) {
+                    ((ViewGroup) button.getParent()).removeView(button);
+                }
+                contentRoot = content;
+                if (button == null) button = buildButton(activity);
+                content.addView(button, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.TOP | Gravity.START));
+                button.setVisibility(View.GONE);
+                content.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+                    @Override
+                    public void onGlobalLayout() {
+                        sync(activity);
+                    }
+                });
             }
+            sync(activity);
+        } catch (Throwable failure) {
+            android.util.Log.w("MorpheRunna", "entry reconcile failed", failure);
         }
     }
 
@@ -56,25 +77,26 @@ public final class RunnaProfileEntry {
         try {
             android.util.Log.i("MorpheRunna", "entry attach called");
             if (!wired) {
-                ViewGroup content = activity.findViewById(android.R.id.content);
-                if (content == null) return;
-                contentRoot = content;
-
-                button = buildButton(activity);
-                content.addView(button, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                    Gravity.TOP | Gravity.START));
-                button.setVisibility(View.GONE);
-
-                content.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-                    @Override
-                    public void onGlobalLayout() {
-                        sync(activity);
-                    }
-                });
                 wired = true;
+                // Self-healing tick: survives content-view replacement (the layout
+                // listener does not). Holds the activity weakly and stops itself
+                // once the activity is destroyed.
+                final java.lang.ref.WeakReference<Activity> ref = new java.lang.ref.WeakReference<>(activity);
+                ticker = new Runnable() {
+                    @Override
+                    public void run() {
+                        Activity a = ref.get();
+                        if (a == null || a.isDestroyed() || a.isFinishing()) {
+                            ticker = null;
+                            return;
+                        }
+                        reconcile(a);
+                        a.getWindow().getDecorView().postDelayed(this, 300);
+                    }
+                };
+                activity.getWindow().getDecorView().post(ticker);
             }
-            sync(activity);
+            reconcile(activity);
         } catch (Throwable failure) {
             android.util.Log.w("MorpheRunna", "entry attach failed", failure);
         }
