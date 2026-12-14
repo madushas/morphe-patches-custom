@@ -12,25 +12,25 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 
 /**
- * The "Morphe patches" row on Runna's own profile page.
+ * The "Morphe patches" button on Runna's own profile page, next to the
+ * "EDIT PROFILE" button in the upper part of the page.
  *
- * Runna's screens are JavaScript, so the row cannot be a real list item. Instead a
- * native row is placed in the gap between the "Referral Code" row and the "MY STUFF"
- * header — both are stable text markers of the profile screen. The row lives in the
- * activity's content view (outside React Native's managed hierarchy, so
- * reconciliation can never remove it) and is re-positioned on every layout pass so
- * it follows scrolling. It is visible only while both markers are on screen.
+ * Runna's screens are JavaScript, so the button cannot be a real list item.
+ * Instead a native button is placed in the activity's content view (outside
+ * React Native's managed hierarchy, so reconciliation can never remove it),
+ * positioned from the stable "EDIT PROFILE" text marker: same row, to its left.
+ * The button is visible only while that marker is on screen (i.e. on the
+ * profile page) and re-positions on every layout pass so it follows scrolling.
  *
  * Hooks never throw: any failure leaves the app exactly as stock.
  */
 public final class RunnaProfileEntry {
-    // The profile screen's root group carries this testID as its content description
-    // (verified in the a11y tree: RN maps screen testIDs to content-desc).
-    private static final String SCREEN_TEST_ID = "account-overview-screen";
+    // The profile page's stable text marker (verified in the a11y tree).
+    private static final String MARKER = "EDIT PROFILE";
     private static final long SCAN_INTERVAL_MS = 250;
 
     private static boolean wired = false;
-    private static FrameLayout overlay;
+    private static FrameLayout button;
     private static ViewGroup contentRoot;
     private static long lastScan;
 
@@ -44,11 +44,11 @@ public final class RunnaProfileEntry {
                 if (content == null) return;
                 contentRoot = content;
 
-                overlay = buildRow(activity);
-                content.addView(overlay, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                    Gravity.TOP));
-                overlay.setVisibility(View.GONE);
+                button = buildButton(activity);
+                content.addView(button, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.TOP | Gravity.START));
+                button.setVisibility(View.GONE);
 
                 content.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
                     @Override
@@ -66,7 +66,7 @@ public final class RunnaProfileEntry {
     /** Re-position/visibility pass; cheap when throttled, silent on any failure. */
     private static void sync(Activity activity) {
         try {
-            if (!wired || overlay == null || contentRoot == null) return;
+            if (!wired || button == null || contentRoot == null) return;
             long now = android.os.SystemClock.uptimeMillis();
             if (now - lastScan < SCAN_INTERVAL_MS) return;
             lastScan = now;
@@ -74,53 +74,58 @@ public final class RunnaProfileEntry {
             int[] contentOrigin = new int[2];
             contentRoot.getLocationOnScreen(contentOrigin);
 
-            // The profile screen's root group, found by its testID.
-            ViewGroup screenRoot = findScreenRoot(contentRoot, SCREEN_TEST_ID, 0);
-            if (screenRoot == null) {
-                overlay.setVisibility(View.GONE);
+            int[] marker = findTextBounds(contentRoot, MARKER, 0);
+            if (marker == null) {
+                button.setVisibility(View.GONE);
                 return;
             }
-            int[] screenPos = new int[2];
-            screenRoot.getLocationOnScreen(screenPos);
-            int top = screenPos[1] - contentOrigin[1] + dp(activity, 2);
+            // Same row as EDIT PROFILE, to its left. Marker bounds are screen-space;
+            // the button lives in the content view, so subtract the content origin.
+            int height = marker[3] - marker[1];
+            int right = marker[0] - contentOrigin[0] - dp(activity, 10);
+            int left = Math.max(dp(activity, 12), right - dp(activity, 150));
+            int top = marker[1] - contentOrigin[1];
 
-            FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) overlay.getLayoutParams();
+            FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) button.getLayoutParams();
+            params.leftMargin = left;
             params.topMargin = top;
-            params.height = dp(activity, 52);
-            overlay.setLayoutParams(params);
-            overlay.setVisibility(View.VISIBLE);
+            params.width = right - left;
+            params.height = height;
+            button.setLayoutParams(params);
+            button.setVisibility(View.VISIBLE);
         } catch (Throwable ignored) {
         }
     }
 
     /**
-     * The profile screen's root group, found by the screen testID that React Native
-     * exposes as the group's content description. The RN hierarchy nests deeply
-     * (each JS view is a native view), so the depth bound is generous; the walk is
-     * throttled by the caller.
+     * Screen-space [left, top, right, bottom] of the first TextView carrying the
+     * exact text, or null. The RN hierarchy nests deeply (each JS view is a native
+     * view), so the depth bound is generous; the walk is throttled by the caller.
      */
-    private static ViewGroup findScreenRoot(ViewGroup root, String testId, int depth) {
+    private static int[] findTextBounds(ViewGroup root, String text, int depth) {
         if (depth > 64) return null;
         for (int i = 0; i < root.getChildCount(); i++) {
             View child = root.getChildAt(i);
-            CharSequence desc = child.getContentDescription();
-            if (desc != null && testId.contentEquals(desc) && child instanceof ViewGroup) {
-                return (ViewGroup) child;
-            }
-            if (child instanceof ViewGroup) {
-                ViewGroup found = findScreenRoot((ViewGroup) child, testId, depth + 1);
+            if (child instanceof TextView) {
+                if (text.equals(((TextView) child).getText().toString())) {
+                    int[] out = new int[2];
+                    child.getLocationOnScreen(out);
+                    return new int[] { out[0], out[1], out[0] + child.getWidth(), out[1] + child.getHeight() };
+                }
+            } else if (child instanceof ViewGroup) {
+                int[] found = findTextBounds((ViewGroup) child, text, depth + 1);
                 if (found != null) return found;
             }
         }
         return null;
     }
 
-    private static FrameLayout buildRow(final Activity activity) {
+    private static FrameLayout buildButton(final Activity activity) {
         FrameLayout row = new FrameLayout(activity);
         GradientDrawable bg = new GradientDrawable();
         // Match the app's list-row card colour so the entry reads as a native row.
         bg.setColor(Color.rgb(37, 43, 52));
-        bg.setCornerRadius(dp(activity, 12));
+        bg.setCornerRadius(dp(activity, 10));
         row.setBackground(bg);
         row.setClickable(true);
         row.setFocusable(true);
@@ -132,27 +137,14 @@ public final class RunnaProfileEntry {
         });
 
         TextView label = new TextView(activity);
-        label.setText("Morphe patches");
+        label.setText("Morphe");
         label.setTextColor(Color.WHITE);
-        label.setTextSize(15);
+        label.setTextSize(13);
         label.setTypeface(Typeface.DEFAULT_BOLD);
-        label.setGravity(Gravity.CENTER_VERTICAL);
-        FrameLayout.LayoutParams labelParams = new FrameLayout.LayoutParams(
+        label.setGravity(Gravity.CENTER);
+        row.addView(label, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
-            Gravity.START | Gravity.CENTER_VERTICAL);
-        labelParams.leftMargin = dp(activity, 16);
-        row.addView(label, labelParams);
-
-        TextView chevron = new TextView(activity);
-        chevron.setText("›");
-        chevron.setTextColor(Color.rgb(167, 173, 181));
-        chevron.setTextSize(18);
-        chevron.setGravity(Gravity.CENTER_VERTICAL);
-        FrameLayout.LayoutParams chevronParams = new FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT,
-            Gravity.END | Gravity.CENTER_VERTICAL);
-        chevronParams.rightMargin = dp(activity, 14);
-        row.addView(chevron, chevronParams);
+            Gravity.CENTER));
 
         return row;
     }
