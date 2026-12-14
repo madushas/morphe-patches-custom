@@ -88,9 +88,32 @@ val runnaDebugLoggingPatch = bytecodePatch(
                 invoke-virtual {$body, $scratchA}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
                 move-result $scratchB
                 if-eqz $scratchB, :morphe_dbg_no_dump
-                const-string $scratchA, "MorpheRunna-CAT"
-                invoke-static {$scratchA, $body}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+                invoke-virtual {$body}, Ljava/lang/String;->length()I
+                move-result $scratchB
+                const/4 $scratchA, 0x320
+                invoke-static {$scratchB, $scratchA}, Ljava/lang/Math;->min(II)I
+                move-result $scratchB
+                const/4 $scratchA, 0x0
+                invoke-virtual {$body, $scratchA, $scratchB}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+                move-result-object $scratchA
+                const-string $scratchB, "MorpheRunna-CAT"
+                invoke-static {$scratchB, $scratchA}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
                 :morphe_dbg_no_dump
+                const-string $scratchA, "subscriptionStatus"
+                invoke-virtual {$body, $scratchA}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+                move-result $scratchB
+                if-eqz $scratchB, :morphe_dbg_no_sub
+                invoke-virtual {$body}, Ljava/lang/String;->length()I
+                move-result $scratchB
+                const/4 $scratchA, 0x320
+                invoke-static {$scratchB, $scratchA}, Ljava/lang/Math;->min(II)I
+                move-result $scratchB
+                const/4 $scratchA, 0x0
+                invoke-virtual {$body, $scratchA, $scratchB}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+                move-result-object $scratchA
+                const-string $scratchB, "MorpheRunna-SUB"
+                invoke-static {$scratchB, $scratchA}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+                :morphe_dbg_no_sub
             """,
         )
 

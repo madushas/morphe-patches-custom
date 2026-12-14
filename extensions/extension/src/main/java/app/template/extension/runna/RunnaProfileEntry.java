@@ -24,10 +24,10 @@ import android.widget.TextView;
  * Hooks never throw: any failure leaves the app exactly as stock.
  */
 public final class RunnaProfileEntry {
-    // The row sits in the boundary gap of the MY STUFF section: below its last item
-    // (parkrun Barcode) and above the Referral Code row — both stable text markers.
-    private static final String MARKER_ABOVE = "parkrun Barcode";
-    private static final String MARKER_BELOW = "Referral Code";
+    // The row sits between the Referral Code row (above) and the MY STUFF section
+    // header (below) — both stable text markers of the profile page.
+    private static final String MARKER_ABOVE = "Referral Code";
+    private static final String MARKER_BELOW = "MY STUFF";
     private static final long SCAN_INTERVAL_MS = 250;
 
     private static boolean wired = false;
@@ -81,9 +81,10 @@ public final class RunnaProfileEntry {
                 overlay.setVisibility(View.GONE);
                 return;
             }
-            // Both markers on screen and in natural order (above sits before below).
+            // Both markers on screen and in natural order (above sits before below):
+            // row top = the ABOVE text's bottom; row bottom = the BELOW text's top.
             int top = above[1] - contentOrigin[1] + dp(activity, 2);
-            int bottom = below[1] - contentOrigin[1] - dp(activity, 2);
+            int bottom = below[0] - contentOrigin[1] - dp(activity, 2);
             int height = bottom - top;
             if (height < dp(activity, 26) || height > dp(activity, 90)) {
                 overlay.setVisibility(View.GONE);
