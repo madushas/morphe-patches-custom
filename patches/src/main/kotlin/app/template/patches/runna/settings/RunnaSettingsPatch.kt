@@ -89,5 +89,9 @@ internal fun applySettingsManifest(doc: Document) {
     activity.setAttribute("android:name", SETTINGS_ACTIVITY)
     activity.setAttribute("android:label", "Morphe settings")
     activity.setAttribute("android:exported", "false")
+    // The app theme paints the Runna launch logo as the window background; the
+    // settings screen is a plain dark surface, so it uses the platform dark
+    // theme and paints its own opaque background.
+    activity.setAttribute("android:theme", "@android:style/Theme.Material.NoActionBar")
     application.appendChild(activity)
 }

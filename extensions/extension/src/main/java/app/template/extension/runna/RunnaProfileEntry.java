@@ -127,8 +127,8 @@ public final class RunnaProfileEntry {
             int[] contentOrigin = new int[2];
             contentRoot.getLocationOnScreen(contentOrigin);
 
-            int[] marker = findTextBounds(contentRoot, MARKER, 0);
-            if (marker == null) {
+            View markerView = findTextView(contentRoot, MARKER, 0);
+            if (markerView == null) {
                 if (button.getVisibility() != View.GONE) {
                     android.util.Log.i("MorpheRunna", "entry hidden (marker gone)");
                 }
@@ -144,25 +144,56 @@ public final class RunnaProfileEntry {
             }
             if (button.getVisibility() != View.VISIBLE) {
                 android.util.Log.i("MorpheRunna", "entry marker found at "
-                    + marker[0] + "," + marker[1] + " " + (marker[3] - marker[1]) + "px tall");
+                    + markerView.getWidth() + "x" + markerView.getHeight());
             }
             dumpedOnce = false;
-            // Same row as EDIT PROFILE, to its left. Marker bounds are screen-space;
-            // the button lives in the content view, so subtract the content origin.
-            int height = marker[3] - marker[1];
-            int right = marker[0] - contentOrigin[0] - dp(activity, 10);
-            int left = Math.max(dp(activity, 12), right - dp(activity, 150));
-            int top = marker[1] - contentOrigin[1];
+
+            // The marker text sits inside the white "EDIT PROFILE" pill. Use the
+            // pill's own bounds when its container is pill-shaped, so the entry
+            // never lands under the button.
+            int[] anchor = new int[2];
+            int anchorWidth = markerView.getWidth();
+            int anchorHeight = markerView.getHeight();
+            markerView.getLocationOnScreen(anchor);
+            View container = markerView.getParent() instanceof View ? (View) markerView.getParent() : null;
+            if (container != null && container.getWidth() > 0
+                    && container.getWidth() <= markerView.getWidth() + dp(activity, 140)) {
+                container.getLocationOnScreen(anchor);
+                anchorWidth = container.getWidth();
+                anchorHeight = container.getHeight();
+            }
+
+            // Right of the EDIT PROFILE pill, on the same row.
+            int left = anchor[0] + anchorWidth - contentOrigin[0] + dp(activity, 8);
+            int top = anchor[1] - contentOrigin[1]
+                    + Math.max(0, (anchorHeight - dp(activity, 22)) / 2);
 
             FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) button.getLayoutParams();
             params.leftMargin = left;
             params.topMargin = top;
-            params.width = right - left;
-            params.height = height;
+            params.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+            params.height = Math.max(dp(activity, 24), Math.min(dp(activity, 40), anchorHeight));
             button.setLayoutParams(params);
             button.setVisibility(View.VISIBLE);
         } catch (Throwable ignored) {
         }
+    }
+
+    /** First visible TextView carrying the exact text, or null. */
+    private static View findTextView(ViewGroup root, String text, int depth) {
+        // React Native nests one native view per JS node; profile screens exceed
+        // 100 levels. Skip invisible subtrees to keep the throttled walk cheap.
+        if (depth > 256 || root.getVisibility() != View.VISIBLE) return null;
+        for (int i = 0; i < root.getChildCount(); i++) {
+            View child = root.getChildAt(i);
+            if (child instanceof TextView) {
+                if (text.equals(((TextView) child).getText().toString())) return child;
+            } else if (child instanceof ViewGroup) {
+                View found = findTextView((ViewGroup) child, text, depth + 1);
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     /**
@@ -193,12 +224,13 @@ public final class RunnaProfileEntry {
     private static FrameLayout buildButton(final Activity activity) {
         FrameLayout row = new FrameLayout(activity);
         GradientDrawable bg = new GradientDrawable();
-        // Match the app's list-row card colour so the entry reads as a native row.
+        // Runna's own card colour, so the entry reads as part of the page.
         bg.setColor(Color.rgb(37, 43, 52));
-        bg.setCornerRadius(dp(activity, 10));
+        bg.setCornerRadius(dp(activity, 18));
         row.setBackground(bg);
         row.setClickable(true);
         row.setFocusable(true);
+        row.setPadding(dp(activity, 14), 0, dp(activity, 14), 0);
         row.setOnClickListener(v -> {
             try {
                 activity.startActivity(new android.content.Intent(activity, RunnaSettingsActivity.class));
@@ -207,13 +239,14 @@ public final class RunnaProfileEntry {
         });
 
         TextView label = new TextView(activity);
-        label.setText("Morphe");
-        label.setTextColor(Color.WHITE);
-        label.setTextSize(13);
+        label.setText("Morphe patches");
+        // Runna's accent colour ("neptune").
+        label.setTextColor(Color.rgb(53, 204, 182));
+        label.setTextSize(12);
         label.setTypeface(Typeface.DEFAULT_BOLD);
         label.setGravity(Gravity.CENTER);
         row.addView(label, new FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT,
             Gravity.CENTER));
 
         return row;

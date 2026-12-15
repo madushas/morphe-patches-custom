@@ -3,6 +3,7 @@ package app.template.extension.runna;
 import android.widget.LinearLayout;
 import app.template.extension.shared.settings.MorpheSettings;
 import app.template.extension.shared.settings.MorpheSettingsActivity;
+import app.template.extension.shared.settings.MorpheTheme;
 import app.template.extension.shared.settings.Setting;
 
 /** Runna's native Morphe settings page. Only installed patches are interactive. */
@@ -11,6 +12,22 @@ public final class RunnaSettingsActivity extends MorpheSettingsActivity {
     protected void onCreate(android.os.Bundle savedInstanceState) {
         MorpheSettings.init(this, definitions());
         super.onCreate(savedInstanceState);
+    }
+
+    /**
+     * Runna's own dark palette, read from its JS theme module and verified
+     * against the rendered profile screen: page #181B21, cards #252B34,
+     * primary text #E2E8F0, secondary #64748B, accent "neptune" #35CCB6.
+     */
+    @Override
+    protected MorpheTheme theme() {
+        return new MorpheTheme(
+                0xFF181B21, // page background
+                0xFF252B34, // card surface
+                0xFF35CCB6, // accent (Runna's "neptune")
+                0xFF181B21, // text on accent
+                0xFFE2E8F0, // primary text
+                0xFF64748B); // secondary text
     }
 
     @Override
