@@ -24,16 +24,17 @@ public final class MyDialogSettingsActivity extends MorpheSettingsActivity {
     }
 
     /**
-     * MyDialog's own light palette: Dialog brand orange accent on a white page
-     * with light grey cards (verified against the rendered settings screen;
-     * the tokens #f6f6f6/#333333/#555555 ship in the app's JS bundle).
+     * MyDialog's own light palette: the brand purple (#880167, sampled from the
+     * app's usage card and the user-card phone icon on the running app) as the
+     * accent on a white page with light grey cards (#f6f6f6/#333333/#555555,
+     * verified against the rendered screens).
      */
     @Override
     protected MorpheTheme theme() {
         return new MorpheTheme(
                 0xFFFFFFFF, // page background
                 0xFFF6F6F6, // card surface
-                0xFFF26522, // accent (Dialog orange)
+                0xFF880167, // accent (MyDialog brand purple)
                 0xFFFFFFFF, // text on accent
                 0xFF333333, // primary text
                 0xFF555555); // secondary text

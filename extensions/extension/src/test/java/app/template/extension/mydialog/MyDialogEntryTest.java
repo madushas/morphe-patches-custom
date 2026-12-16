@@ -15,6 +15,16 @@ import org.junit.Test;
 public class MyDialogEntryTest {
 
     @Test
+    public void matchesTheSettingsLauncherRow() {
+        assertTrue(MyDialogEntry.isFooterMarker("Settings"));
+    }
+
+    @Test
+    public void matchesTheSettingsScreenFirstRow() {
+        assertTrue(MyDialogEntry.isFooterMarker("Username"));
+    }
+
+    @Test
     public void matchesTheRawFooterLabel() {
         assertTrue(MyDialogEntry.isFooterMarker("Device ID"));
     }
@@ -41,6 +51,8 @@ public class MyDialogEntryTest {
     public void rejectsUnrelatedSettingsText() {
         assertFalse(MyDialogEntry.isFooterMarker("Device"));
         assertFalse(MyDialogEntry.isFooterMarker("ID"));
+        assertFalse(MyDialogEntry.isFooterMarker("Sign Out"));
+        assertFalse(MyDialogEntry.isFooterMarker("Terms and conditions"));
         assertFalse(MyDialogEntry.isFooterMarker("Device ID Card"));
         assertFalse(MyDialogEntry.isFooterMarker("App Version"));
         assertFalse(MyDialogEntry.isFooterMarker("Help center"));

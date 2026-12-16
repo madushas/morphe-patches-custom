@@ -12,29 +12,21 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 
 /**
- * The "Morphe settings" row inside MyDialog's own settings surfaces.
+ * The "Morphe settings" entry inside MyDialog's own settings screen.
  *
- * MyDialog's screens are JavaScript (React Native), so the entry cannot be a real
- * list item. Instead a native row is placed in the activity's content view
- * (outside React Native's managed hierarchy, so reconciliation can never remove
- * it), positioned from a stable text marker on the host screen — the row directly
- * above it, spanning the list width. The row is visible only while a marker is on
- * screen and re-positions on every layout pass so it follows scrolling.
+ * MyDialog's screens are JavaScript (React Native) and this app's RN touch
+ * tree exposes no clickable/native ancestors the Runna card-hijack pattern
+ * needs (verified on device: every ancestor reports isClickable=false), so the
+ * entry is a native row placed ON TOP OF the app's own user card at the top of
+ * the settings screen: same rect, MyDialog's card surface, "Morphe settings"
+ * label with the brand-purple chevron. Tapping it opens the Morphe settings
+ * screen; the underlying RN card never sees the touch. The row sits outside
+ * React Native's managed hierarchy, so reconciliation can never remove it.
  *
- * MARKERS (18.7.3, verified on device):
- *  - "Settings" on the app's features/menu screen — the row sits directly above
- *    the app's own Settings entry, the app's settings launcher list.
- *  - "Username" on the app's settings screen — the row sits above the first row,
- *    i.e. at the top of the settings list.
- *  - "Device ID" / "ID ⚡<patch version>" (patched footer, kept for older
- *    fixtures that still ship the footer row) — 18.7.3 does NOT ship it.
- *
- * Localization caveat: markers are English labels; on a non-English UI the row
- * simply stays hidden and the launcher long-press shortcut remains the entry.
- *
- * Styling follows MyDialog's own light palette: light-grey card surface,
- * dark label, Dialog-orange chevron — the same tokens the native settings page
- * uses, so the row reads as part of the page.
+ * The scan: a throttled tick (the RN runtime re-creates the content view on
+ * host events) walks the content view for the marker TextView ("Username" on
+ * the settings screen; "Settings" / the patched footer on other screens) and
+ * positions the row exactly on the marker's rect, following it on scroll.
  *
  * Hooks never throw: any failure leaves the app exactly as stock.
  */
@@ -53,7 +45,7 @@ public final class MyDialogEntry {
     // MyDialog's own palette (same tokens as MyDialogSettingsActivity).
     private static final int SURFACE = 0xFFF6F6F6;
     private static final int TEXT_PRIMARY = 0xFF333333;
-    private static final int ACCENT = 0xFFF26522;
+    private static final int ACCENT = 0xFF880167;
 
     private static boolean wired = false;
     private static boolean dumpedOnce = false;
@@ -223,17 +215,17 @@ public final class MyDialogEntry {
             int[] markerOnScreen = new int[2];
             markerView.getLocationOnScreen(markerOnScreen);
 
-            int rowHeight = dp(activity, 52);
-            int sideInset = dp(activity, 16);
-            int left = sideInset;
-            int top = markerOnScreen[1] - contentOrigin[1] - rowHeight - dp(activity, 6);
-            if (top < dp(activity, 8)) top = dp(activity, 8);
+            // Exactly on the marker's rect: the row IS the card visually.
+            final int left = markerView.getLeft();
+            final int top = markerOnScreen[1] - contentOrigin[1];
+            final int width = markerView.getWidth();
+            final int height = markerView.getHeight();
 
             FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) row.getLayoutParams();
             params.leftMargin = left;
             params.topMargin = top;
-            params.width = contentRoot.getWidth() - 2 * sideInset;
-            params.height = rowHeight;
+            params.width = width;
+            params.height = height;
             row.setLayoutParams(params);
             row.setVisibility(View.VISIBLE);
         } catch (Throwable ignored) {
