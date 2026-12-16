@@ -237,35 +237,63 @@ public final class MyDialogEntry {
      * node budget: this app's React Native view trees exceed the old depth cap, so a
      * depth-limited DFS never reached the settings rows (the row parked top-left).
      */
-    /**
-     * The marker view the row anchors above, or null: the shallowest visible
-     * TextView matching ANY marker. Single-pass BFS (not per-marker priority —
-     * the per-marker variant doubled the traversal cost and, on this app's
-     * trees, could not reach the deep Username card before its budget ran out).
+        /**
+     * The marker TextView the row is placed on: the FIRST marker in priority
+     * order (Username -> Settings -> Device ID) that is on screen.
      *
-     * Iterative BFS with a node budget: this app's React Native view trees
-     * exceed the old 256-level depth cap, so the depth-limited DFS never
-     * reached the settings rows and the row parked at the top-left corner.
+     * Priority matters here and is device-verified: the settings screen renders
+     * BOTH the "Settings" title bar and the "Username" card, and a single
+     * shallowest-first pass always resolved the title bar, leaving the entry on
+     * the app bar instead of the user card. One budgeted BFS per marker — the
+     * budget is per marker, and the walk reaches the deep cards fine.
      */
     private static View findFooterMarkerView(ViewGroup root) {
+        for (final String marker : MARKERS) {
+            final View hit = findByMarker(root, marker);
+            if (hit != null) return hit;
+        }
+        return null;
+    }
+
+    /** Budgeted BFS for one specific marker (exact, or the "…: value" render). */
+    private static View findByMarker(ViewGroup root, final String marker) {
         final int budget = 30_000;
         java.util.ArrayDeque<View> queue = new java.util.ArrayDeque<>(512);
         queue.add(root);
         int visited = 0;
         while (!queue.isEmpty() && visited++ < budget) {
-            View node = queue.poll();
+            final View node = queue.poll();
             if (!(node instanceof ViewGroup)) continue;
-            ViewGroup group = (ViewGroup) node;
+            final ViewGroup group = (ViewGroup) node;
             if (group.getVisibility() != View.VISIBLE) continue;
             for (int i = 0; i < group.getChildCount(); i++) {
-                View child = group.getChildAt(i);
-                if (child instanceof TextView && isFooterMarker(((TextView) child).getText())) {
+                final View child = group.getChildAt(i);
+                if (child instanceof TextView
+                        && matchesMarker(((TextView) child).getText(), marker)) {
                     return child;
                 }
                 if (child instanceof ViewGroup) queue.add(child);
             }
         }
         return null;
+    }
+
+    /** One specific marker: exact, the "…: value" render, or the patched footer. */
+    private static boolean matchesMarker(final CharSequence text, final String marker) {
+        if (text == null) return false;
+        final String s = text.toString();
+        if (s.equals(marker)) return true;
+        if (s.startsWith(marker) && s.length() > marker.length()
+                && s.charAt(marker.length()) == ':') {
+            return true;
+        }
+        if ("Device ID".equals(marker) && s.startsWith(PATCHED_MARKER_PREFIX)) {
+            String rest = s.substring(PATCHED_MARKER_PREFIX.length()).trim();
+            int colon = rest.indexOf(':');
+            String version = colon >= 0 ? rest.substring(0, colon) : rest;
+            return version.matches("[0-9][0-9.]*");
+        }
+        return false;
     }
 
     private static FrameLayout buildRow(final Activity activity) {
