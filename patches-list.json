@@ -586,6 +586,133 @@
       "options": []
     },
     {
+      "name": "Data viewer capture",
+      "description": "Records the app's own account/service API payloads (balance, usage, quota, plans, tier points, device info) into Morphe settings → Data viewer. Secrets are redacted, data stays on the device.",
+      "default": true,
+      "category": "Utility",
+      "compatiblePackages": [
+        {
+          "packageName": "test.omobio.dialogsc",
+          "name": "MyDialog",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F26522",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 1130100232,
+                "ARMEABI_V7A": 1130100232,
+                "X86_64": 1130100232,
+                "X86": 1130100232
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 1130100213,
+                "ARMEABI_V7A": 1130100213,
+                "X86_64": 1130100213,
+                "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "net.omobio.dialogsc",
+          "name": "MyDialog",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F26522",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 1130100232,
+                "ARMEABI_V7A": 1130100232,
+                "X86_64": 1130100232,
+                "X86": 1130100232
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 1130100213,
+                "ARMEABI_V7A": 1130100213,
+                "X86_64": 1130100213,
+                "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Debug: log premium hooks (alpha)",
       "description": "ALPHA ONLY — log markers for the premium entitlement spoof and the plan-response rewrite gate (tag MorpheRunna). Use to triage freezes and verify the gate scopes correctly. Remove before any release build.",
       "default": false,

@@ -19,6 +19,7 @@ public final class MyDialogSettingsText {
         return Collections.unmodifiableList(Arrays.asList(
                 "Privacy",
                 "Permissions",
+                "Data viewer",
                 "Built-in changes"));
     }
 
@@ -31,6 +32,14 @@ public final class MyDialogSettingsText {
                 + "Feature permissions are kept — SMS, phone state, calendar, location "
                 + "and notification dialogs still work. This strip cannot be toggled: "
                 + "changing it needs re-patching the app.";
+    }
+
+    /** Empty-state text for the data viewer. */
+    public static String dataViewerEmpty() {
+        return "No account payloads captured yet. Open the app's balance, usage, "
+                + "plan or device screens — the last "
+                + "responses appear here. Tokens and passwords are removed before "
+                + "anything is stored; nothing leaves the device.";
     }
 
     /** The static-change note beside the privacy switches. */

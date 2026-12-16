@@ -13,10 +13,18 @@ import org.junit.Test;
 public class MyDialogSettingsTextTest {
 
     @Test
-    public void sectionsAreSplitPrivacyPermissionsBuiltIn() {
+    public void sectionsAreSplitPrivacyPermissionsViewerBuiltIn() {
         assertEquals(
-                java.util.Arrays.asList("Privacy", "Permissions", "Built-in changes"),
+                java.util.Arrays.asList("Privacy", "Permissions", "Data viewer", "Built-in changes"),
                 MyDialogSettingsText.sectionTitles());
+    }
+
+    @Test
+    public void dataViewerEmptyStateExplainsRedactionAndCapture() {
+        String empty = MyDialogSettingsText.dataViewerEmpty();
+        assertTrue(empty.contains("balance"));
+        assertTrue(empty.contains("Tokens"));
+        assertTrue(empty.contains("device"));
     }
 
     @Test

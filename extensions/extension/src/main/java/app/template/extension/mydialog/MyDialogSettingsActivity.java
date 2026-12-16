@@ -1,6 +1,15 @@
 package app.template.extension.mydialog;
 
+import android.graphics.Typeface;
+import android.view.Gravity;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.graphics.drawable.GradientDrawable;
+
+import java.util.List;
+
 import app.template.extension.shared.settings.MorpheSettings;
 import app.template.extension.shared.settings.MorpheSettingsActivity;
 import app.template.extension.shared.settings.MorpheTheme;
@@ -53,12 +62,81 @@ public final class MyDialogSettingsActivity extends MorpheSettingsActivity {
         section("Permissions");
         note(MyDialogSettingsText.permissionsNote());
 
+        section("Data viewer");
+        List<MyDialogTrafficLog.Entry> captured = MyDialogTrafficLog.entries();
+        if (captured.isEmpty()) {
+            note(MyDialogSettingsText.dataViewerEmpty());
+        } else {
+            note(captured.size() + " of the last " + MyDialogTrafficLog.MAX_ENTRIES
+                    + " account payloads. Tap a row to read it. Secrets are removed "
+                    + "before storing; nothing leaves the device.");
+            for (int i = captured.size() - 1; i >= 0; i--) {
+                addViewerRow(root, captured.get(i));
+            }
+        }
+
         section("Built-in changes");
         note(MyDialogSettingsText.builtInNote());
 
         pauseControl();
         backupControls();
         aboutControls();
+    }
+
+    /** One captured payload: a card row that opens the body in a scrollable dialog. */
+    private void addViewerRow(LinearLayout root, final MyDialogTrafficLog.Entry entry) {
+        final FrameLayout card = new FrameLayout(this);
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(0xFFF6F6F6);
+        background.setCornerRadius(dp(14));
+        card.setBackground(background);
+        card.setClickable(true);
+        card.setFocusable(true);
+        card.setPadding(dp(16), dp(10), dp(16), dp(10));
+
+        final TextView label = new TextView(this);
+        label.setText(entry.label() + "  ·  " + MyDialogTrafficLog.age(entry));
+        label.setTextColor(0xFF333333);
+        label.setTextSize(14);
+        label.setTypeface(Typeface.DEFAULT_BOLD);
+        label.setGravity(Gravity.CENTER_VERTICAL);
+        card.addView(label, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.START | Gravity.CENTER_VERTICAL));
+
+        final TextView chevron = new TextView(this);
+        chevron.setText("›");
+        chevron.setTextColor(0xFFF26522);
+        chevron.setTextSize(20);
+        chevron.setGravity(Gravity.CENTER);
+        card.addView(chevron, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT,
+                Gravity.END | Gravity.CENTER_VERTICAL));
+
+        card.setOnClickListener(v -> {
+            try {
+                final android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+                final TextView body = new TextView(this);
+                body.setText(entry.body);
+                body.setTextSize(12);
+                body.setTypeface(Typeface.MONOSPACE);
+                body.setTextColor(0xFF333333);
+                body.setPadding(dp(12), dp(12), dp(12), dp(12));
+                body.setTextIsSelectable(true);
+                scroll.addView(body);
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle(entry.url)
+                        .setView(scroll)
+                        .setPositiveButton("Close", null)
+                        .show();
+            } catch (Throwable ignored) {
+            }
+        });
+
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = dp(6);
+        root.addView(card, params);
     }
 
     @Override
