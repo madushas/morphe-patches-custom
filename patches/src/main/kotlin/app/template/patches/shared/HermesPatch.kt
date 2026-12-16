@@ -36,8 +36,16 @@ fun hermesPatch(supplier: () -> Set<Pair<String, String>>) =
 /**
  * Core byte-level apply used by both entry points: same-length unique replacements
  * against the compiled Hermes bundle.
+ *
+ * [mutate] runs after the magic check and before the replacements, for structural
+ * edits that are not a static (from, to) pair (e.g. killing a JS component by
+ * rewriting its bytecode — see FloatingWidgetKill). One read, one SHA-1 recompute.
  */
-fun hermesApply(replacements: Set<Pair<ByteArray, ByteArray>>, source: String) {
+fun hermesApply(
+    replacements: Set<Pair<ByteArray, ByteArray>>,
+    source: String,
+    mutate: ((ByteArray) -> Unit)? = null,
+) {
     val file = resourceFile(HERMES_BUNDLE_PATH, true)
     if (!file.exists()) {
         throw FileNotFoundException("Hermes bytecode bundle not found at: $HERMES_BUNDLE_PATH")
@@ -49,6 +57,7 @@ fun hermesApply(replacements: Set<Pair<ByteArray, ByteArray>>, source: String) {
     }
 
     val version = fileBytes.readLittleEndianInt(8)
+    mutate?.invoke(fileBytes)
     replacements.forEach { (from, to) ->
         fileBytes.replaceUnique(from, to, source)
     }

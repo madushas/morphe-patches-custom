@@ -334,6 +334,50 @@
       "options": []
     },
     {
+      "name": "Custom API response rewrites",
+      "description": "Rewrites fields in the API responses the app receives (plan locks, subscription state, catalogue flags) using `from|to` pairs supplied at patch time in the RUNNA_RESPONSE_REWRITES environment variable. Unset → the patch does nothing.",
+      "default": true,
+      "category": "Customisation",
+      "compatiblePackages": [
+        {
+          "packageName": "com.runbuddy.prod",
+          "name": "Runna",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#1B1B1B",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.63.0",
+              "versionCodes": {
+                "ARM64_V8A": 2090,
+                "ARMEABI_V7A": 2090,
+                "X86_64": 2090,
+                "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Custom app name",
       "description": "Renames the Runna app on your home screen (Settings > Apps) to the value of the runnaAppName option. Leave the option empty to keep the original name.",
       "default": false,
@@ -452,6 +496,94 @@
           "values": null
         }
       ]
+    },
+    {
+      "name": "Custom share-screen overlays",
+      "description": "Swaps the share-screen SVG overlays (gradient, Parkrun gradient, Running Day logo) for custom artwork. The files are picked at patch time with the RUNNA_SHARE_GRADIENT / RUNNA_SHARE_PARKRUN / RUNNA_SHARE_LOGO / RUNNA_SHARE_LOGO_MONO environment variables; unset variables keep the stock overlay, so the patch does nothing on its own.",
+      "default": true,
+      "category": "Customisation",
+      "compatiblePackages": [
+        {
+          "packageName": "com.runbuddy.prod",
+          "name": "Runna",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#1B1B1B",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.63.0",
+              "versionCodes": {
+                "ARM64_V8A": 2090,
+                "ARMEABI_V7A": 2090,
+                "X86_64": 2090,
+                "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Custom string overrides",
+      "description": "Swaps hardcoded strings in the Hermes bundle using a list of same-length replacements (`from|to` per line), read from the file named by the RUNNA_STRING_OVERRIDES environment variable. Unset → the patch does nothing.",
+      "default": true,
+      "category": "Customisation",
+      "compatiblePackages": [
+        {
+          "packageName": "com.runbuddy.prod",
+          "name": "Runna",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#1B1B1B",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.63.0",
+              "versionCodes": {
+                "ARM64_V8A": 2090,
+                "ARMEABI_V7A": 2090,
+                "X86_64": 2090,
+                "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Debug: log premium hooks (alpha)",
@@ -605,6 +737,18 @@
           "formFactor": "MOBILE",
           "targets": [
             {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": "18.7.2",
               "versionCodes": {
                 "ARM64_V8A": 1130100233,
@@ -651,6 +795,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.2",
               "versionCodes": {
@@ -742,6 +898,18 @@
           "formFactor": "MOBILE",
           "targets": [
             {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": "18.7.2",
               "versionCodes": {
                 "ARM64_V8A": 1130100233,
@@ -788,6 +956,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.2",
               "versionCodes": {
@@ -977,6 +1157,18 @@
           "formFactor": "MOBILE",
           "targets": [
             {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": "18.7.2",
               "versionCodes": {
                 "ARM64_V8A": 1130100233,
@@ -1023,6 +1215,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.2",
               "versionCodes": {
@@ -1166,6 +1370,18 @@
           "formFactor": "MOBILE",
           "targets": [
             {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": "18.7.2",
               "versionCodes": {
                 "ARM64_V8A": 1130100233,
@@ -1212,6 +1428,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.2",
               "versionCodes": {
@@ -1355,6 +1583,18 @@
           "formFactor": "MOBILE",
           "targets": [
             {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": "18.7.2",
               "versionCodes": {
                 "ARM64_V8A": 1130100233,
@@ -1401,6 +1641,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.2",
               "versionCodes": {
@@ -1739,6 +1991,18 @@
           "formFactor": "MOBILE",
           "targets": [
             {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": "18.7.2",
               "versionCodes": {
                 "ARM64_V8A": 1130100233,
@@ -1785,6 +2049,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.2",
               "versionCodes": {
@@ -2091,6 +2367,50 @@
               },
               "isExperimental": false,
               "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Expert: script Morphe switches from adb",
+      "description": "EXPERT ONLY — lets adb set the Morphe switches (activity start extras or a shell-only broadcast), so every switch combination can be exercised on a real device. Remove before any release build.",
+      "default": false,
+      "category": "Expert",
+      "compatiblePackages": [
+        {
+          "packageName": "com.runbuddy.prod",
+          "name": "Runna",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#1B1B1B",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.63.0",
+              "versionCodes": {
+                "ARM64_V8A": 2090,
+                "ARMEABI_V7A": 2090,
+                "X86_64": 2090,
+                "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
+              },
+              "isExperimental": false,
+              "minSdk": null,
               "description": null
             }
           ]
@@ -2422,6 +2742,18 @@
           "formFactor": "MOBILE",
           "targets": [
             {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": "18.7.2",
               "versionCodes": {
                 "ARM64_V8A": 1130100233,
@@ -2468,6 +2800,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.2",
               "versionCodes": {
@@ -2679,6 +3023,18 @@
           "formFactor": "MOBILE",
           "targets": [
             {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": "18.7.2",
               "versionCodes": {
                 "ARM64_V8A": 1130100233,
@@ -2725,6 +3081,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.2",
               "versionCodes": {
@@ -2801,6 +3169,18 @@
           "formFactor": "MOBILE",
           "targets": [
             {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": "18.7.2",
               "versionCodes": {
                 "ARM64_V8A": 1130100233,
@@ -2847,6 +3227,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.2",
               "versionCodes": {
@@ -2953,7 +3345,7 @@
     },
     {
       "name": "Morphe settings",
-      "description": "Adds a native Morphe settings entry with runtime switches, recovery, backup/restore and diagnostics. Static compatibility changes remain built in.",
+      "description": "Adds a native Morphe settings entry inside the app's settings page, with runtime privacy switches, recovery, backup/restore and diagnostics. Static compatibility changes remain built in.",
       "default": true,
       "category": "Settings",
       "compatiblePackages": [
@@ -2966,6 +3358,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.2",
               "versionCodes": {
@@ -3013,6 +3417,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.2",
               "versionCodes": {
@@ -3371,7 +3787,7 @@
     },
     {
       "name": "Remove AI assistant FAB (+ footer patch id)",
-      "description": "Removes the server-driven AI overlay FAB from every screen and surfaces the Morphe patch version on the side-menu footer (\"ID ⚡<version>\" next to the device id).",
+      "description": "Removes the AI overlay FAB button itself (not just its menu) from every screen, and surfaces the Morphe patch version on the side-menu footer (\"ID ⚡<version>\" next to the device id).",
       "default": true,
       "category": "Ads",
       "compatiblePackages": [
@@ -3384,6 +3800,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.2",
               "versionCodes": {
@@ -3431,6 +3859,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.2",
               "versionCodes": {
@@ -4311,6 +4751,18 @@
           "formFactor": "MOBILE",
           "targets": [
             {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": "18.7.2",
               "versionCodes": {
                 "ARM64_V8A": 1130100233,
@@ -4358,6 +4810,18 @@
           "formFactor": "MOBILE",
           "targets": [
             {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": "18.7.2",
               "versionCodes": {
                 "ARM64_V8A": 1130100233,
@@ -4388,6 +4852,50 @@
                 "ARMEABI_V7A": 1130100213,
                 "X86_64": 1130100213,
                 "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Suppress the TTS engine prompt",
+      "description": "Runna asks the user to install a text-to-speech engine when none is available. This patch makes the module report itself ready, so the modal never appears. Voice coaching stays silent on devices without a TTS engine.",
+      "default": false,
+      "category": "Experience",
+      "compatiblePackages": [
+        {
+          "packageName": "com.runbuddy.prod",
+          "name": "Runna",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#1B1B1B",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.63.0",
+              "versionCodes": {
+                "ARM64_V8A": 2090,
+                "ARMEABI_V7A": 2090,
+                "X86_64": 2090,
+                "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
               },
               "isExperimental": false,
               "minSdk": null,
@@ -4558,6 +5066,18 @@
           "formFactor": "MOBILE",
           "targets": [
             {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": "18.7.2",
               "versionCodes": {
                 "ARM64_V8A": 1130100233,
@@ -4604,6 +5124,18 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "18.7.2",
               "versionCodes": {
