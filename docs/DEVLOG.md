@@ -1356,3 +1356,10 @@ for the integrity gate.
 touchable groups, MyDialogCardHijack-style in-place hijack becomes possible.
 - Theme: Morphe settings accent 0xFFF26522 (orange) -> 0xFF880167 (MyDialog brand purple, sampled from the running app's usage card + user-card icon).
 - Leftover from the earlier slice: launcher long-press shortcut remains the second entry; data viewer; permissions strip.
+
+## 2026-12-17 · MyDialog: runtime theme presets (00f150f) — visual check pending
+- Slice: Runtime theme colours — Runna's runtime-theme architecture ported to MyDialog. Loaders here are public STATIC methods on JSBundleLoader (no Companion like Runna): createAssetLoader/createFileLoader RENAME+WRAPPER; themed asset loads delegate to the renamed FILE loader; materialiseFile refuses files inside the theme cache dir (anti-recursion).
+- MyDialogThemeRuntime: presets Light(identity)/Dark/AMOLED; same-length Hermes string-table value swaps of the app's own light tints (#F4F4F8/#F1F1F5/#F2F2F2/#F8F8F8/#EEEEEE/#F0F0F0/#F6F7F8/#F1F1F1/#EBEBEB/#D8D8D8) and text (#111111/#212121/#272727/#2C2C2C/#333333/#4A4A4A/#666666/#727272/#757575); brand purple + status colours kept; res/raw mirrored next to the themed copy; SHA-1 trailer recomputed for v>74; fail-open everywhere.
+- APPEARANCE section in Morphe settings: theme row + single-choice picker, stored in MyDialogSettings.THEME, applied at next start.
+- KNOWN SCOPE LIMIT: pure-white surfaces (#FFFFFF — shared with text-on-accent and borders) are not swapped, so white areas stay white in Dark/AMOLED. Extending the set needs on-device visual verification; user was asked and chose runtime-switchable scope; device verification pending (shared device kept foregrounding other apps).
+- entry fix recap this session: ac38532 anchors the row on the Username card (priority marker search: Username > Settings > Device ID footer).
