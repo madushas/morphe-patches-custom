@@ -1,5 +1,7 @@
 package app.template.extension.runna;
 
+import app.template.extension.shared.settings.Setting;
+
 /** Typed Runna Morphe switches. Keys are stable and used by both UI and hooks. */
 public final class RunnaSettings {
     public static final String PRO_UNLOCK = "runna_pro_unlock";
@@ -12,7 +14,29 @@ public final class RunnaSettings {
     public static final String FIREBASE_ANALYTICS = "runna_firebase_analytics";
     public static final String FACEBOOK_EVENTS = "runna_facebook_events";
     public static final String INTERCOM_EVENTS = "runna_intercom_events";
+    /** JSON colour table (slot → "#RRGGBB"); empty means the stock Runna palette. */
+    public static final String THEME_COLORS = "runna_theme_colors";
 
     private RunnaSettings() {
+    }
+
+    /**
+     * The switch registry. Shared by the settings screen and the expert switch
+     * control receiver so both agree on keys, defaults and stock values.
+     */
+    public static Setting<?>[] definitions() {
+        return new Setting<?>[] {
+                new Setting<>(PRO_UNLOCK, Boolean.class, true, false, true),
+                new Setting<>(EMBRACE, Boolean.class, true, false, true),
+                new Setting<>(ITERABLE, Boolean.class, true, false, true),
+                new Setting<>(APPSFLYER, Boolean.class, true, false, true),
+                new Setting<>(MIXPANEL, Boolean.class, true, false, true),
+                new Setting<>(SENTRY, Boolean.class, true, false, true),
+                new Setting<>(EXPO_OTA, Boolean.class, true, false, true),
+                new Setting<>(FIREBASE_ANALYTICS, Boolean.class, true, false, true),
+                new Setting<>(FACEBOOK_EVENTS, Boolean.class, true, false, true),
+                new Setting<>(INTERCOM_EVENTS, Boolean.class, true, false, true),
+                new Setting<>(THEME_COLORS, String.class, "", "", true),
+        };
     }
 }

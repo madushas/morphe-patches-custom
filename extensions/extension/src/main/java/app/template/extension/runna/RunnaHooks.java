@@ -16,6 +16,10 @@ public final class RunnaHooks {
         } catch (Throwable ignored) {
             // Fail open: hooks read stock behavior when settings cannot initialize.
         }
+        try {
+            RunnaThemeRuntime.onApplicationCreate(context);
+        } catch (Throwable ignored) {
+        }
     }
 
     /** Called from MainActivity.onResume — wires the in-app profile-page entry row. */
@@ -88,6 +92,7 @@ public final class RunnaHooks {
                 new Setting<>(RunnaSettings.FIREBASE_ANALYTICS, Boolean.class, true, false, true),
                 new Setting<>(RunnaSettings.FACEBOOK_EVENTS, Boolean.class, true, false, true),
                 new Setting<>(RunnaSettings.INTERCOM_EVENTS, Boolean.class, true, false, true),
+                new Setting<>(RunnaSettings.THEME_COLORS, String.class, "", "", true),
         };
     }
 }

@@ -17,4 +17,5 @@ internal object RunnaKeys {
     const val FIREBASE_ANALYTICS = "runna_firebase_analytics"
     const val FACEBOOK_EVENTS = "runna_facebook_events"
     const val INTERCOM_EVENTS = "runna_intercom_events"
+    const val THEME_COLORS = "runna_theme_colors"
 }

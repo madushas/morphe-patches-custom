@@ -205,6 +205,42 @@ public abstract class MorpheSettingsActivity extends Activity {
         content.addView(row, params);
     }
 
+    /**
+     * A card row that opens a picker when tapped (no switch) — theme colours,
+     * presets and other choice settings. Shows the current choice as its summary.
+     */
+    protected void optionRow(String title, String summary, boolean enabled, Runnable onClick) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setPadding(dp(14), dp(12), dp(14), dp(12));
+        row.setBackground(card(palette.surface, 16));
+        row.setAlpha(enabled ? 1.0f : 0.45f);
+
+        TextView titleView = new TextView(this);
+        titleView.setText(title);
+        titleView.setTextSize(15);
+        titleView.setTypeface(Typeface.DEFAULT_BOLD);
+        titleView.setTextColor(palette.textPrimary);
+        row.addView(titleView);
+
+        if (summary != null && !summary.isEmpty()) {
+            TextView summaryView = new TextView(this);
+            summaryView.setText(summary);
+            summaryView.setTextSize(13);
+            summaryView.setTextColor(palette.textSecondary);
+            summaryView.setPadding(0, dp(3), 0, 0);
+            row.addView(summaryView);
+        }
+
+        row.setOnClickListener(v -> {
+            if (enabled) onClick.run();
+        });
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.bottomMargin = dp(8);
+        content.addView(row, params);
+    }
+
     protected void button(String title, Runnable action) {
         Button view = new Button(this);
         view.setText(title);
@@ -370,7 +406,7 @@ public abstract class MorpheSettingsActivity extends Activity {
         return (alpha << 24) | (color & 0x00FFFFFF);
     }
 
-    private int dp(int value) {
+    protected int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 }

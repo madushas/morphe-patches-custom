@@ -4109,6 +4109,50 @@
       "options": []
     },
     {
+      "name": "Runtime theme colours (Morphe settings)",
+      "description": "Resolves the app's colour tokens from a Morphe settings table at every start: pick a preset (AMOLED, Nord, Rose, Neon, Ocean) or custom hex colours in Morphe settings → Appearance. Changes apply after an app restart.",
+      "default": true,
+      "category": "Customisation",
+      "compatiblePackages": [
+        {
+          "packageName": "com.runbuddy.prod",
+          "name": "Runna",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#1B1B1B",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.63.0",
+              "versionCodes": {
+                "ARM64_V8A": 2090,
+                "ARMEABI_V7A": 2090,
+                "X86_64": 2090,
+                "X86": 2090
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "9.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 2098,
+                "ARMEABI_V7A": 2098,
+                "X86_64": 2098,
+                "X86": 2098
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Show profile IDs on names",
       "description": "Appends the numeric profile id (#1234567) after every profile name — Soul cards, chat headers, lists. Toggle: Pdb Extras → 'Show profile IDs on names'. The bytecode ships always-on and is inert until the switch is enabled, so the toggle works without rebuilding.",
       "default": true,

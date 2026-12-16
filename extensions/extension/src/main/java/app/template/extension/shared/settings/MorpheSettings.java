@@ -51,7 +51,18 @@ public final class MorpheSettings {
         return current.get(new Setting<>(key, Boolean.class, stock, stock, true)).saved();
     }
 
+    public static String effectiveString(String key, String stock) {
+        RuntimeSettings current = settings;
+        if (current == null) return stock;
+        return current.get(new Setting<>(key, String.class, stock, stock, true)).effective();
+    }
+
     public static void setBoolean(String key, boolean value) {
+        RuntimeSettings current = requireSettings();
+        current.apply(Collections.singletonMap(key, value));
+    }
+
+    public static void setString(String key, String value) {
         RuntimeSettings current = requireSettings();
         current.apply(Collections.singletonMap(key, value));
     }
