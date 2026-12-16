@@ -93,6 +93,7 @@ public final class RunnaHooks {
                 new Setting<>(RunnaSettings.FACEBOOK_EVENTS, Boolean.class, true, false, true),
                 new Setting<>(RunnaSettings.INTERCOM_EVENTS, Boolean.class, true, false, true),
                 new Setting<>(RunnaSettings.THEME_COLORS, String.class, "", "", true),
+                new Setting<>(RunnaSettings.OVERLAY_COLORS, String.class, "", "", true),
         };
     }
 }

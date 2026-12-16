@@ -67,6 +67,19 @@ public final class RunnaThemeRuntime {
         return PRESETS.keySet().toArray(new String[0]);
     }
 
+    /** A preset's slot values (accent, background, cards, text, secondary), or null. */
+    public static String[] presetValues(String name) {
+        Map<String, String> preset = PRESETS.get(name);
+        if (preset == null) return null;
+        String[] values = new String[SLOT_KEYS.length];
+        for (int i = 0; i < SLOT_KEYS.length; i++) {
+            String value = preset.get(SLOT_KEYS[i]);
+            if (value == null) return null;
+            values[i] = value;
+        }
+        return values;
+    }
+
     /** The settings-store JSON a preset produces (already normalised hex values). */
     public static String presetTable(String name) {
         Map<String, String> preset = PRESETS.get(name);

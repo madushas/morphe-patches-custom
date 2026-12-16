@@ -8,6 +8,10 @@ import app.template.extension.shared.settings.MorpheSettings;
 import app.template.extension.shared.settings.MorpheSettingsActivity;
 import app.template.extension.shared.settings.MorpheTheme;
 import app.template.extension.shared.settings.Setting;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import org.json.JSONObject;
 
 /** Runna's native Morphe settings page. Only installed patches are interactive. */
@@ -94,6 +98,9 @@ public final class RunnaSettingsActivity extends MorpheSettingsActivity {
         if (installed(RunnaSettings.THEME_COLORS)) {
             section("Appearance");
             themeControls();
+            if (installed(RunnaSettings.OVERLAY_COLORS)) {
+                overlayControls();
+            }
         }
 
         pauseControl();
@@ -113,7 +120,7 @@ public final class RunnaSettingsActivity extends MorpheSettingsActivity {
         // Deliberately minimal: individual switches remain the primary interface.
     }
 
-    // ------------------------------------------------------------------ theme
+    // ------------------------------------------------------------- appearance
 
     /** Preset picker + per-slot custom hex colours. Applied on the next app start. */
     private void themeControls() {
@@ -135,6 +142,205 @@ public final class RunnaSettingsActivity extends MorpheSettingsActivity {
             line.append(labels[i]).append(' ').append(values[i]);
         }
         return line.toString();
+    }
+
+    // ------------------------------------------------------------------ overlay
+
+    /** Palette presets plus per-overlay colour overrides for the Skia SVG assets. */
+    private void overlayControls() {
+        String table = MorpheSettings.effectiveString(RunnaSettings.OVERLAY_COLORS, "");
+        optionRow("Overlay colours", RunnaOverlayRuntime.tableSummary(table)
+                + " — share gradients, badges and other overlay artwork.", true,
+                this::showOverlayDialog);
+    }
+
+    private void showOverlayDialog() {
+        String[] presets = RunnaOverlayRuntime.presetNames();
+        String[] options = new String[presets.length + 2];
+        System.arraycopy(presets, 0, options, 0, presets.length);
+        options[presets.length] = "Custom palette…";
+        options[presets.length + 1] = "Individual overlays…";
+
+        new AlertDialog.Builder(this)
+                .setTitle("Overlay colours")
+                .setItems(options, (dialog, which) -> {
+                    try {
+                        if (which < presets.length) {
+                            applyOverlayTable(RunnaOverlayRuntime.presetTable(presets[which]));
+                        } else if (which == presets.length) {
+                            showCustomOverlayPaletteDialog();
+                        } else {
+                            showOverlayListDialog();
+                        }
+                    } catch (Throwable failure) {
+                        toast("Could not apply the overlay colours");
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    /** Edits the global mapping: the recurring brand colours and their targets. */
+    private void showCustomOverlayPaletteDialog() {
+        String table = MorpheSettings.effectiveString(RunnaSettings.OVERLAY_COLORS, "");
+        Map<String, String> current = RunnaOverlayRuntime.normaliseMapping(
+                RunnaOverlayColours.parse(table) == null
+                        ? new LinkedHashMap<>()
+                        : RunnaOverlayColours.parse(table).global);
+
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        body.setPadding(pad, pad / 2, pad, 0);
+        scroll.addView(body);
+
+        String[] keys = RunnaOverlayColours.BRAND_KEYS;
+        String[] labels = RunnaOverlayColours.BRAND_LABELS;
+        Map<String, android.widget.EditText> inputs = new LinkedHashMap<>();
+        for (int i = 0; i < keys.length; i++) {
+            String stock = RunnaOverlayColours.normaliseHex(keys[i]);
+            TextView label = new TextView(this);
+            label.setText(labels[i] + "  (" + stock + ")");
+            label.setTextSize(13);
+            label.setPadding(0, pad / 2, 0, dp(2));
+            body.addView(label);
+
+            android.widget.EditText input = new android.widget.EditText(this);
+            String chosen = current.get(stock.toLowerCase(java.util.Locale.US));
+            input.setText(chosen == null ? stock : chosen);
+            input.setTextSize(14);
+            input.setTypeface(Typeface.MONOSPACE);
+            input.setSingleLine(true);
+            body.addView(input);
+            inputs.put(stock, input);
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Custom palette")
+                .setView(scroll)
+                .setPositiveButton("Apply", (dialog, which) -> {
+                    try {
+                        Map<String, String> mapping = new LinkedHashMap<>();
+                        for (Map.Entry<String, android.widget.EditText> entry : inputs.entrySet()) {
+                            String chosen = RunnaOverlayColours.normaliseHex(entry.getValue()
+                                    .getText() == null ? "" : entry.getValue().getText().toString());
+                            if (chosen == null) {
+                                throw new IllegalArgumentException(entry.getKey());
+                            }
+                            if (chosen.equalsIgnoreCase(entry.getKey())) continue;
+                            mapping.put(entry.getKey().toLowerCase(java.util.Locale.US), chosen);
+                        }
+                        applyOverlayTable(RunnaOverlayRuntime.setGlobal(
+                                MorpheSettings.effectiveString(RunnaSettings.OVERLAY_COLORS, ""),
+                                mapping));
+                    } catch (Throwable failure) {
+                        toast("Invalid colour value — use #RRGGBB");
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    /** Lists the app's overlays so a single one can be overridden. */
+    private void showOverlayListDialog() {
+        List<String> overlays = RunnaOverlayRuntime.overlays(this);
+        if (overlays.isEmpty()) {
+            toast("No overlays found in this build");
+            return;
+        }
+        String[] labels = new String[overlays.size()];
+        String table = MorpheSettings.effectiveString(RunnaSettings.OVERLAY_COLORS, "");
+        for (int i = 0; i < overlays.size(); i++) {
+            String name = overlays.get(i);
+            Map<String, String> own = RunnaOverlayRuntime.overridesOf(table, name);
+            labels[i] = RunnaOverlayRuntime.overlayLabel(name)
+                    + (own.isEmpty() ? "" : "  ·  " + own.size() + " override(s)");
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Individual overlays")
+                .setItems(labels, (dialog, which) -> showOverlayEditor(overlays.get(which)))
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    /** Edits one overlay's colour tokens: every colour the asset actually uses. */
+    private void showOverlayEditor(String name) {
+        List<String> tokens = RunnaOverlayRuntime.overlayColours(this, name);
+        if (tokens.isEmpty()) {
+            toast("No colours in this overlay");
+            return;
+        }
+        String table = MorpheSettings.effectiveString(RunnaSettings.OVERLAY_COLORS, "");
+        Map<String, String> own = RunnaOverlayRuntime.overridesOf(table, name);
+
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        body.setPadding(pad, pad / 2, pad, 0);
+        scroll.addView(body);
+
+        Map<String, android.widget.EditText> inputs = new LinkedHashMap<>();
+        for (String stock : tokens) {
+            TextView label = new TextView(this);
+            label.setText(stock);
+            label.setTextSize(13);
+            label.setTypeface(Typeface.MONOSPACE);
+            label.setPadding(0, pad / 2, 0, dp(2));
+            body.addView(label);
+
+            android.widget.EditText input = new android.widget.EditText(this);
+            String chosen = own.get(stock.toLowerCase(java.util.Locale.US));
+            input.setText(chosen == null ? stock : chosen);
+            input.setTextSize(14);
+            input.setTypeface(Typeface.MONOSPACE);
+            input.setSingleLine(true);
+            body.addView(input);
+            inputs.put(stock, input);
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle(RunnaOverlayRuntime.overlayLabel(name))
+                .setView(scroll)
+                .setPositiveButton("Apply", (dialog, which) -> {
+                    try {
+                        Map<String, String> mapping = new LinkedHashMap<>();
+                        for (Map.Entry<String, android.widget.EditText> entry : inputs.entrySet()) {
+                            String chosen = RunnaOverlayColours.normaliseHex(entry.getValue()
+                                    .getText() == null ? "" : entry.getValue().getText().toString());
+                            if (chosen == null) {
+                                throw new IllegalArgumentException(entry.getKey());
+                            }
+                            if (chosen.equalsIgnoreCase(entry.getKey())) continue;
+                            mapping.put(entry.getKey().toLowerCase(java.util.Locale.US), chosen);
+                        }
+                        applyOverlayTable(RunnaOverlayRuntime.setOverrides(table, name, mapping));
+                    } catch (Throwable failure) {
+                        toast("Invalid colour value — use #RRGGBB");
+                    }
+                })
+                .setNeutralButton("Reset", (dialog, which) ->
+                        applyOverlayTable(RunnaOverlayRuntime.setOverrides(table, name, null)))
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void applyOverlayTable(String table) {
+        if (table == null) {
+            toast("Invalid colour value — use #RRGGBB");
+            return;
+        }
+        try {
+            MorpheSettings.setString(RunnaSettings.OVERLAY_COLORS, table);
+            recreate();
+            toast(RunnaOverlayRuntime.isStockTable(table)
+                    ? "Stock overlays restored — restart Runna to apply"
+                    : "Overlay colours saved — restart Runna to apply");
+        } catch (Throwable failure) {
+            toast("Could not save the overlay colours");
+        }
     }
 
     private void showThemeDialog() {

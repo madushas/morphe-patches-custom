@@ -16,6 +16,8 @@ public final class RunnaSettings {
     public static final String INTERCOM_EVENTS = "runna_intercom_events";
     /** JSON colour table (slot → "#RRGGBB"); empty means the stock Runna palette. */
     public static final String THEME_COLORS = "runna_theme_colors";
+    /** JSON overlay table (global palette + per-overlay overrides); empty means stock. */
+    public static final String OVERLAY_COLORS = "runna_overlay_colors";
 
     private RunnaSettings() {
     }
@@ -37,6 +39,7 @@ public final class RunnaSettings {
                 new Setting<>(FACEBOOK_EVENTS, Boolean.class, true, false, true),
                 new Setting<>(INTERCOM_EVENTS, Boolean.class, true, false, true),
                 new Setting<>(THEME_COLORS, String.class, "", "", true),
+                new Setting<>(OVERLAY_COLORS, String.class, "", "", true),
         };
     }
 }
