@@ -32,6 +32,8 @@ public final class MyDialogEntry {
     // The settings page's stable text marker (unique string in the Hermes bundle,
     // rendered by the settings.deviceID i18n key on the SettingsMain screen).
     private static final String MARKER = "Device ID";
+    /** The footer label after the FAB patch rewrites it: "ID ⚡<patch version>". */
+    private static final String PATCHED_MARKER_PREFIX = "ID \u26a1";
     private static final long SCAN_INTERVAL_MS = 250;
 
     // MyDialog's own palette (same tokens as MyDialogSettingsActivity).
@@ -97,6 +99,36 @@ public final class MyDialogEntry {
     private MyDialogEntry() {
     }
 
+    /**
+     * Whether a rendered text is the settings-page footer label this row anchors to.
+     *
+     * Two states must both match: the stock label ("Device ID") and the patched
+     * footer label the FAB patch writes ("ID ⚡<patch version>"). Matching the
+     * version by prefix keeps the row working across patch releases without a
+     * fresh edit. Label+value renders are accepted by prefix.
+     */
+    public static boolean isFooterMarker(final CharSequence text) {
+        if (text == null) return false;
+        final String s = text.toString();
+        if (s.equals(MARKER)) return true;
+        // label+value render: "Device ID: 7712..." — colon-separated only,
+        // so "Device ID Card" (a different row) is not mistaken for the footer.
+        if (s.startsWith(MARKER) && s.length() > MARKER.length()
+                && s.charAt(MARKER.length()) == ':') {
+            return true;
+        }
+        // Patched footer label: "ID ⚡5.4", "ID ⚡5.4: 7712...". The patch
+        // version bumps per release, so the version digits are not matched
+        // literally — only their shape is.
+        if (s.startsWith(PATCHED_MARKER_PREFIX)) {
+            String rest = s.substring(PATCHED_MARKER_PREFIX.length()).trim();
+            int colon = rest.indexOf(':');
+            String version = colon >= 0 ? rest.substring(0, colon) : rest;
+            return version.matches("[0-9][0-9.]*");
+        }
+        return false;
+    }
+
     public static void attach(final Activity activity) {
         try {
             if (!wired) {
@@ -136,7 +168,7 @@ public final class MyDialogEntry {
             int[] contentOrigin = new int[2];
             contentRoot.getLocationOnScreen(contentOrigin);
 
-            View markerView = findTextView(contentRoot, MARKER, 0);
+            View markerView = findFooterMarkerView(contentRoot, 0);
             if (markerView == null) {
                 if (row.getVisibility() != View.GONE) {
                     android.util.Log.i("MorpheMyDialog", "entry hidden (marker gone)");
@@ -179,17 +211,17 @@ public final class MyDialogEntry {
         }
     }
 
-    /** First visible TextView carrying the exact text, or null. */
-    private static View findTextView(ViewGroup root, String text, int depth) {
+    /** First visible TextView whose text is the footer marker, or null. */
+    private static View findFooterMarkerView(ViewGroup root, int depth) {
         // React Native nests one native view per JS node; settings screens exceed
         // 100 levels. Skip invisible subtrees to keep the throttled walk cheap.
         if (depth > 256 || root.getVisibility() != View.VISIBLE) return null;
         for (int i = 0; i < root.getChildCount(); i++) {
             View child = root.getChildAt(i);
             if (child instanceof TextView) {
-                if (text.equals(((TextView) child).getText().toString())) return child;
+                if (isFooterMarker(((TextView) child).getText())) return child;
             } else if (child instanceof ViewGroup) {
-                View found = findTextView((ViewGroup) child, text, depth + 1);
+                View found = findFooterMarkerView((ViewGroup) child, depth + 1);
                 if (found != null) return found;
             }
         }

@@ -16,6 +16,12 @@ public final class MyDialogHooks {
         } catch (Throwable ignored) {
             // Fail open: hooks read stock behavior when settings cannot initialize.
         }
+        try {
+            // Long-press shortcut on the app's own icon — the discoverable entry
+            // for Morphe settings without a second home-screen icon.
+            MyDialogShortcut.ensure(context);
+        } catch (Throwable ignored) {
+        }
     }
 
     /** Called from MainActivity.onResume — wires the in-app settings-page entry row. */
