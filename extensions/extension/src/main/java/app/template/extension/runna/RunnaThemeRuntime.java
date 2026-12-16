@@ -14,6 +14,8 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 import org.json.JSONObject;
 
 /**
@@ -163,6 +165,13 @@ public final class RunnaThemeRuntime {
         if (pairs.isEmpty()) return null;
 
         File cacheDir = new File(context.getCacheDir(), "morphe_theme");
+        // React Native resolves APK assets relative to the JS bundle's folder once
+        // the bundle is a file: a bundle in cache/morphe_theme makes the app look
+        // for raw/<asset> inside that same directory. Without the mirror below the
+        // Lottie loading animation (and every other res/raw asset) fails to open
+        // and takes the process down with it, so the app's raw resources are
+        // mirrored next to the themed copy.
+        mirrorRawResources(context, cacheDir);
         File target = new File(cacheDir, md5Hex(sourceKey + "\n" + table) + ".bundle");
         if (target.isFile() && target.length() > 0) {
             return target.getAbsolutePath();
@@ -221,6 +230,70 @@ public final class RunnaThemeRuntime {
         }
         log("themed bundle ready (" + replaced + " colour(s))");
         return target.getAbsolutePath();
+    }
+
+    /**
+     * Mirrors the app's {@code res/raw} entries into the theme cache directory,
+     * so the relocated JS bundle does not break relative asset resolution.
+     *
+     * <p>The whole tree is a couple of megabytes, so it is extracted once (a
+     * marker file keyed by the install timestamp decides when to redo it) and
+     * shared by every themed bundle copy. Failures are non-fatal: the worst case
+     * is the stock behaviour of a missing asset.</p>
+     */
+    private static void mirrorRawResources(Context context, File cacheDir) {
+        try {
+            long stamp = apkLastUpdateTime(context);
+            File marker = new File(cacheDir, ".raw-mirror-" + stamp);
+            if (marker.isFile()) return;
+
+            File mirror = new File(cacheDir, "raw");
+            if (!mirror.isDirectory() && !mirror.mkdirs()) return;
+
+            String apk = context.getApplicationInfo().sourceDir;
+            if (apk == null) return;
+            int copied = 0;
+            try (ZipFile zip = new ZipFile(apk)) {
+                java.util.Enumeration<? extends ZipEntry> entries = zip.entries();
+                while (entries.hasMoreElements()) {
+                    ZipEntry entry = entries.nextElement();
+                    if (entry.isDirectory()) continue;
+                    String path = entry.getName();
+                    String prefix = "res/raw/";
+                    if (!path.startsWith(prefix)) continue;
+                    String name = path.substring(prefix.length());
+                    File target = new File(mirror, name);
+                    if (target.isFile() && target.length() == entry.getSize()) continue;
+                    copyEntry(zip, entry, target);
+                    copied++;
+                }
+            }
+            marker.createNewFile();
+            log("raw mirror ready (" + copied + " entr(y|ies) refreshed)");
+        } catch (Throwable failure) {
+            log("raw mirror failed: " + failure);
+        }
+    }
+
+    private static void copyEntry(ZipFile zip, ZipEntry entry, File target) throws IOException {
+        File parent = target.getParentFile();
+        if (parent != null && !parent.isDirectory()) parent.mkdirs();
+        File temp = new File(parent, target.getName() + ".tmp");
+        try (InputStream in = zip.getInputStream(entry);
+             java.io.FileOutputStream out = new java.io.FileOutputStream(temp)) {
+            byte[] buffer = new byte[1 << 16];
+            int read;
+            while ((read = in.read(buffer)) > 0) {
+                out.write(buffer, 0, read);
+            }
+        }
+        if (target.exists() && !target.delete()) {
+            temp.delete();
+            return;
+        }
+        if (!temp.renameTo(target)) {
+            temp.delete();
+        }
     }
 
     /** Reads the stream into an exact-size array (chunk list, one final copy). */
