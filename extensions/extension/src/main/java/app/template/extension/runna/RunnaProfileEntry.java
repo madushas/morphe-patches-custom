@@ -127,7 +127,21 @@ public final class RunnaProfileEntry {
             int[] contentOrigin = new int[2];
             contentRoot.getLocationOnScreen(contentOrigin);
 
-            View markerView = findTextView(contentRoot, MARKER, 0);
+            ScanResult scan = scan(contentRoot);
+            View markerView = scan.marker;
+
+            // On the profile page the upsell card is hijacked in place: Runna
+            // renders the card itself, so it keeps the app's own look and opens
+            // the Morphe settings instead. The standalone button is only the
+            // fallback for when the card is not on the page.
+            if (markerView != null && scan.card != null
+                    && RunnaReferCardHijack.apply(scan.card, activity)) {
+                if (button.getVisibility() != View.GONE) {
+                    button.setVisibility(View.GONE);
+                }
+                return;
+            }
+
             if (markerView == null) {
                 if (button.getVisibility() != View.GONE) {
                     android.util.Log.i("MorpheRunna", "entry hidden (marker gone)");
@@ -176,6 +190,58 @@ public final class RunnaProfileEntry {
             button.setLayoutParams(params);
             button.setVisibility(View.VISIBLE);
         } catch (Throwable ignored) {
+        }
+    }
+
+    /** What one pass over the page found. */
+    private static final class ScanResult {
+        /** The profile page's "EDIT PROFILE" marker; null on other screens. */
+        View marker;
+        /** The "Refer a friend" upsell card; null when the page has none. */
+        ViewGroup card;
+        /** The card's title text view, used when the card carries no label. */
+        View title;
+    }
+
+    /**
+     * One walk over the current page: the profile marker and the upsell card.
+     *
+     * <p>React Native nests one native view per JS node and profile screens
+     * exceed 100 levels, so the walk is depth bounded and skips invisible
+     * subtrees. The caller throttles it.
+     */
+    private static ScanResult scan(ViewGroup root) {
+        ScanResult result = new ScanResult();
+        scan(root, result, 0);
+        if (result.card == null && result.title != null) {
+            // No accessibility label on the card: fall back to the title text
+            // and the pressable that wraps it.
+            result.card = RunnaReferCardHijack.clickableAncestor(result.title);
+        }
+        return result;
+    }
+
+    private static void scan(ViewGroup root, ScanResult result, int depth) {
+        if (depth > 256) return;
+        for (int i = 0; i < root.getChildCount(); i++) {
+            View child = root.getChildAt(i);
+            if (child == button) continue;
+            if (child.getVisibility() != View.VISIBLE) continue;
+            if (result.marker == null && child instanceof TextView
+                    && MARKER.equals(((TextView) child).getText().toString())) {
+                result.marker = child;
+            }
+            if (result.title == null && child instanceof TextView
+                    && RunnaReferCardLogic.isTitle(((TextView) child).getText())) {
+                result.title = child;
+            }
+            if (result.card == null && child instanceof ViewGroup
+                    && RunnaReferCardLogic.isTargetCard(child.getContentDescription())) {
+                result.card = (ViewGroup) child;
+            }
+            if (child instanceof ViewGroup) {
+                scan((ViewGroup) child, result, depth + 1);
+            }
         }
     }
 
