@@ -1349,3 +1349,10 @@ for the integrity gate.
 - UI: Morphe settings section "Data viewer" (newest-first rows, tap = dialog with body; empty state explains capture).
 - Verified: 14 patches applied on the fixture; a$morphe + sink refs in patched dex; extension dex carries capture; app FATAL-free; suites green; buildAndroid last.
 - PARKED (user's idea, next arc): Hermes->Java bridge by hijacking a dead JS telemetry function's body (LoadFromEnvironment -> existing NativeModules method) — unlocks in-app JS screens; needs a spike first. Blocked by: new Java native modules can't be registered from a bundle patch; bridge must route through an existing native method whose Java side we also hook.
+
+## 2026-12-17 · MyDialog: settings entry ON the user card + brand-purple theme (2fb7cf7)
+- Entry layout fixed: the row now sits exactly on the app's own user card at the top of the settings screen (same rect, app card surface, brand-purple chevron) instead of floating above the title bar. Verified on device on 18.7.3.
+- RN card-hijack (Runna Refer-card pattern: relabel + setPointerEvents(NONE) + native touch) was prototyped and DROPPED for this app: the whole RN ancestor chain reports isClickable=false (bridgeless touch tree), so the card cannot be resolved by clickableAncestor. If a future RN version exposes T
+touchable groups, MyDialogCardHijack-style in-place hijack becomes possible.
+- Theme: Morphe settings accent 0xFFF26522 (orange) -> 0xFF880167 (MyDialog brand purple, sampled from the running app's usage card + user-card icon).
+- Leftover from the earlier slice: launcher long-press shortcut remains the second entry; data viewer; permissions strip.
