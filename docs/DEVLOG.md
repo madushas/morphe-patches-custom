@@ -1328,3 +1328,9 @@ instead of a silent exit.
 NOTE on GMSCore/MicroG: it does NOT implement Play Integrity (server-attested
 device verification needs Google's attestation keys) — there is no MicroG bypass
 for the integrity gate.
+
+## 2026-12-16 (late) · MyDialog 18.7.3: FAB button removal + shared Hermes architecture
+- Root cause of the "menu gone, button still there" report: the `FloatingWidget` RN component renders unconditionally (defaultProps {highlight:false, iconUrl:null}); starving `fabItems`/`fabImage` only killed the menu data.
+- Fix: `FloatingWidgetKill` (RemoveAiFabPatch.kt) — opcode fingerprint with string-id wildcards, unique-match enforced, rewrites the component body's first 4 bytes (18.7.3: 0x005CBB48, function #29956, from a hbc-disassembler pass) with `LoadConstNull r0; Ret r0` → React renders null → FAB button gone. Device-verified.
+- Moved the patch from a bespoke rawResourcePatch byte editor onto the Runna-style shared `hermesApply` helper (shared/HermesPatch.kt gained a structural-mutation hook for non (from,to) edits). Fixture output is byte-identical to the device-verified build.
+- Commits on main: b4e8619 (settings slice + 18.7.3 compatibility), c1d6cd3 (shared Hermes architecture), 8161dc3 (FAB tests). Full :patches:test :patches:check green; MPP rebuilt with :patches:buildAndroid --rerun after :patches:generatePatchesList and re-checked for classes.dex.
