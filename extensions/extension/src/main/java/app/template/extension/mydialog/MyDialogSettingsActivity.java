@@ -50,10 +50,11 @@ public final class MyDialogSettingsActivity extends MorpheSettingsActivity {
                 "Drops remaining analytics beacon requests.",
                 installed(MyDialogSettings.BEACONS), true);
 
+        section("Permissions");
+        note(MyDialogSettingsText.permissionsNote());
+
         section("Built-in changes");
-        note("Security checks, SSL pinning, signature spoofing, traffic inspection, "
-                + "hidden feature flags, AI assistant removal and PairIP compatibility "
-                + "are patch-time changes and are not runtime switches.");
+        note(MyDialogSettingsText.builtInNote());
 
         pauseControl();
         backupControls();
