@@ -1342,3 +1342,10 @@ for the integrity gate.
 - Shipped 239da43: settings menu split into Privacy / Permissions / Built-in sections; Permissions section is an informational panel (strip is patch-time, no fake toggles); texts pinned by extension tests.
 - DEFERRED (honest, needs its own slice): a data inspector for RN-store data (quotas, plans, balance) — that data lives in the Hermes store, so a real viewer needs an RN-side bridge; and any runtime permission toggles (manifest residue cannot be runtime-revoked).
 - The launch test from `adb shell am start` fails with SecurityException for the non-exported activity — expected: only the launcher/shortcut path (publisher uid) can open it.
+
+## 2026-12-16 (night) · MyDialog: data viewer (bc3efac)
+- Capture: RENAME+WRAPPER on com.facebook.react NetworkingModule synthetic accessor a(NetworkingModule, String, ReactApplicationContext, int, RealInterceptorChain)Response — stable non-obfuscered chokepoint (RN lambda$sendRequestInternal$0 header interceptor); renamed a$morphe, wrapper records via MyDialogTrafficCapture.record(Object) (reflection, swallow-all).
+- Log: MyDialogTrafficLog — account/service JSON only (URL/JSON-key keyword match), secret fields redacted, 20 x 3KB ring buffer, thread-safe, JVM-tested (8 tests incl. fakes for the reflection sink).
+- UI: Morphe settings section "Data viewer" (newest-first rows, tap = dialog with body; empty state explains capture).
+- Verified: 14 patches applied on the fixture; a$morphe + sink refs in patched dex; extension dex carries capture; app FATAL-free; suites green; buildAndroid last.
+- PARKED (user's idea, next arc): Hermes->Java bridge by hijacking a dead JS telemetry function's body (LoadFromEnvironment -> existing NativeModules method) — unlocks in-app JS screens; needs a spike first. Blocked by: new Java native modules can't be registered from a bundle patch; bridge must route through an existing native method whose Java side we also hook.
