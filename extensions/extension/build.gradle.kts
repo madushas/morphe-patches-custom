@@ -10,6 +10,8 @@ android {
     defaultConfig {
         // Single source of truth: the bundle version in gradle.properties.
         buildConfigField("String", "EXTRAS_VERSION", "\"${project.version}\"")
+        // The settings screen prints the bundle version at the bottom of the page.
+        buildConfigField("String", "MORPHE_BUNDLE_VERSION", "\"${project.version}\"")
     }
     lint {
         abortOnError = false

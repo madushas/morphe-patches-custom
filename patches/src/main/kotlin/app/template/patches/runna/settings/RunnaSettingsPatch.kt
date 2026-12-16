@@ -13,6 +13,7 @@ import org.w3c.dom.Document
 import org.w3c.dom.Element
 
 private const val SETTINGS_ACTIVITY = "app.template.extension.runna.RunnaSettingsActivity"
+private const val APPEARANCE_ACTIVITY = "app.template.extension.runna.RunnaAppearanceActivity"
 
 /**
  * Installs the native Morphe settings surface and the app-start hook that makes runtime
@@ -94,4 +95,12 @@ internal fun applySettingsManifest(doc: Document) {
     // theme and paints its own opaque background.
     activity.setAttribute("android:theme", "@android:style/Theme.Material.NoActionBar")
     application.appendChild(activity)
+
+    // The palette screen is opened from the settings page itself, so it only
+    // needs a declaration — no entry point of its own.
+    val appearance = doc.createElement("activity")
+    appearance.setAttribute("android:name", APPEARANCE_ACTIVITY)
+    appearance.setAttribute("android:exported", "false")
+    appearance.setAttribute("android:theme", "@android:style/Theme.Material.NoActionBar")
+    application.appendChild(appearance)
 }

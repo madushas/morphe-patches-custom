@@ -20,6 +20,45 @@ public final class RunnaHooks {
             RunnaThemeRuntime.onApplicationCreate(context);
         } catch (Throwable ignored) {
         }
+        try {
+            publishSettingsShortcut(context);
+        } catch (Throwable ignored) {
+            // Fail open: the in-app entry rows are the primary interface.
+        }
+    }
+
+    /**
+     * Publishes "Morphe settings" as a dynamic launcher shortcut, so it shows up
+     * in Runna's long-press menu next to the app's own entries.
+     *
+     * <p>A dynamic shortcut (rather than a launcher activity-alias) keeps it out
+     * of the home screen: it is reachable by long-pressing Runna's icon, exactly
+     * like the app's own quick actions. Idempotent — re-publishing the same id
+     * only updates the entry, never adds a second one.</p>
+     */
+    private static void publishSettingsShortcut(Context context) {
+        android.content.pm.ShortcutManager manager =
+                context.getSystemService(android.content.pm.ShortcutManager.class);
+        if (manager == null) return;
+
+        android.content.Intent intent = new android.content.Intent(
+                context.getApplicationContext(), RunnaSettingsActivity.class);
+        intent.setAction(android.content.Intent.ACTION_MAIN);
+
+        android.content.pm.ShortcutInfo.Builder builder =
+                new android.content.pm.ShortcutInfo.Builder(context, "morphe_settings")
+                        .setShortLabel("Morphe settings")
+                        .setLongLabel("Morphe settings")
+                        .setIntent(intent);
+        try {
+            int icon = context.getApplicationInfo().icon;
+            if (icon != 0) {
+                builder.setIcon(android.graphics.drawable.Icon.createWithResource(context, icon));
+            }
+        } catch (Throwable ignored) {
+            // An icon-less shortcut still shows in the long-press menu.
+        }
+        manager.setDynamicShortcuts(java.util.Collections.singletonList(builder.build()));
     }
 
     /** Called from MainActivity.onResume — wires the in-app profile-page entry row. */
