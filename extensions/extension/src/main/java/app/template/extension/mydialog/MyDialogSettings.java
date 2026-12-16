@@ -11,6 +11,8 @@ public final class MyDialogSettings {
     public static final String AI_FAB = "mydialog_remove_ai_fab";
     public static final String BANNERS = "mydialog_suppress_banners";
     public static final String RATING = "mydialog_suppress_rating";
+    /** Theme preset name: Light (identity) / Dark / AMOLED. */
+    public static final String THEME = "mydialog_theme";
 
     private MyDialogSettings() {
     }

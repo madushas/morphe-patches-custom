@@ -76,12 +76,75 @@ public final class MyDialogSettingsActivity extends MorpheSettingsActivity {
             }
         }
 
+        section("Appearance");
+        addThemeRow(root);
+
         section("Built-in changes");
         note(MyDialogSettingsText.builtInNote());
 
         pauseControl();
         backupControls();
         aboutControls();
+    }
+
+    /** Theme preset row: shows the current preset and opens the picker. */
+    private void addThemeRow(LinearLayout root) {
+        final String current = MyDialogThemeRuntime.currentPreset();
+        final FrameLayout card = new FrameLayout(this);
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(0xFFF6F6F6);
+        background.setCornerRadius(dp(14));
+        card.setBackground(background);
+        card.setClickable(true);
+        card.setFocusable(true);
+        card.setPadding(dp(16), dp(10), dp(16), dp(10));
+
+        final TextView label = new TextView(this);
+        label.setText("Theme");
+        label.setTextColor(0xFF333333);
+        label.setTextSize(14);
+        label.setTypeface(Typeface.DEFAULT_BOLD);
+        label.setGravity(Gravity.CENTER_VERTICAL);
+        card.addView(label, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.START | Gravity.CENTER_VERTICAL));
+
+        final TextView value = new TextView(this);
+        value.setText(current);
+        value.setTextColor(0xFF880167);
+        value.setTextSize(14);
+        value.setGravity(Gravity.CENTER);
+        card.addView(value, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT,
+                Gravity.END | Gravity.CENTER_VERTICAL));
+
+        card.setOnClickListener(v -> {
+            try {
+                final String[] names = MyDialogThemeRuntime.presetNames()
+                        .toArray(new String[0]);
+                int checked = java.util.Arrays.asList(names).indexOf(
+                        MyDialogThemeRuntime.currentPreset());
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("Theme")
+                        .setSingleChoiceItems(names, Math.max(checked, 0),
+                                (dialog, which) -> {
+                                    MyDialogThemeRuntime.setPreset(names[which]);
+                                    dialog.dismiss();
+                                    recreate();
+                                })
+                        .setNegativeButton("Close", null)
+                        .show();
+            } catch (Throwable ignored) {
+            }
+        });
+
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = dp(6);
+        root.addView(card, params);
+
+        note("Applies at the next app start. The brand purple is kept in every " +
+                "preset; white surfaces and text on accent stay untouched.");
     }
 
     /** One captured payload: a card row that opens the body in a scrollable dialog. */

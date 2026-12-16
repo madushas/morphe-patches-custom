@@ -15,7 +15,8 @@ public class MyDialogSettingsTextTest {
     @Test
     public void sectionsAreSplitPrivacyPermissionsViewerBuiltIn() {
         assertEquals(
-                java.util.Arrays.asList("Privacy", "Permissions", "Data viewer", "Built-in changes"),
+                java.util.Arrays.asList("Privacy", "Permissions", "Data viewer",
+                        "Appearance", "Built-in changes"),
                 MyDialogSettingsText.sectionTitles());
     }
 

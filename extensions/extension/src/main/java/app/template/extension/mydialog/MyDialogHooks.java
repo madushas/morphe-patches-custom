@@ -17,6 +17,10 @@ public final class MyDialogHooks {
             // Fail open: hooks read stock behavior when settings cannot initialize.
         }
         try {
+            MyDialogThemeRuntime.onApplicationCreate(context);
+        } catch (Throwable ignored) {
+        }
+        try {
             // Long-press shortcut on the app's own icon — the discoverable entry
             // for Morphe settings without a second home-screen icon.
             MyDialogShortcut.ensure(context);
@@ -60,6 +64,7 @@ public final class MyDialogHooks {
                 new Setting<>(MyDialogSettings.CLEVERTAP, Boolean.class, true, false, true),
                 new Setting<>(MyDialogSettings.FIREBASE_PERFORMANCE, Boolean.class, true, false, true),
                 new Setting<>(MyDialogSettings.BEACONS, Boolean.class, true, false, true),
+                new Setting<String>(MyDialogSettings.THEME, String.class, "Light", "Light", true),
         };
     }
 }

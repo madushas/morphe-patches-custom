@@ -4848,6 +4848,133 @@
     },
     {
       "name": "Runtime theme colours (Morphe settings)",
+      "description": "Resolves the app's colour tokens from a preset (Light / Dark / AMOLED) chosen at patch time: light surface tints become dark ones and dark text becomes light, keeping the brand purple. Takes effect at the next app start. Unknown or failed presets leave the stock bundle untouched.",
+      "default": true,
+      "category": "Customisation",
+      "compatiblePackages": [
+        {
+          "packageName": "test.omobio.dialogsc",
+          "name": "MyDialog",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F26522",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 1130100232,
+                "ARMEABI_V7A": 1130100232,
+                "X86_64": 1130100232,
+                "X86": 1130100232
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 1130100213,
+                "ARMEABI_V7A": 1130100213,
+                "X86_64": 1130100213,
+                "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "net.omobio.dialogsc",
+          "name": "MyDialog",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F26522",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 1130100232,
+                "ARMEABI_V7A": 1130100232,
+                "X86_64": 1130100232,
+                "X86": 1130100232
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 1130100213,
+                "ARMEABI_V7A": 1130100213,
+                "X86_64": 1130100213,
+                "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Runtime theme colours (Morphe settings)",
       "description": "Resolves the app's colour tokens from a Morphe settings table at every start: pick a preset (AMOLED, Nord, Rose, Neon, Ocean) or custom hex colours in Morphe settings → Appearance. Changes apply after an app restart.",
       "default": true,
       "category": "Customisation",
