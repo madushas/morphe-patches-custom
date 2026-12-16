@@ -4493,6 +4493,133 @@
       "options": []
     },
     {
+      "name": "Remove unnecessary permissions",
+      "description": "Removes the advertising id and Privacy Sandbox attribution permissions from the manifest (AD_ID, ACCESS_ADSERVICES_*, install-referrer binding) and disables Firebase Analytics auto-init. Feature permissions are kept; the trackers themselves stay switchable at runtime.",
+      "default": true,
+      "category": "Privacy",
+      "compatiblePackages": [
+        {
+          "packageName": "test.omobio.dialogsc",
+          "name": "MyDialog",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F26522",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 1130100232,
+                "ARMEABI_V7A": 1130100232,
+                "X86_64": 1130100232,
+                "X86": 1130100232
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 1130100213,
+                "ARMEABI_V7A": 1130100213,
+                "X86_64": 1130100213,
+                "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "net.omobio.dialogsc",
+          "name": "MyDialog",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#F26522",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.7.3",
+              "versionCodes": {
+                "ARM64_V8A": 1130100235,
+                "ARMEABI_V7A": 1130100235,
+                "X86_64": 1130100235,
+                "X86": 1130100235
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.2",
+              "versionCodes": {
+                "ARM64_V8A": 1130100233,
+                "ARMEABI_V7A": 1130100233,
+                "X86_64": 1130100233,
+                "X86": 1130100233
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 1130100232,
+                "ARMEABI_V7A": 1130100232,
+                "X86_64": 1130100232,
+                "X86": 1130100232
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "18.6.5",
+              "versionCodes": {
+                "ARM64_V8A": 1130100213,
+                "ARMEABI_V7A": 1130100213,
+                "X86_64": 1130100213,
+                "X86": 1130100213
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Remove upsells & promos",
       "description": "Hides subscription banners, upgrade pop-ups, promo cards and feed clutter. Covers Strava's server-driven modular promos (matched by shape so new server types stay covered), the subscription bottom-sheet upsells and the dedicated upsell screens (Year in Sport 2026, Best Efforts Data Peek, Device Connect). Runtime toggles in Extra Settings; the Settings Subscriptions section is stripped.",
       "default": true,
