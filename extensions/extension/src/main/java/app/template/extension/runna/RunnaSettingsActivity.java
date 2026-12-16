@@ -19,19 +19,17 @@ public final class RunnaSettingsActivity extends MorpheSettingsActivity {
     }
 
     /**
-     * Runna's own dark palette, read from its JS theme module and verified
-     * against the rendered profile screen: page #181B21, cards #252B34,
-     * primary text #E2E8F0, secondary #64748B, accent "neptune" #35CCB6.
+     * The settings surface wears the same colours as the app: the runtime
+     * theme table the user picked under Appearance is read here, so the screen
+     * they choose the colours in already looks like the app they picked them
+     * for. Slots the user left alone keep Runna's own palette
+     * (#181B21 page, #252B34 cards, #35CCB6 accent "neptune", #E2E8F0 text,
+     * #64748B secondary).
      */
     @Override
     protected MorpheTheme theme() {
-        return new MorpheTheme(
-                0xFF181B21, // page background
-                0xFF252B34, // card surface
-                0xFF35CCB6, // accent (Runna's "neptune")
-                0xFF181B21, // text on accent
-                0xFFE2E8F0, // primary text
-                0xFF64748B); // secondary text
+        String table = MorpheSettings.effectiveString(RunnaSettings.THEME_COLORS, "");
+        return RunnaThemePalette.morpheTheme(RunnaThemeRuntime.parseTable(table));
     }
 
     @Override
