@@ -12,15 +12,25 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 
 /**
- * The "Morphe settings" row at the top of MyDialog's own settings page.
+ * The "Morphe settings" row inside MyDialog's own settings surfaces.
  *
  * MyDialog's screens are JavaScript (React Native), so the entry cannot be a real
  * list item. Instead a native row is placed in the activity's content view
  * (outside React Native's managed hierarchy, so reconciliation can never remove
- * it), positioned from the stable "Device ID" text marker — the row directly
- * above it, spanning the settings list width. The row is visible only while that
- * marker is on screen (i.e. on the settings page) and re-positions on every
- * layout pass so it follows scrolling.
+ * it), positioned from a stable text marker on the host screen — the row directly
+ * above it, spanning the list width. The row is visible only while a marker is on
+ * screen and re-positions on every layout pass so it follows scrolling.
+ *
+ * MARKERS (18.7.3, verified on device):
+ *  - "Settings" on the app's features/menu screen — the row sits directly above
+ *    the app's own Settings entry, the app's settings launcher list.
+ *  - "Username" on the app's settings screen — the row sits above the first row,
+ *    i.e. at the top of the settings list.
+ *  - "Device ID" / "ID ⚡<patch version>" (patched footer, kept for older
+ *    fixtures that still ship the footer row) — 18.7.3 does NOT ship it.
+ *
+ * Localization caveat: markers are English labels; on a non-English UI the row
+ * simply stays hidden and the launcher long-press shortcut remains the entry.
  *
  * Styling follows MyDialog's own light palette: light-grey card surface,
  * dark label, Dialog-orange chevron — the same tokens the native settings page
@@ -29,11 +39,15 @@ import android.widget.TextView;
  * Hooks never throw: any failure leaves the app exactly as stock.
  */
 public final class MyDialogEntry {
-    // The settings page's stable text marker (unique string in the Hermes bundle,
-    // rendered by the settings.deviceID i18n key on the SettingsMain screen).
-    private static final String MARKER = "Device ID";
+    // Stable on-screen text markers the row anchors above, in fallback order
+    // (18.7.3 verified on device: the settings page has NO Device-ID footer row).
+    private static final String[] MARKERS = {
+            "Username",   // app's settings screen: above the first row (top of the list)
+            "Settings",   // app's features/menu screen: above the app's Settings row
+            "Device ID",  // fixtures that still ship the footer row
+    };
     /** The footer label after the FAB patch rewrites it: "ID ⚡<patch version>". */
-    private static final String PATCHED_MARKER_PREFIX = "ID \u26a1";
+    private static final String PATCHED_MARKER_PREFIX = "ID ⚡";
     private static final long SCAN_INTERVAL_MS = 250;
 
     // MyDialog's own palette (same tokens as MyDialogSettingsActivity).
@@ -110,12 +124,16 @@ public final class MyDialogEntry {
     public static boolean isFooterMarker(final CharSequence text) {
         if (text == null) return false;
         final String s = text.toString();
-        if (s.equals(MARKER)) return true;
+        for (final String marker : MARKERS) {
+            if (s.equals(marker)) return true;
+        }
         // label+value render: "Device ID: 7712..." — colon-separated only,
         // so "Device ID Card" (a different row) is not mistaken for the footer.
-        if (s.startsWith(MARKER) && s.length() > MARKER.length()
-                && s.charAt(MARKER.length()) == ':') {
-            return true;
+        for (final String marker : MARKERS) {
+            if (s.startsWith(marker) && s.length() > marker.length()
+                    && s.charAt(marker.length()) == ':') {
+                return true;
+            }
         }
         // Patched footer label: "ID ⚡5.4", "ID ⚡5.4: 7712...". The patch
         // version bumps per release, so the version digits are not matched
@@ -129,20 +147,31 @@ public final class MyDialogEntry {
         return false;
     }
 
+    /** The activity the live ticker is currently watching, or null. */
+    private static java.lang.ref.WeakReference<Activity> watched;
+
     public static void attach(final Activity activity) {
         try {
-            if (!wired) {
+            final Activity current = watched == null ? null : watched.get();
+            // Re-wire when the ticker is dead (its activity was destroyed — the
+            // process survives activity recreation) or watching another activity.
+            // Wiring only once per process was the bug: after any recreation
+            // (rotation, relaunch under a new activity) the row was never re-added.
+            if (ticker == null || row == null || current != activity) {
                 wired = true;
-                // Self-healing tick: survives content-view replacement (the layout
-                // listener does not). Holds the activity weakly and stops itself
-                // once the activity is destroyed.
                 final java.lang.ref.WeakReference<Activity> ref = new java.lang.ref.WeakReference<>(activity);
+                watched = ref;
+                // Self-healing tick: survives content-view replacement (the layout
+                // listener does not). Holds the activity weakly and disarms itself
+                // once the activity is destroyed, so the next activity re-wires.
                 ticker = new Runnable() {
                     @Override
                     public void run() {
                         Activity a = ref.get();
                         if (a == null || a.isDestroyed() || a.isFinishing()) {
                             ticker = null;
+                            watched = null;
+                            wired = false;
                             return;
                         }
                         reconcile(a);
@@ -168,7 +197,7 @@ public final class MyDialogEntry {
             int[] contentOrigin = new int[2];
             contentRoot.getLocationOnScreen(contentOrigin);
 
-            View markerView = findFooterMarkerView(contentRoot, 0);
+            View markerView = findFooterMarkerView(contentRoot);
             if (markerView == null) {
                 if (row.getVisibility() != View.GONE) {
                     android.util.Log.i("MorpheMyDialog", "entry hidden (marker gone)");
@@ -211,18 +240,37 @@ public final class MyDialogEntry {
         }
     }
 
-    /** First visible TextView whose text is the footer marker, or null. */
-    private static View findFooterMarkerView(ViewGroup root, int depth) {
-        // React Native nests one native view per JS node; settings screens exceed
-        // 100 levels. Skip invisible subtrees to keep the throttled walk cheap.
-        if (depth > 256 || root.getVisibility() != View.VISIBLE) return null;
-        for (int i = 0; i < root.getChildCount(); i++) {
-            View child = root.getChildAt(i);
-            if (child instanceof TextView) {
-                if (isFooterMarker(((TextView) child).getText())) return child;
-            } else if (child instanceof ViewGroup) {
-                View found = findFooterMarkerView((ViewGroup) child, depth + 1);
-                if (found != null) return found;
+    /**
+     * First visible TextView whose text is any marker, or null. Iterative BFS with a
+     * node budget: this app's React Native view trees exceed the old depth cap, so a
+     * depth-limited DFS never reached the settings rows (the row parked top-left).
+     */
+    /**
+     * The marker view the row anchors above, or null: the shallowest visible
+     * TextView matching ANY marker. Single-pass BFS (not per-marker priority —
+     * the per-marker variant doubled the traversal cost and, on this app's
+     * trees, could not reach the deep Username card before its budget ran out).
+     *
+     * Iterative BFS with a node budget: this app's React Native view trees
+     * exceed the old 256-level depth cap, so the depth-limited DFS never
+     * reached the settings rows and the row parked at the top-left corner.
+     */
+    private static View findFooterMarkerView(ViewGroup root) {
+        final int budget = 30_000;
+        java.util.ArrayDeque<View> queue = new java.util.ArrayDeque<>(512);
+        queue.add(root);
+        int visited = 0;
+        while (!queue.isEmpty() && visited++ < budget) {
+            View node = queue.poll();
+            if (!(node instanceof ViewGroup)) continue;
+            ViewGroup group = (ViewGroup) node;
+            if (group.getVisibility() != View.VISIBLE) continue;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View child = group.getChildAt(i);
+                if (child instanceof TextView && isFooterMarker(((TextView) child).getText())) {
+                    return child;
+                }
+                if (child instanceof ViewGroup) queue.add(child);
             }
         }
         return null;
