@@ -62,7 +62,10 @@ object Constants {
         apkFileType = ApkFileType.APK,
         appIconColor = 0xF26522,
         // Same Dialog Selfcare cert across 18.6.5 and 18.7.0 (verified).
+        // 18.7.3: rebuilt-native layout unchanged from 18.7.2 (smali diff is a
+        // version bump only; RN bundle rehashed but anchors byte-identical).
         targets = listOf(
+            AppTarget(version = "18.7.3", versionCode = 1130100235),
             AppTarget(version = "18.7.2", versionCode = 1130100233),
             AppTarget(version = "18.7.0", versionCode = 1130100232),
             AppTarget(version = "18.6.5", versionCode = 1130100213)
@@ -75,6 +78,7 @@ object Constants {
         apkFileType = ApkFileType.APK,
         appIconColor = 0xF26522,
         targets = listOf(
+            AppTarget(version = "18.7.3", versionCode = 1130100235),
             AppTarget(version = "18.7.2", versionCode = 1130100233),
             AppTarget(version = "18.7.0", versionCode = 1130100232),
             AppTarget(version = "18.6.5", versionCode = 1130100213)

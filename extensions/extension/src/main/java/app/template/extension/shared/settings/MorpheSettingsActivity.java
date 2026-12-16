@@ -18,6 +18,7 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
+import app.template.extension.BuildConfig;
 import java.nio.charset.StandardCharsets;
 
 /**
@@ -341,6 +342,24 @@ public abstract class MorpheSettingsActivity extends Activity {
                 toast("Could not open Telegram");
             }
         });
+        versionFooter();
+    }
+
+    /** App and patch versions, at the very bottom of the screen. */
+    protected void versionFooter() {
+        StringBuilder line = new StringBuilder();
+        try {
+            android.content.pm.PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+            CharSequence label = getApplicationInfo().loadLabel(getPackageManager());
+            long code = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P
+                    ? info.getLongVersionCode()
+                    : info.versionCode;
+            line.append(label).append(' ').append(info.versionName).append(" (").append(code).append(')');
+        } catch (Throwable ignored) {
+            line.append("version unknown");
+        }
+        line.append("\nMorphe patches ").append(BuildConfig.MORPHE_BUNDLE_VERSION);
+        note(line.toString());
     }
 
     protected String diagnosticsSnapshot() {
