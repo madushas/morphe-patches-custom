@@ -8,6 +8,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -32,6 +33,15 @@ import java.util.zip.ZipFile;
  * returned untouched.</p>
  */
 public final class RunnaOverlayRuntime {
+    /** Recoloured bytes are cached per overlay: Skia re-reads the assets per render. */
+    private static final int CACHE_LIMIT = 64;
+    private static final Map<String, byte[]> CACHE = new LinkedHashMap<String, byte[]>(16, .75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, byte[]> eldest) {
+            return size() > CACHE_LIMIT;
+        }
+    };
+
     /** The table JSON: {"global":{stock:chosen,...},"overlays":{name:{...}}}. */
 
     private RunnaOverlayRuntime() {
@@ -39,17 +49,35 @@ public final class RunnaOverlayRuntime {
 
     // ------------------------------------------------------------------ hook
 
-    /** Recolours one overlay's bytes, or null for stock bytes. */
+    /**
+     * Recolours one overlay's bytes, or null for stock bytes.
+     *
+     * <p>Called from the patched {@code getJniStreamFromSource} wrapper after the
+     * stock bytes were read, so this runs on whatever thread Skia asked on and
+     * must never throw — the caller is native code that turns a pending Java
+     * exception into a C++ exception and aborts the process.</p>
+     */
     public static byte[] recolour(String name, byte[] bytes) {
         try {
             if (bytes == null || bytes.length == 0) return null;
             String table = MorpheSettings.effectiveString(RunnaSettings.OVERLAY_COLORS, "");
             RunnaOverlayColours.Table parsed = RunnaOverlayColours.parse(table);
             if (parsed == null) return null;
-            byte[] result = RunnaOverlayColours.apply(name, bytes, parsed);
-            if (result != null) {
-                log("recoloured " + name + " (" + result.length + " bytes)");
+
+            String key = (name == null ? "" : name) + "|" + table + "|"
+                    + bytes.length + "|" + Arrays.hashCode(bytes);
+            byte[] cached;
+            synchronized (CACHE) {
+                cached = CACHE.get(key);
             }
+            if (cached != null) return cached;
+
+            byte[] result = RunnaOverlayColours.apply(name, bytes, parsed);
+            if (result == null) return null;
+            synchronized (CACHE) {
+                CACHE.put(key, result);
+            }
+            log("recoloured " + name + " (" + result.length + " bytes)");
             return result;
         } catch (Throwable failure) {
             log("overlay rewrite failed: " + failure);

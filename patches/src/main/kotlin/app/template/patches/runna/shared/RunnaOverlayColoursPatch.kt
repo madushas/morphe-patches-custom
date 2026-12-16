@@ -61,23 +61,27 @@ val runnaOverlayColoursPatch = patch(
 
         if (platformContext.methods.none { it.name == RENAMED }) {
             original.name = RENAMED
-            // Frame: p0 receiver, p1 resource name, v0 scratch → 3 registers.
+            // Frame: p0 receiver, p1 resource name, v0 stock bytes, v1 recoloured
+            // bytes → 4 registers. The original runs FIRST and its bytes are handed
+            // to the extension, which returns recoloured bytes or null (fail open):
+            // null must never reach this method's caller, so the stock bytes are
+            // returned in that case.
             val wrapper = ImmutableMethod(
                 original.definingClass, "getJniStreamFromSource", original.parameters,
                 original.returnType, original.accessFlags, emptySet(), emptySet(),
-                ImmutableMethodImplementation(3, emptyList(), emptyList(), emptyList()),
+                ImmutableMethodImplementation(4, emptyList(), emptyList(), emptyList()),
             ).toMutable()
             wrapper.addInstructions(
                 0,
                 """
-                invoke-static { p1 }, $OVERLAY_RUNTIME->recolour(Ljava/lang/String;)[B
-                move-result-object v0
-                if-nez v0, :morphe_overlay_stock
-                return-object v0
-                :morphe_overlay_stock
                 invoke-virtual { p0, p1 }, $PLATFORM_CONTEXT->$RENAMED(Ljava/lang/String;)[B
                 move-result-object v0
+                invoke-static { p1, v0 }, $OVERLAY_RUNTIME->recolour(Ljava/lang/String;[B)[B
+                move-result-object v1
+                if-nez v1, :morphe_overlay_recoloured
                 return-object v0
+                :morphe_overlay_recoloured
+                return-object v1
                 """.trimIndent(),
             )
             platformContext.methods.add(wrapper)
