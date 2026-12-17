@@ -25,7 +25,7 @@ val removeDataPeekUpsellPatch = bytecodePatch(
         "clutter. Covers Strava's server-driven modular promos (matched by shape so " +
         "new server types stay covered), the subscription bottom-sheet upsells and the " +
         "dedicated upsell screens (Year in Sport 2026, Best Efforts Data Peek, Device " +
-        "Connect). Runtime toggles in Extra Settings; the Settings Subscriptions " +
+        "Connect). Runtime toggles in Morphe Settings; the Settings Subscriptions " +
         "section is stripped.",
     default = true,
 ) {
@@ -41,6 +41,6 @@ val removeDataPeekUpsellPatch = bytecodePatch(
         applyStravaModuleLoggingGuard()
         applyStravaPredictionsGates()
 
-        println("Extra settings: module gates wired, Settings Subscriptions section disabled")
+        println("Morphe settings: module gates wired, Settings Subscriptions section disabled")
     }
 }

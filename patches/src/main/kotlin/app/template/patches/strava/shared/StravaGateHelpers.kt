@@ -1,4 +1,4 @@
-package app.template.patches.strava.upsell
+package app.template.patches.strava.shared
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
@@ -23,6 +23,14 @@ import app.template.patches.strava.shared.*
 
 /** The gates use v0, v1 and v2 as scratch registers. */
 internal const val GATE_SCRATCH_REGISTER_COUNT = 3
+
+/**
+ * Smali type of `SharedPreferences$Editor`.
+ *
+ * Raw-string templates cannot hold `$` (Kotlin interpolates it), so the name is
+ * assembled outside the template and passed in as a value.
+ */
+private val PREFS_EDITOR_TYPE = "Landroid/content/SharedPreferences" + '$' + "Editor;"
 
 /**
  * Fails the patch when the target method has no room for the gate's scratch
@@ -139,5 +147,56 @@ internal fun MutableMethod.addActivityFinishPrefGateAfterSuper(
         return-void
         """.trimIndent(),
         ExternalLabel("morphe_go", getInstruction(superIdx + 1)),
+    )
+}
+
+/**
+ * Copy one boolean out of the app's own preferences into another key at method
+ * entry, framework calls only.
+ *
+ * This is how a value the Morphe side owns reaches the place the app reads it:
+ * the startup injection mirrors the user's switch (kept under the morphe.*
+ * namespace so no other code can clobber it) into the key the app itself
+ * consults. Because the target key is read through a Morphe wrapper — see the
+ * feature-switch read wrapper — Strava's own server sync cannot overwrite it.
+ *
+ * The source is read with a fallback so the first launch (switch never touched)
+ * keeps the product's own default.
+ */
+internal fun MutableMethod.addAppPrefMirror(
+    sourceKey: String,
+    targetKey: String,
+    fallback: Boolean,
+) {
+    requireGateScratchRegisters("the pref mirror for $targetKey")
+    addInstructionsWithLabels(
+        0,
+        """
+        invoke-static {}, Landroid/app/ActivityThread;->currentApplication()Landroid/app/Application;
+        move-result-object v0
+        if-eqz v0, :morphe_mirrored
+        const-string v1, "com.strava_preferences"
+        const/4 v2, 0x0
+        invoke-virtual {v0, v1, v2}, Landroid/app/Application;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+        move-result-object v0
+        const-string v1, "$sourceKey"
+        const/4 v2, ${if (fallback) "0x1" else "0x0"}
+        invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+        move-result v0
+        invoke-static {}, Landroid/app/ActivityThread;->currentApplication()Landroid/app/Application;
+        move-result-object v1
+        if-eqz v1, :morphe_mirrored
+        const-string v2, "com.strava_preferences"
+        const/4 v3, 0x0
+        invoke-virtual {v1, v2, v3}, Landroid/app/Application;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+        move-result-object v1
+        invoke-interface {v1}, Landroid/content/SharedPreferences;->edit()$PREFS_EDITOR_TYPE
+        move-result-object v1
+        const-string v2, "$targetKey"
+        invoke-interface {v1, v2, v0}, $PREFS_EDITOR_TYPE->putBoolean(Ljava/lang/String;Z)$PREFS_EDITOR_TYPE
+        move-result-object v1
+        invoke-interface {v1}, $PREFS_EDITOR_TYPE->apply()V
+        """.trimIndent(),
+        ExternalLabel("morphe_mirrored", getInstruction(0)),
     )
 }

@@ -346,6 +346,28 @@ internal object StravaTargets {
     val loggerFieldClasses = setOf("Lpss;", "Lyzt;")
     val coroutineMarkerClasses = setOf("Lcmb;", "Lc4c;")
 
+    // Application.onCreate is the one method that runs in every process start,
+    // so it is where a value the Morphe side owns gets mirrored into the app's
+    // own preferences. The class name is not obfuscated.
+    val applicationOnCreate = listOf(
+        StravaMethodSpec(
+            "Lcom/strava/StravaApplication;",
+            "onCreate",
+            "V",
+            emptyList(),
+        ),
+    )
+
+    // The single read path for every server-driven feature switch:
+    //   defpackage/cdh.d(Ldefpackage/adh;)Z
+    //     = prefs.getBoolean("StravaFeature." + adh.a(), adh.b())
+    // Wrapping this method is what makes an override survive Strava's own
+    // feature-flag sync (defpackage/kdh copies the server's booleans straight
+    // back into the same keys).
+    val featureSwitchRead = listOf(
+        StravaMethodSpec("Lcdh;", "d", "Z", listOf("Ladh;")),
+    )
+
     val raceRepository = listOf(
         StravaMethodSpec(
             "Lcom/strava/performancepredictions/data/RaceBannerRepositoryImpl;",

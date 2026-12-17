@@ -18,9 +18,9 @@ import app.template.patches.strava.shared.COMPATIBILITY_STRAVA
 import app.template.patches.strava.shared.*
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Extra Settings screen (P3, phase 1).
+// Morphe Settings screen (P3, phase 1).
 //
-// Adds an "Extra Settings" row at the top of Strava's Settings page and a new
+// Adds an "Morphe Settings" row at the top of Strava's Settings page and a new
 // native-themed activity. Phase 1 settings:
 //   - Theme mode (writes the app's own pref.appearance.value + applies it
 //     globally via UiModeManager — the same call Strava's AppearanceActivity
@@ -56,11 +56,11 @@ import app.template.patches.strava.shared.ACCENT_PRESETS
 import app.template.patches.strava.shared.COMPATIBILITY_STRAVA
 
 /**
- * The Extra settings screen itself, plus the runtime toggles it drives.
+ * The Morphe settings screen itself, plus the runtime toggles it drives.
  */
 val extraSettingsPatch = bytecodePatch(
-    name = "Extra settings screen",
-    description = "Adds a dedicated 'Extra Settings' menu at the top of the app Settings " +
+    name = "Morphe settings screen",
+    description = "Adds a dedicated 'Morphe Settings' menu at the top of the app Settings " +
         "to toggle patch features on or off — theme mode switching, patch toggles and " +
         "patch info. Accent color is a build-time option.",
     default = true,
@@ -168,7 +168,7 @@ val extraSettingsPatch = bytecodePatch(
                 clearBody()
                 addInstructions(0, "const/4 v0, 0x0\nreturn v0")
             }
-            println("Extra settings: share overlay lock disabled (all designs unlocked)")
+            println("Morphe settings: share overlay lock disabled (all designs unlocked)")
         }
 
         // SettingsFragment.onCreateView → rename + wrapper (header row above
@@ -223,7 +223,7 @@ val extraSettingsPatch = bytecodePatch(
         }
         fragment.methods.add(wrapper)
 
-        println("Extra settings: SettingsFragment.onCreateView wrapped")
+        println("Morphe settings: SettingsFragment.onCreateView wrapped")
 
         // ── Brand literal swap (const-wide only — no new symbols) ──────────
         // The Compose colour-token classes (m0p light scheme, qac dark scheme,
@@ -268,7 +268,7 @@ val extraSettingsPatch = bytecodePatch(
                 ),
             )
             println(
-                "Extra settings: accent = ${chosenAccent.key}, swapped $sites brand " +
+                "Morphe settings: accent = ${chosenAccent.key}, swapped $sites brand " +
                     "ARGB literals (0x${brand.toString(16)})",
             )
         }

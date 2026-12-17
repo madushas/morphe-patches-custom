@@ -41,5 +41,5 @@ internal fun BytecodePatchContext.applyStravaPredictionsGates() {
     raceClass.methods.remove(raceRepository)
     raceClass.methods.add(raceRepositoryClone)
 
-    println("Extra settings: performance-predictions and RaceBanner gates wired")
+    println("Morphe settings: performance-predictions and RaceBanner gates wired")
 }

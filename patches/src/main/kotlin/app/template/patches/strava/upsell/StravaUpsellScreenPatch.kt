@@ -19,5 +19,5 @@ internal fun BytecodePatchContext.applyStravaUpsellScreenGates() {
             .addActivityFinishPrefGateAfterSuper("morphe.hide.upsell_screens")
     }
 
-    println("Extra settings: upsell screen gates wired (3 activities)")
+    println("Morphe settings: upsell screen gates wired (3 activities)")
 }

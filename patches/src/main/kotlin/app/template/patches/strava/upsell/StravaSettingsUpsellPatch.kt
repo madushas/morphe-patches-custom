@@ -52,5 +52,5 @@ internal fun BytecodePatchContext.applyStravaSettingsSubscriptionsGate() {
         )
     }
 
-    println("Extra settings: Settings Subscriptions section disabled")
+    println("Morphe settings: Settings Subscriptions section disabled")
 }

@@ -37,7 +37,7 @@ internal const val MODULAR_PROMO_PREF_KEY = "morphe.hide.modular-promos"
 /**
  * Module type of the server-driven suggestion carousel.
  *
- * The Extra Settings toggle that turns the name-based promo rules off also
+ * The Morphe Settings toggle that turns the name-based promo rules off also
  * clears this type's own veto key, so the carousel comes back even though it
  * matches both rule sets.
  */
@@ -263,7 +263,7 @@ internal fun buildModularUpsellGateSmali(): String {
         appendLine("    # both vetoes are on, so either toggle can bring it back:")
         appendLine("    # combining them with OR made the default-true global veto")
         appendLine("    # override the per-type override and silently defeated the")
-        appendLine("    # Extra Settings row for that module type.")
+        appendLine("    # Morphe Settings row for that module type.")
         appendLine("    if-eqz v5, :morphe_show")
         appendLine("    if-eqz v6, :morphe_show")
         appendLine("    const/4 v0, 0x0")

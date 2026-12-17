@@ -64,5 +64,5 @@ internal fun BytecodePatchContext.applyStravaModularUpsellGates() {
         converter.addNullReturnPrefGate("morphe.hide.$convKey")
     }
 
-    println("Extra settings: modular upsell gates wired (4 converters)")
+    println("Morphe settings: modular upsell gates wired (4 converters)")
 }

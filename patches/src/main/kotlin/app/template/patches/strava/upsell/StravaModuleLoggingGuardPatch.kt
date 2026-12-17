@@ -59,5 +59,5 @@ internal fun BytecodePatchContext.applyStravaModuleLoggingGuard() {
         )
     }
 
-    println("Extra settings: module-data-logging crash guard wired")
+    println("Morphe settings: module-data-logging crash guard wired")
 }

@@ -98,5 +98,5 @@ internal fun BytecodePatchContext.applyStravaCelebrationGates() {
     val sheet = mutableClassDefBy(sheetType)
     sheet.methods.add(buildCelebrationShowMethod(sheetType))
 
-    println("Extra settings: celebration gates wired (2 activities + detail sheet)")
+    println("Morphe settings: celebration gates wired (2 activities + detail sheet)")
 }

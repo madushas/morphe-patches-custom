@@ -18,9 +18,9 @@ import app.template.patches.strava.shared.COMPATIBILITY_STRAVA
 import app.template.patches.strava.shared.*
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Extra Settings screen (P3, phase 1).
+// Morphe Settings screen (P3, phase 1).
 //
-// Adds an "Extra Settings" row at the top of Strava's Settings page and a new
+// Adds an "Morphe Settings" row at the top of Strava's Settings page and a new
 // native-themed activity. Phase 1 settings:
 //   - Theme mode (writes the app's own pref.appearance.value + applies it
 //     globally via UiModeManager — the same call Strava's AppearanceActivity
@@ -56,12 +56,12 @@ import app.template.patches.strava.shared.ACCENT_PRESETS
 import app.template.patches.strava.shared.COMPATIBILITY_STRAVA
 
 /**
- * The resource half of Extra settings: the manifest export of the screen and
+ * The resource half of Morphe settings: the manifest export of the screen and
  * the accent colour table rewrite.
  */
 internal val extraSettingsResourcePatch = resourcePatch(
-    name = "Extra settings resources",
-    description = "Registers the Extra Settings activity and bundles its resources so " +
+    name = "Morphe Settings resources",
+    description = "Registers the Morphe Settings activity and bundles its resources so " +
         "the custom settings menu integrates into the Strava UI; also applies the " +
         "accent color.",
     default = true,
@@ -104,7 +104,7 @@ internal val extraSettingsResourcePatch = resourcePatch(
                 "android:name",
                 "app.template.extension.extension.StravaExtraSettingsActivity",
             )
-            activity.setAttribute("android:label", "Extra Settings")
+            activity.setAttribute("android:label", "Morphe Settings")
             activity.setAttribute("android:exported", "false")
             application.appendChild(activity)
 
@@ -134,7 +134,7 @@ internal val extraSettingsResourcePatch = resourcePatch(
                         "com.strava.view.superuser.SuperUserToolsActivity"
                     ) {
                         el.setAttribute("android:exported", "true")
-                        println("Extra settings: SuperUserToolsActivity exported for adb")
+                        println("Morphe settings: SuperUserToolsActivity exported for adb")
                         break
                     }
                 }
@@ -252,7 +252,7 @@ internal val extraSettingsResourcePatch = resourcePatch(
                 file.writeText(updated)
                 drawablesChanged++
             }
-        println("Extra settings: drawable hex sweep — $drawablesChanged files -> @color/global_brand")
+        println("Morphe settings: drawable hex sweep — $drawablesChanged files -> @color/global_brand")
 
         if (materialYou) {
             // Material You: point the brand family at the bundled dynamic
@@ -287,7 +287,7 @@ internal val extraSettingsResourcePatch = resourcePatch(
             writeOverlay("res/values-v31", lightEntries)
             writeOverlay("res/values-night-v31", darkEntries)
             println(
-                "Extra settings: accent = Material You, " +
+                "Morphe settings: accent = Material You, " +
                     "${lightEntries.size} light + ${darkEntries.size} dark dynamic overrides",
             )
         } else {
@@ -361,7 +361,7 @@ internal val extraSettingsResourcePatch = resourcePatch(
             writeOverlay("res/values-v31", lightOverlay)
             writeOverlay("res/values-night-v31", darkOverlay)
             println(
-                "Extra settings: accent = ${chosen.key}, rewrote $changed base entries + " +
+                "Morphe settings: accent = ${chosen.key}, rewrote $changed base entries + " +
                     "${lightOverlay.size} v31 overrides",
             )
         }

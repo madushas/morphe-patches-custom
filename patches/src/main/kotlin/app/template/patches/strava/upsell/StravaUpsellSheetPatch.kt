@@ -15,5 +15,5 @@ internal fun BytecodePatchContext.applyStravaUpsellSheetGate() {
         addVoidReturnPrefGate("morphe.hide.upsell_sheets")
     }
 
-    println("Extra settings: subscription bottom-sheet upsell gate wired")
+    println("Morphe settings: subscription bottom-sheet upsell gate wired")
 }

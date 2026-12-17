@@ -46,5 +46,5 @@ internal fun BytecodePatchContext.applyStravaSuperUserUnlock() {
         throw PatchException("SuperUserTools finish() gate not found.")
     }
 
-    println("Extra settings: SuperUserTools console unlocked")
+    println("Morphe settings: SuperUserTools console unlocked")
 }
