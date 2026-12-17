@@ -76,25 +76,28 @@ val myDialogThemePatch = bytecodePatch(
         // Rename the file loader first: the asset wrapper delegates to it directly.
         if (loader.methods.none { it.name == renamedFile }) {
             file.name = renamedFile
-            // Frame: p0 path, v1 scratch.
+            // Frame: 3 registers → params sit at v2, locals v0/v1 free. v-named
+            // smali on purpose: params land at the END of the frame, so p-names
+            // would collide with the scratch register (verified in the shipped
+            // dex: a p3 scratch alias hit the boolean parameter → VerifyError).
             val wrapper = ImmutableMethod(
                 file.definingClass, "createFileLoader", file.parameters, file.returnType,
                 file.accessFlags, emptySet(), emptySet(),
-                ImmutableMethodImplementation(2, emptyList(), emptyList(), emptyList()),
+                ImmutableMethodImplementation(3, emptyList(), emptyList(), emptyList()),
             ).toMutable()
             wrapper.addInstructions(
                 0,
                 """
-                invoke-static { p0 }, $THEME_RUNTIME->materialiseFile(Ljava/lang/String;)Ljava/lang/String;
-                move-result-object v1
-                if-eqz v1, :morphe_theme_file
-                invoke-static { v1 }, $LOADER->$renamedFile(Ljava/lang/String;)$LOADER_TYPE
-                move-result-object v1
-                return-object v1
+                invoke-static { v2 }, $THEME_RUNTIME->materialiseFile(Ljava/lang/String;)Ljava/lang/String;
+                move-result-object v0
+                if-eqz v0, :morphe_theme_file
+                invoke-static { v0 }, $LOADER->$renamedFile(Ljava/lang/String;)$LOADER_TYPE
+                move-result-object v0
+                return-object v0
                 :morphe_theme_file
-                invoke-static { p0 }, $LOADER->$renamedFile(Ljava/lang/String;)$LOADER_TYPE
-                move-result-object v1
-                return-object v1
+                invoke-static { v2 }, $LOADER->$renamedFile(Ljava/lang/String;)$LOADER_TYPE
+                move-result-object v0
+                return-object v0
                 """.trimIndent(),
             )
             loader.methods.add(wrapper)
@@ -102,25 +105,26 @@ val myDialogThemePatch = bytecodePatch(
 
         if (loader.methods.none { it.name == renamedAsset }) {
             asset.name = renamedAsset
-            // Frame: p0 context, p1 asset name, p2 flag, v3 scratch.
+            // Frame: 5 registers → params at v2(Context), v3(name), v4(flag),
+            // scratch v0. Same p-name trap as the file wrapper.
             val wrapper = ImmutableMethod(
                 asset.definingClass, "createAssetLoader", asset.parameters, asset.returnType,
                 asset.accessFlags, emptySet(), emptySet(),
-                ImmutableMethodImplementation(4, emptyList(), emptyList(), emptyList()),
+                ImmutableMethodImplementation(5, emptyList(), emptyList(), emptyList()),
             ).toMutable()
             wrapper.addInstructions(
                 0,
                 """
-                invoke-static { p0, p1 }, $THEME_RUNTIME->materialiseAsset(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
-                move-result-object v3
-                if-eqz v3, :morphe_theme_asset
-                invoke-static { v3 }, $LOADER->$renamedFile(Ljava/lang/String;)$LOADER_TYPE
-                move-result-object v3
-                return-object v3
+                invoke-static { v2, v3 }, $THEME_RUNTIME->materialiseAsset(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
+                move-result-object v0
+                if-eqz v0, :morphe_theme_asset
+                invoke-static { v0 }, $LOADER->$renamedFile(Ljava/lang/String;)$LOADER_TYPE
+                move-result-object v0
+                return-object v0
                 :morphe_theme_asset
-                invoke-static { p0, p1, p2 }, $LOADER->$renamedAsset(Landroid/content/Context;Ljava/lang/String;Z)$LOADER_TYPE
-                move-result-object v3
-                return-object v3
+                invoke-static { v2, v3, v4 }, $LOADER->$renamedAsset(Landroid/content/Context;Ljava/lang/String;Z)$LOADER_TYPE
+                move-result-object v0
+                return-object v0
                 """.trimIndent(),
             )
             loader.methods.add(wrapper)
