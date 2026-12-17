@@ -20,6 +20,7 @@ public final class MyDialogSettingsText {
                 "Privacy",
                 "Permissions",
                 "Data viewer",
+                "Appearance",
                 "Built-in changes"));
     }
 
