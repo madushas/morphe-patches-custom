@@ -1363,3 +1363,9 @@ touchable groups, MyDialogCardHijack-style in-place hijack becomes possible.
 - APPEARANCE section in Morphe settings: theme row + single-choice picker, stored in MyDialogSettings.THEME, applied at next start.
 - KNOWN SCOPE LIMIT: pure-white surfaces (#FFFFFF — shared with text-on-accent and borders) are not swapped, so white areas stay white in Dark/AMOLED. Extending the set needs on-device visual verification; user was asked and chose runtime-switchable scope; device verification pending (shared device kept foregrounding other apps).
 - entry fix recap this session: ac38532 anchors the row on the Username card (priority marker search: Username > Settings > Device ID footer).
+
+## 2026-12-17 · MyDialog: crash fix for the theme wrappers (575a3c1)
+- Crash: VerifyError at JSBundleLoader.createAssetLoader (v3 String vs Boolean) — app died at ReactInstanceManagerBuilder.build on every launch.
+- Root cause: STATIC wrappers place parameters in the LAST frame registers, so the p-named template's p2 boolean aliased v3, which the template used as the scratch register. Fix: frame with spare room (3 file / 5 asset) + v-named smali (params at v2..v4, scratch v0). Recorded as project memory.
+- Verified: fixture applies; MyDialog starts FATAL-free (0 VerifyError vs 2/launch before).
+- Theme appearance: presets selectable in Morphe settings → Appearance (Light/Dark/AMOLED), apply at next start; visual dark-mode check on a real phone still pending (shared device kept foregrounding other apps).
