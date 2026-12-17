@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "0.7.5",
+  "version": "1.1.0",
   "patches": [
     {
       "name": "AMOLED dark theme",
@@ -2546,109 +2546,9 @@
       "options": []
     },
     {
-      "name": "Extra settings resources",
-      "description": "Registers the Extra Settings activity and bundles its resources so the custom settings menu integrates into the Strava UI; also applies the accent color.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "com.strava",
-          "name": "Strava",
-          "description": null,
-          "apkFileType": "APKS",
-          "appIconColor": "#FC4C02",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "486.9",
-              "versionCodes": {
-                "ARM64_V8A": 12400193,
-                "ARMEABI_V7A": 12400193,
-                "X86_64": 12400193,
-                "X86": 12400193
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "486.11",
-              "versionCodes": {
-                "ARM64_V8A": 12400195,
-                "ARMEABI_V7A": 12400195,
-                "X86_64": 12400195,
-                "X86": 12400195
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "490.15",
-              "versionCodes": {
-                "ARM64_V8A": 12400619,
-                "ARMEABI_V7A": 12400619,
-                "X86_64": 12400619,
-                "X86": 12400619
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "stravaAccent",
-          "title": "Accent color",
-          "description": "Replaces the Strava orange brand color family app-wide.",
-          "required": false,
-          "type": "kotlin.String",
-          "default": "Strava orange",
-          "values": {
-            "Strava orange": "Strava orange",
-            "Material You (Android 12+)": "Material You (Android 12+)",
-            "Blue": "Blue",
-            "Green": "Green",
-            "Purple": "Purple",
-            "Pink": "Pink",
-            "Teal": "Teal",
-            "Red": "Red",
-            "Mono": "Mono"
-          }
-        },
-        {
-          "key": "suConsoleExport",
-          "title": "Export SuperUser debug console",
-          "description": "Exports Strava's hidden SuperUserToolsActivity for adb access (feature-switch console, modular-UI tools, network settings). DEBUG-ONLY: any on-device app could then launch it. Off by default.",
-          "required": false,
-          "type": "kotlin.String",
-          "default": "false",
-          "values": {
-            "true": "true",
-            "false": "false"
-          }
-        },
-        {
-          "key": "unlockShareOverlays",
-          "title": "Unlock share overlay designs",
-          "description": "Removes the subscriber lock from the sticker/share overlay carousel (all client-rendered designs become selectable).",
-          "required": false,
-          "type": "kotlin.String",
-          "default": "true",
-          "values": {
-            "true": "true",
-            "false": "false"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Extra settings screen",
-      "description": "Adds a dedicated 'Extra Settings' menu at the top of the app Settings to toggle patch features on or off — theme mode switching, patch toggles and patch info. Accent color is a build-time option.",
-      "default": true,
+      "name": "Export Strava's internal tools",
+      "description": "Makes Strava's own debug and diagnostic screens startable from outside the app: Network log, Network settings, Analytics cache, Map settings, feature switches, language switch and the other internal tools.",
+      "default": false,
       "category": null,
       "compatiblePackages": [
         {
@@ -2750,6 +2650,118 @@
       "description": "Flips android:extractNativeLibs to true so the ARM-only libraries are unpacked to disk. Required to run Strava on x86_64 emulators with ARM translation (otherwise it dies at startup with 'couldn't find DSO to load'). On real devices it only costs disk space.",
       "default": false,
       "category": "Misc",
+      "compatiblePackages": [
+        {
+          "packageName": "com.strava",
+          "name": "Strava",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#FC4C02",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "486.9",
+              "versionCodes": {
+                "ARM64_V8A": 12400193,
+                "ARMEABI_V7A": 12400193,
+                "X86_64": 12400193,
+                "X86": 12400193
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "486.11",
+              "versionCodes": {
+                "ARM64_V8A": 12400195,
+                "ARMEABI_V7A": 12400195,
+                "X86_64": 12400195,
+                "X86": 12400195
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "490.15",
+              "versionCodes": {
+                "ARM64_V8A": 12400619,
+                "ARMEABI_V7A": 12400619,
+                "X86_64": 12400619,
+                "X86": 12400619
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Feature switch overrides",
+      "description": "Lets Morphe settings override Strava's own feature switches. Without this, anything written into Strava's preferences is overwritten by its server sync, so the switch panel and the internal-tools unlock cannot stick.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.strava",
+          "name": "Strava",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#FC4C02",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "486.9",
+              "versionCodes": {
+                "ARM64_V8A": 12400193,
+                "ARMEABI_V7A": 12400193,
+                "X86_64": 12400193,
+                "X86": 12400193
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "486.11",
+              "versionCodes": {
+                "ARM64_V8A": 12400195,
+                "ARMEABI_V7A": 12400195,
+                "X86_64": 12400195,
+                "X86": 12400195
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "490.15",
+              "versionCodes": {
+                "ARM64_V8A": 12400619,
+                "ARMEABI_V7A": 12400619,
+                "X86_64": 12400619,
+                "X86": 12400619
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Feature switches (Morphe settings)",
+      "description": "Lists Strava's own feature switches with their shipped names and descriptions. Turn one on to expose a feature the app ships behind a server flag, or turn one off to remove one, in Morphe Settings. Overrides win over anything the server sends.",
+      "default": true,
+      "category": null,
       "compatiblePackages": [
         {
           "packageName": "com.strava",
@@ -3471,6 +3483,106 @@
       "options": []
     },
     {
+      "name": "Morphe Settings resources",
+      "description": "Registers the Morphe Settings activity and bundles its resources so the custom settings menu integrates into the Strava UI; also applies the accent color.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.strava",
+          "name": "Strava",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#FC4C02",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "486.9",
+              "versionCodes": {
+                "ARM64_V8A": 12400193,
+                "ARMEABI_V7A": 12400193,
+                "X86_64": 12400193,
+                "X86": 12400193
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "486.11",
+              "versionCodes": {
+                "ARM64_V8A": 12400195,
+                "ARMEABI_V7A": 12400195,
+                "X86_64": 12400195,
+                "X86": 12400195
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "490.15",
+              "versionCodes": {
+                "ARM64_V8A": 12400619,
+                "ARMEABI_V7A": 12400619,
+                "X86_64": 12400619,
+                "X86": 12400619
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "stravaAccent",
+          "title": "Accent color",
+          "description": "Replaces the Strava orange brand color family app-wide.",
+          "required": false,
+          "type": "kotlin.String",
+          "default": "Strava orange",
+          "values": {
+            "Strava orange": "Strava orange",
+            "Material You (Android 12+)": "Material You (Android 12+)",
+            "Blue": "Blue",
+            "Green": "Green",
+            "Purple": "Purple",
+            "Pink": "Pink",
+            "Teal": "Teal",
+            "Red": "Red",
+            "Mono": "Mono"
+          }
+        },
+        {
+          "key": "suConsoleExport",
+          "title": "Export SuperUser debug console",
+          "description": "Exports Strava's hidden SuperUserToolsActivity for adb access (feature-switch console, modular-UI tools, network settings). DEBUG-ONLY: any on-device app could then launch it. Off by default.",
+          "required": false,
+          "type": "kotlin.String",
+          "default": "false",
+          "values": {
+            "true": "true",
+            "false": "false"
+          }
+        },
+        {
+          "key": "unlockShareOverlays",
+          "title": "Unlock share overlay designs",
+          "description": "Removes the subscriber lock from the sticker/share overlay carousel (all client-rendered designs become selectable).",
+          "required": false,
+          "type": "kotlin.String",
+          "default": "true",
+          "values": {
+            "true": "true",
+            "false": "false"
+          }
+        }
+      ]
+    },
+    {
       "name": "Morphe settings",
       "description": "Adds a native Morphe settings entry inside the app's settings page, with runtime privacy switches, recovery, backup/restore and diagnostics. Static compatibility changes remain built in.",
       "default": true,
@@ -3631,6 +3743,62 @@
                 "ARMEABI_V7A": 2098,
                 "X86_64": 2098,
                 "X86": 2098
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Morphe settings screen",
+      "description": "Adds a dedicated 'Morphe Settings' menu at the top of the app Settings to toggle patch features on or off — theme mode switching, patch toggles and patch info. Accent color is a build-time option.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.strava",
+          "name": "Strava",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#FC4C02",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "486.9",
+              "versionCodes": {
+                "ARM64_V8A": 12400193,
+                "ARMEABI_V7A": 12400193,
+                "X86_64": 12400193,
+                "X86": 12400193
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "486.11",
+              "versionCodes": {
+                "ARM64_V8A": 12400195,
+                "ARMEABI_V7A": 12400195,
+                "X86_64": 12400195,
+                "X86": 12400195
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "490.15",
+              "versionCodes": {
+                "ARM64_V8A": 12400619,
+                "ARMEABI_V7A": 12400619,
+                "X86_64": 12400619,
+                "X86": 12400619
               },
               "isExperimental": false,
               "minSdk": null,
@@ -4748,7 +4916,7 @@
     },
     {
       "name": "Remove upsells & promos",
-      "description": "Hides subscription banners, upgrade pop-ups, promo cards and feed clutter. Covers Strava's server-driven modular promos (matched by shape so new server types stay covered), the subscription bottom-sheet upsells and the dedicated upsell screens (Year in Sport 2026, Best Efforts Data Peek, Device Connect). Runtime toggles in Extra Settings; the Settings Subscriptions section is stripped.",
+      "description": "Hides subscription banners, upgrade pop-ups, promo cards and feed clutter. Covers Strava's server-driven modular promos (matched by shape so new server types stay covered), the subscription bottom-sheet upsells and the dedicated upsell screens (Year in Sport 2026, Best Efforts Data Peek, Device Connect). Runtime toggles in Morphe Settings; the Settings Subscriptions section is stripped.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -4848,7 +5016,7 @@
     },
     {
       "name": "Runtime theme colours (Morphe settings)",
-      "description": "Resolves the app's colour tokens from a preset (Light / Dark / AMOLED) chosen at patch time: light surface tints become dark ones and dark text becomes light, keeping the brand purple. Takes effect at the next app start. Unknown or failed presets leave the stock bundle untouched.",
+      "description": "Resolves the app's colour tokens from the theme preset chosen in Morphe settings → Appearance (Light / Dark / AMOLED): light surface tints become dark ones and dark text becomes light, keeping the brand purple. Takes effect at the next app start. Unknown presets leave the stock bundle untouched.",
       "default": true,
       "category": "Customisation",
       "compatiblePackages": [
@@ -5007,6 +5175,62 @@
                 "ARMEABI_V7A": 2098,
                 "X86_64": 2098,
                 "X86": 2098
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Show Strava's internal tools",
+      "description": "Opens Strava's own debug and diagnostic screens: the HTTP network log, the analytics-event cache (browse, filter and export), network endpoint and canary overrides, map diagnostics, a 24-language in-app language switch, and the feature-switch editor. Reachable from Morphe Settings or with `adb shell am start`.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.strava",
+          "name": "Strava",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#FC4C02",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "486.9",
+              "versionCodes": {
+                "ARM64_V8A": 12400193,
+                "ARMEABI_V7A": 12400193,
+                "X86_64": 12400193,
+                "X86": 12400193
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "486.11",
+              "versionCodes": {
+                "ARM64_V8A": 12400195,
+                "ARMEABI_V7A": 12400195,
+                "X86_64": 12400195,
+                "X86": 12400195
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "490.15",
+              "versionCodes": {
+                "ARM64_V8A": 12400619,
+                "ARMEABI_V7A": 12400619,
+                "X86_64": 12400619,
+                "X86": 12400619
               },
               "isExperimental": false,
               "minSdk": null,
