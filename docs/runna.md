@@ -1,6 +1,6 @@
 # Runna patches
 
-**App:** Runna (`com.runbuddy.prod`) · targets **8.63.0** and **9.0.0** · APKS split bundle · React Native / Hermes.
+**App:** Runna (`com.runbuddy.prod`) · targets **8.63.0**, **9.0.0** and **9.1.0** · APKS split bundle · React Native / Hermes.
 
 Evidence for this audit: current patch sources plus the 8.63.0 apktool tree at
 `~/dev/sandbox/runna_patch/work/apktool` and decompiled Hermes at
@@ -213,3 +213,18 @@ inconsistent state).
   endpoints while allowing login, plan download and Support traffic.
 - A free-account plan A/B to confirm the narrowed subscription replacements still
   unlock the same weeks without changing restore/subscription-management state.
+
+## 9.1.0 re-anchor (2026-12-18)
+
+VersionCode 2099 (BuildConfig 0x833), targetSdk 36. Full verification:
+
+| Surface | Result |
+|---|---|
+| Native anchors | 39/40 class refs resolve; the only absent name is the 8.63.0-era `Lkj/s;` mentioned in a Fingerprints.kt comment — the live fingerprint uses `LOj/s;`, present |
+| RevenueCat EntitlementInfosMapperKt.map | present, name-stable (premium unlock holds) |
+| expo-fetch premium-rewrite callback | unchanged from 9.0.0: lambda `Lzj/e$c;`, resolver `LOj/s;` |
+| Hermes anchors | lockedV3, FREE_TRIAL_LOCKED, subscriptionStatusV2, ROUTE_PAYWALL_STACK, runna.com/events all present in the bundle |
+| Refer-card hijack | "Refer a friend" + "Each friend you refer" labels present |
+| Tree diff 9.0.0 to 9.1.0 | one Embrace ProjectConfigImpl class, BuildConfig, two tab icons (support to messaging), expo runtime-version string, bundle bytes |
+| Fixture patch | 17 patches applied, 0 failures |
+| Device (LZ0A56LKDD8007166) | launches 0 FATAL; profile card hijacked ("Morphe patches"); Morphe settings opens with all sections (PREMIUM / STARTUP TRACKERS / PRIVACY) |
