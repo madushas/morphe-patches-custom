@@ -1401,3 +1401,10 @@ Latest store versions vs our supported targets (source: APKPure app pages; Play 
 - com.nike.plusgps: store 4.80.1 = supported → OK
 - com.thina.welovedeals: store 1.2.0 = supported → OK
 Impact: an out-of-range target makes morphe-manager skip the patches for that app (no crash), but users on the new version get no fixes. Re-anchoring those 7 apps is post-1.1.0 work; the range mismatch does not block shipping 1.1.0.
+
+## 2026-12-18 — v1.1.0 RELEASED (stable)
+- History: local main and origin/main had unrelated histories (public main = a squashed 34-commit lineage with the release bot, MyDialog integrity/Power Plan work). Merged with --allow-unrelated-histories (7ecad69): kept the working tree, ported their unique work (PreviewPowerPlanOffersPatch + tests, integrity token_failed exit suppression, their CI .github/ + .releaserc), took their main-source files where their tests pin them (Nike OIDC bypass, cert pinning, WeLoveDeals premium).
+- Release: tools/pdbrelease --publish → catalogue 118 patches (14 apps) → buildAndroid last → dex verified → tag v1.1.0 → pushed 71be266..13ac173 → https://github.com/madushas/morphe-patches-custom/releases/tag/v1.1.0
+- Post-upload verification: downloaded the GitHub asset (2,064,846 B) — sha256 5e88d96d… IDENTICAL to the local artifact; classes.dex + extension.mpe present; patch-classes manifest 119 classes incl. MyDialogThemePatchKt + PreviewPowerPlanOffersPatchKt (the new code is in the shipped bytes).
+- Manager refresh: https://morphe.software/add-source?github=madushas/morphe-patches-custom
+- NEXT (re-anchor backlog, fixtures already in ~/Downloads): Strava 494.14 (strava-494-14.xapk), Pdb 2.143.0, Material Capsule 20.5, Hutch 5.0.0, Runna 9.1.0 (Runna-Running-Plans-Coach_9.1.0_apkcube.apks). Also unverified-but-supported: Shima 0.7.0, Skillshare 5.5.0, Glassdoor 13.18.1, Jooble 1.50.0.
