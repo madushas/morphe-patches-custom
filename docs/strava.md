@@ -1,8 +1,8 @@
 # Strava patches
 
-**App:** Strava (`com.strava`) · targets **480.15 / 485.12 / 486.9 / 486.11 / 490.15** ·
-XAPK / APKS split bundle (arm64-v8a only; no x86_64 libs → cannot run on an x86_64
-emulator unless it also has an arm64-v8a image and the ABI split is included).
+**App:** Strava (`com.strava`) · targets **480.15 / 485.12 / 486.9 / 486.11 / 490.15 /
+494.14** · XAPK / APKS split bundle (arm64-v8a only; no x86_64 libs → cannot run on an
+x86_64 emulator unless it also has an arm64-v8a image and the ABI split is included).
 
 ## Patches
 
@@ -165,3 +165,96 @@ to treat as harmless just because the observed recording screen happened to work
   option. `ServerShareable.isSubscriberOnly()` also feeds remote item state through
   `ji2`, whose subscription argument comes from the existing subscription snapshot;
   do not force the content flag globally.
+
+## 494.14 re-anchor (2026-12-18)
+
+Store version 494.14 (versionCode 12401045, split XAPK, decoded at
+`~/dev/work/audit/strava-494.14/apktool`). Anchors were re-resolved against the
+decoded tree; the obfuscated names below are the 494.14 session's.
+
+### Re-anchored targets (all verified in the 494.14 decode)
+
+| Anchor | 486.x | 490.15 | 494.14 |
+|---|---|---|---|
+| Modular upsell dispatcher | `Lhts;` | `Lq0u;` | `Lduu;->a(GenericLayoutModule)Module` |
+| Modular ViewHolder `bindView` | `Ldss;` | `Lmzt;` | `Lzsu;->bindView(Module;Lbvg;)V` |
+| Subscription bottom-sheet upsell | `Lww4;` | `Lh95;` | `Lla5;->a(FragmentManager;SubscriptionsUpsellLocation)V` |
+| Feature-switch read | `Lcdh;` | `Lcdh;` | `Ljoh;->d(Lgoh;)Z` |
+| RaceBannerRepository | `Lahb;` | `Lnyb;` | `Lcom/strava/performancepredictions/data/RaceBannerRepositoryImpl;->getSuggestedRaces(Lz5c;)Obj` |
+| Snowplow emitter accept | `Lzwe;` | `Lwff;` | `Lbpf;->a(Lerv;)V` ("Emitter paused.") |
+| Analytics DAO insert | `Lwy0;` | `Lxa1;` | `Lhc1;->c(Lyc1;)V` |
+| Settings Subscriptions renderer | `Lpr5;` | `Lm46;` | `Lbu50;->e(Function0;c$b$a;Ldou;Composer;I)V` |
+| Settings Subscriptions header | `Le130;` | `Loi40;` | `Lbu50;->i(I;Ldou;Composer;String)V` |
+| Settings section caller | `Lb130;` | `Lki40;` | `Lgt50;->invoke(Object,Object,Object)Object` |
+| Predictions Rive card | `Lfg60;` | `Lw080;` | `Lse90;->c(Ldou;Composer;I)V` ("Performance Predictions") |
+| Module-data logger flag | `Lpss;` | `Lyzt;` | `Lltu;->a:Z` |
+| COROUTINE_SUSPENDED enum | `Lcmb;` | `Lc4c;` | `Lqbc;->a` |
+| `StravaApplication.onCreate` | — | — | unchanged |
+
+Class-path anchors re-verified unchanged in 494.14: the three dedicated upsell
+activities, both celebration activities + `Hilt_CelebrationBottomSheetDialogFragment`,
+`SuperUserToolsActivity`, `SubscriptionDetail` (same private ctor shape), the three
+`StravaProductAccess` gate statics, `SettingsFragment`, `SharingCarouselItem$Local`,
+all five telemetry manifest components and all 34 internal-tools activities.
+
+The four converter-level gates keep their non-obfuscated class paths, with
+`createModule(GenericLayoutModule, …, Lduu;)Module` (three parameters, the third is
+the dispatcher type).
+
+### Deliberately NOT re-anchored: the maps data-peek renderer
+
+490.15's `mapsRenderer` (`Lrl60;`/`Lh680;.d(I,node,Composer,Function0,Z)V`) was an
+inline Compose card. In 494.14 that card is gone — `maps_data_peek_title` /
+`maps_data_peek_subtitle` ship in `res/values/strings.xml` but no class references
+them — and the data peek moved into the view-based suggested-routes bottom sheet
+(`com/strava/mapstab/view/bottomSheets/u`, fed by
+`com/strava/subscriptions/ui/datapeek/`). There is no single-method renderer left to
+gate, and gating the presenter or the shared sheet behavior would hide legitimate
+route browsing, so the anchor stays 490.15-only. **Consequence: "Remove upsells &
+promos" fails closed on 494.14** with
+`Strava maps data-peek renderer resolved to 0 matches; expected exactly one.` — it
+does not silently mis-apply. The server-driven modular dispatcher gate (the main
+upsell protection, including the data-peek-upsell converter that now lives in
+`com/strava/subscriptionsdatapeek/modularui/.../DataPeekUpsellConverter`) runs before
+that failure, so with Morphe's "continue on error" the dispatcher gate and every
+other patch still apply.
+
+### Feature-switch overrides: types are now derived, not hardcoded
+
+The override wrapper was pinned to `Lcdh;`/`Ladh;` (486.x + 490.15). 494.14 renames
+both (`Ljoh;`/`Lgoh;`). The patch now derives the manager class, the switch interface
+and the manager's SharedPreferences field from the resolved read method
+(`FeatureSwitchOverridesPatch.resolveFeatureSwitchWrapperTypes`) and fails closed with
+a re-audit message if the shape changes (no prefs field, several prefs fields, no
+switch parameter). The generated smali is byte-identical for 486.x/490.15.
+
+### Regression fixed: duplicate Strava patches
+
+Merge `7ecad69` re-added the pre-refactor flat patch files on top of the modular
+set, so the bundle shipped 6 duplicated Strava patches (two "AMOLED dark theme", two
+"Unlock Premium", …). The second copy hard-failed the whole patch run on any version
+(the AMOLED patch throws when the colors are already remapped). The stale flat files
+are deleted; the bundle again carries one copy of each of the 12 Strava patches.
+
+### Verification (494.14)
+
+- `./gradlew :patches:test :patches:check` — 156 tests green, including the new
+  `StravaTargets49414Test` (anchor catalogue) and
+  `FeatureSwitchOverridesWrapperTest` (type derivation + wrapper smali compile for
+  both the 490.15 and the 494.14 type sets).
+- `generatePatchesList` — all 12 Strava patches list 494.14 / versionCode 12401045.
+- `buildAndroid` → `patches-1.1.0.mpp`.
+- morphe-desktop on the fixture (with `--continue-on-error`): applied AMOLED dark
+  theme, Feature switch overrides (`Ljoh;.d(Lgoh;)Z wrapped`), Feature switches
+  panel, Morphe Settings resources + screen (accent, share-overlay unlock,
+  SettingsFragment wrapper, 20 brand literals), Remove telemetry (5 manifest
+  components, 2 ad permissions) and Unlock Premium; Skipping-disabled: Custom app
+  name, Extract native libraries, internal tools (all default-off); failed-closed:
+  Remove upsells & promos (maps data-peek renderer, above).
+- Patched-APK decode confirms: `SubscriptionDetail.<init>` forces
+  `isPremium=true` + 2099 expiry + `SubscriptionState.PAID`; the Snowplow accept
+  (`Lbpf;->a`) and the analytics DAO insert (`Lhc1;->c`) are `return-void`; the
+  modular dispatcher (`Lduu;`) carries the full gate (33 string constants = type +
+  name rule sets); `Ljoh;` is renamed `d$morphe` with the wrapper in front; 59
+  `values-night` surface colors remapped to the black ladder.
+- No device install: 494.14 is paid and the user's phone is in active use.
