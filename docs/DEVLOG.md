@@ -1384,3 +1384,20 @@ touchable groups, MyDialogCardHijack-style in-place hijack becomes possible.
 - Device validation of the FINAL bundle: MyDialog 18.7.3 fixture patched (15 patches applied, 0 failures) → installed on LZ0A56LKDD8007166 → launches with 0 FATAL/VerifyError, versionName 18.7.3.
 - Public convention (memory #412): repo madushas/morphe-patches-custom, tag v1.1.0, asset patches-1.1.0.mpp; publish with pdbrelease --publish (token in ~/.mercury/.env). Last public release was v1.1.0-dev.1 (dev pre-release) — this is the first stable since v1.0.2.
 - Verification scope caveat: the four Strava additions are covered by the unit suite but not device-verified (no Strava fixture in this workspace); MyDialog was device-verified end-to-end.
+
+## 2026-12-18 — Store version audit (browse MCP, Brave) before 1.1.0
+Latest store versions vs our supported targets (source: APKPure app pages; Play Store pages carry no version field):
+- com.strava: store 494.14 | supported 486.11/486.9/490.15 → NEWER, needs re-anchor
+- pdb.app: store 2.143.0 | supported 2.135.1 → NEWER (device already on 2.141.0 → mismatch today)
+- jooble.org: store 1.50.0 | supported 1.47.0/1.49.0 → NEWER
+- com.piyush.island (Shima): store 0.7.0 | supported 0.5.1 → NEWER
+- com.pryshedko.mtisland (Material Capsule): store 20.5 | supported 17.3 → NEWER
+- com.omobio.etisalatone (Hutch): store 5.0.0 | supported 4.4.1 → NEWER
+- com.skillshare.Skillshare: store 5.5.0 | supported 5.4.81 → NEWER
+- com.glassdoor.app: store 13.18.1 (APKMirror) | supported 13.16.0 → NEWER
+- com.runbuddy.prod (Runna): store version not readable (APKPure has no page; APKMirror search misses it) | supported 8.63.0/9.0.0 → UNVERIFIED
+- com.pluralsight: not readable (APKPure slug 404s) | supported 2026.11.05 → UNVERIFIED
+- net.omobio.dialogsc: supported 18.7.3 = device/store current → OK
+- com.nike.plusgps: store 4.80.1 = supported → OK
+- com.thina.welovedeals: store 1.2.0 = supported → OK
+Impact: an out-of-range target makes morphe-manager skip the patches for that app (no crash), but users on the new version get no fixes. Re-anchoring those 7 apps is post-1.1.0 work; the range mismatch does not block shipping 1.1.0.
