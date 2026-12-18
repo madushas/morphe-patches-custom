@@ -140,3 +140,4 @@ docs/*.local.md
 # Ignore IDEA files
 .idea/
 local.properties
+.superpowers/
