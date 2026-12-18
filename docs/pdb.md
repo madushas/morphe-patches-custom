@@ -3,7 +3,8 @@
 Morphe patches for **Pdb: Personality & Friends** — the MBTI / Enneagram pen-pal
 social app.
 
-Verified target: **2.134.6** (versionCode **2694**).
+Verified targets: **2.143.0** (versionCode **2785**) and **2.135.1**
+(versionCode **2709**). See *2.143.0 re-anchor* below for the anchor audit.
 
 ## Patches
 
@@ -203,6 +204,92 @@ realtime-socket controls.
 ## Rebuilding for a new Pdb version
 
 1. Update `PDB_COMPATIBILITY` targets in `shared/Constants.kt`.
-2. Re-verify the two string anchors (`mockIsProUser`, `ProStatus(isPro=`) and the
-   `pdb.app.App` class still exist.
-3. Rebuild the bundle and test the launches + premium toggles.
+2. Re-verify the string anchors (`mockIsProUser`, `ProStatus(isPro=`,
+   `irlTotalLiked` + `vote`, `visitPopupDate` + `visitPopupCount`), the kept
+   classes (`pdb.app.App`, `pdb.app.HomeActivity`, `pdb.app.tweak.TweaksActivity$a`,
+   `pdb.app.user.UserProfileActivity`, `pdb.app.user.appsetting.AppSettingActivity`)
+   and the resource ids (`ic_menu_group_chat`, `gray_01`, `img_big_logo`,
+   `fragment_app_setting.xml` + `@id/contentLayout`).
+3. Census `.super` over `pdb/app/**` for the base activity
+   (`ui/HomeBubblePatch.kt` → `BASE_ACTIVITY_TYPE`) — it is R8-renamed every release.
+4. Rebuild the bundle and test the launches + premium toggles.
+
+Run `./scripts/verify-bundle.sh` (tests + check + `buildAndroid` + `verifyBundle`),
+then patch the fixture with the built MPP. `patches/src/test/.../pdb/PdbReanchorTest.kt`
+pins every anchor token and re-resolves the row/host/capture chain against a decoded
+fixture, so a silent drift breaks the build instead of shipping.
+
+## 2.143.0 re-anchor (2026-12-18)
+
+Fixture: `pdbee-mbti-friends-chat-2-143-0.xapk` → base APK `pdb.app.apk`,
+versionName **2.143.0**, versionCode **2785**, 5 dex (was 6 in 2.135.1).
+Registered as `AppTarget("2.143.0", 2785)`; 2.135.1 kept.
+
+### Anchor audit
+
+| Anchor | 2.135.1 | 2.143.0 | Verdict |
+|---|---|---|---|
+| `isProUser()` | `dqg`/`zdf` family, `mockIsProUser` | `smali_classes5/dqg.smali` `→ U0/V` … `V()Z` reads `mockIsProUser` | **held** (string filter) |
+| `ProStatus` `toString()` | `l5b` | `p9c.smali` — `ProStatus(isPro=` | **held** |
+| Application hook | `Lpdb/app/App;` `attachBaseContext(Context)` `.locals 0` | same class, `.locals 0`, `invoke-super` then `sput-object … Ljg0;->a` | **held** |
+| Tweaks fragment | `Lpdb/app/tweak/TweaksActivity$a;` `onSharedPreferenceChanged` | same | **held** |
+| Settings fragment | `getBinding()Lpdb/app/user/databinding/FragmentAppSettingBinding;` | `pi0.smali`; the only `V(View,Bundle)` there is `W(...)` | **held** |
+| Soul like path | `V` method with `irlTotalLiked` + `vote` | `zg7.o(Lqdc;Lwue;)V` holds both | **held** |
+| Visitor limit | `invoke()Ljava/lang/Object;` with `visitPopupDate` + `visitPopupCount`, then `const/4 3 + if-ge + if-lt` | `rvg.invoke()Ljava/lang/Object;` (both literals) keeps `const/4 v3,0x3 / if-ge / if-lt`; `vvg` is the host fragment | **held** |
+| MMKV relocate | `mmkv_1_3_14_` in a `V` method | `su8.smali` | **held** |
+| Profile-id interface | abstract `name()`+`getId()` | 2 interfaces (`Lnqg;`, `Lvn1;`) — the patch unions all implementors | **held** (widened to 2 interfaces) |
+| Manifest: PairIP app class, `LicenseActivity`, `CHECK_LICENSE` | present | present; all 4 ad-init providers, all 6 tracker components, `requiredSplitTypes`, `gray_04`, `content_bg_r8`, `@id/contentLayout` present | **held** |
+| Extension prefs | 22 keys | all 22 resolve (`root_preferences.xml` / smali literals) | **held** |
+| Base activity | `Lez0;` | **`Ljd1;`** — `Lez0;` no longer declares `onCreate(Bundle)V` and has no subclass; 32 `pdb.app` activities extend `Ljd1;` | **drifted → fixed** |
+| Profile ⋮ menu row model | `Lcra;` | **`Lqzb;`** (`<init>(ILjava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;ILjava/lang/Integer;II)V`, unique) | **drifted → fixed** |
+| Profile menu click dispatcher | `Lm9f;` | **`Ljpg;`** | **drifted → fixed** |
+| Profile screen | `Lscf;` (now an unrelated `PixelCopy` callback) | **`Lssg;`** — instantiated by the kept `pdb.app.user.UserProfileActivity` | **drifted → fixed** |
+| Chat menu icon | `0x7f0803a5` = `ic_menu_group_chat` | `0x7f0803a5` = `ic_link_new`; `ic_menu_group_chat` is now **`0x7f0803bd`** | **drifted → fixed** |
+| `gray_01` colour id | `0x7f0600c4` | `0x7f0600c4` | **held** |
+
+### What was rebuilt
+
+**`soul/ProfileChatEntryPatch.kt`** no longer pins any obfuscated class name. It
+walks a chain of stable signals (`soul/ProfileChatAnchors.kt`):
+
+```
+pdb.app.user.UserProfileActivity          (kept class — /user/profile/detail route target)
+ └─ new-instance → Lssg;                  (the profile fragment; verified to build rows)
+      ├─ new-instance Lqzb;               (row model — unique 8-arg constructor)
+      └─ Lrzb;->a(List, I, OnClickListener)   (menu host)
+           └─ new-instance → Ljpg;        (click capture: case 3, screen in field `d`,
+                                            profile id in Lssg;->r0:Ljava/lang/String;)
+```
+
+The old 2.135.1 names (`Lscf;` / `Lm9f;` / `Lcra;` / `Ldra;` / `Lfaf;`) are **all
+dead** in 2.143.0 — `Lcra;` has no row constructor and `Lm9f;` has no
+`onClick(View)`. That is precisely the silent retarget that produced the
+v0.5.7 "blank + ANR" bug, so every step now fails closed with a named re-audit
+message and the resolved chain is pinned by `PdbReanchorTest`, which re-resolves
+it against a decoded fixture.
+
+The patch stays **expert-only** (`default = false`), so it is not in the default
+patch run and cannot affect the shipped set.
+
+### Build / patch verification
+
+| Check | Result |
+|---|---|
+| `:patches:test` | **134 tests, 0 failures, 0 skipped in PdbReanchorTest** (16 new pins, incl. fixture resolution) |
+| `:patches:check` | pass |
+| `./scripts/verify-bundle.sh` | `Verified patches-1.1.0.mpp: 118 patches, payloads, catalogue and SHA-256` |
+| Fixture patch | **12 patches applied, 0 failures** → `pdb_out.apk` (100,648,621 bytes) |
+| Patched manifest | `android:name="pdb.app.App"` (PairIP Application replaced), no `com.pairip.*`, no `LicenseActivity`, no `CHECK_LICENSE`, `requiredSplitTypes` removed |
+| Ad providers | `MobileAdsInitProvider`, `AppLovinInitProvider` (+ Vungle, Yandex) `android:enabled="false"` |
+| Extension | `PdbInitProvider`, `PdbExtrasActivity`, `SoulHistoryActivity` registered; `morphe_extras_entry` present in `fragment_app_setting.xml` |
+| Trackers | measurement + AppMetrica components disabled; `firebase_crashlytics_collection_enabled="false"` |
+| Device | **skipped — `pdb.app` is already installed on LZ0A56LKDD8007166**, and uninstalling the user's app is not allowed |
+
+`killPairIpFull` reports `callerMethods=0` on 2.143.0 — expected: this build ships
+the *license-check-only* PairIP variant (no `VMRunner` / `SignatureCheck` /
+`StartupLauncher`), and the manifest swap of `com.pairip.application.Application`
+→ `pdb.app.App` is what removes the `attachBaseContext` licence call. In the
+patched APK `LicenseClient.initializeLicenseCheck` is forced `LOCAL_CHECK_OK` and
+`performLocalInstallerCheck` returns `true`; the one rename to note is
+`connectToLicensingService` → `bindToLicensingService`, which the pdb patch now
+passes as an extra no-op (shared `PairIp.kt` is unchanged).

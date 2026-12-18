@@ -13,7 +13,14 @@ object Constants {
         packageName = "pdb.app",
         apkFileType = ApkFileType.APK,
         appIconColor = 0x6C5CE7,
-        targets = listOf(AppTarget(version = "2.135.1", versionCode = 2709))
+        targets = listOf(
+            AppTarget(version = "2.135.1", versionCode = 2709),
+            // 2.143.0 (versionCode 2785) — re-anchored: the app-scoped base
+            // activity moved Lez0; → Ljd1;, and the profile ⋮ menu row model,
+            // menu host, click dispatcher and chat icon id were all re-resolved
+            // (see patches/pdb/soul/ProfileChatAnchors.kt and PdbReanchorTest).
+            AppTarget(version = "2.143.0", versionCode = 2785)
+        )
     )
 
     val SKILLSHARE_COMPATIBILITY = Compatibility(
