@@ -88,11 +88,17 @@ object Constants {
     val HUTCH_COMPATIBILITY = Compatibility(
         name = "Hutch",
         packageName = "com.omobio.etisalatone",
-        apkFileType = ApkFileType.APK,
+        // 5.0.0 ships only as a split bundle (base + config.<abi>/<density>/<locale>);
+        // 4.4.1 was a universal APK. The signer is the vendor key across both.
+        apkFileType = ApkFileType.APKS,
         appIconColor = 0xEE1C25,
-        // CN=EtISaLaToMoBiO — R8-shrunk RN build by Omobio, universal APK (4 ABIs).
+        // CN=EtISaLaToMoBiO — R8-shrunk RN build by Omobio.
         signatures = setOf("76700e2a20bf441efba368d36e1cfc186c2ef30053e1c5ecb3fec6e32233459d"),
         targets = listOf(
+            // 5.0.0: RN build re-shrank the R8 survivor packages (j4/i4/h4/g4/f4 →
+            // I4/H4/G4/F4/E4) and swapped react-native-ssl-pinning for
+            // react-native-ssl-public-key-pinning. Re-audited 2026-12-18.
+            AppTarget(version = "5.0.0", versionCode = 400520001, minSdk = 24),
             AppTarget(version = "4.4.1", versionCode = 400426001, minSdk = 24)
         )
     )

@@ -1679,7 +1679,7 @@
     },
     {
       "name": "Disable SSL pinning",
-      "description": "Unpins the react-native-ssl-pinning OkHttp client so HTTPS traffic can be intercepted, and trusts user-installed CAs (targetSdk 35). Normal TLS validation stays intact.",
+      "description": "Unpins the react-native-ssl-public-key-pinning OkHttp client so HTTPS traffic can be intercepted, drops the app's own certificate pin-set and trusts user-installed CAs (targetSdk 36). Normal TLS validation stays intact.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -1687,13 +1687,25 @@
           "packageName": "com.omobio.etisalatone",
           "name": "Hutch",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKS",
           "appIconColor": "#EE1C25",
           "signatures": [
             "76700e2a20bf441efba368d36e1cfc186c2ef30053e1c5ecb3fec6e32233459d"
           ],
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "5.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 400520001,
+                "ARMEABI_V7A": 400520001,
+                "X86_64": 400520001,
+                "X86": 400520001
+              },
+              "isExperimental": false,
+              "minSdk": 24,
+              "description": null
+            },
             {
               "version": "4.4.1",
               "versionCodes": {
@@ -1912,13 +1924,25 @@
           "packageName": "com.omobio.etisalatone",
           "name": "Hutch",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKS",
           "appIconColor": "#EE1C25",
           "signatures": [
             "76700e2a20bf441efba368d36e1cfc186c2ef30053e1c5ecb3fec6e32233459d"
           ],
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "5.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 400520001,
+                "ARMEABI_V7A": 400520001,
+                "X86_64": 400520001,
+                "X86": 400520001
+              },
+              "isExperimental": false,
+              "minSdk": 24,
+              "description": null
+            },
             {
               "version": "4.4.1",
               "versionCodes": {
@@ -2255,13 +2279,25 @@
           "packageName": "com.omobio.etisalatone",
           "name": "Hutch",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKS",
           "appIconColor": "#EE1C25",
           "signatures": [
             "76700e2a20bf441efba368d36e1cfc186c2ef30053e1c5ecb3fec6e32233459d"
           ],
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "5.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 400520001,
+                "ARMEABI_V7A": 400520001,
+                "X86_64": 400520001,
+                "X86": 400520001
+              },
+              "isExperimental": false,
+              "minSdk": 24,
+              "description": null
+            },
             {
               "version": "4.4.1",
               "versionCodes": {
@@ -4851,13 +4887,25 @@
           "packageName": "com.omobio.etisalatone",
           "name": "Hutch",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKS",
           "appIconColor": "#EE1C25",
           "signatures": [
             "76700e2a20bf441efba368d36e1cfc186c2ef30053e1c5ecb3fec6e32233459d"
           ],
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "5.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 400520001,
+                "ARMEABI_V7A": 400520001,
+                "X86_64": 400520001,
+                "X86": 400520001
+              },
+              "isExperimental": false,
+              "minSdk": 24,
+              "description": null
+            },
             {
               "version": "4.4.1",
               "versionCodes": {

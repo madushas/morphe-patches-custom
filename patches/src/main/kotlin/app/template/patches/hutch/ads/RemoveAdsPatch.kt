@@ -27,7 +27,7 @@ import java.security.MessageDigest
  * move), so each route gets its last character changed. Patterns are required to be
  * present exactly once (fail-closed), and the bundle's SHA-1 trailer is recomputed.
  */
-private val BLOCKED_AD_ROUTES = listOf(
+internal val HUTCH_BLOCKED_AD_ROUTES = listOf(
     // home-screen ad banner feed (27 chars) → same-length READ endpoint 'getCmsOffers'.
     // Rerouting (not 404ing) matters: the ad thunks' catch calls handleNetworkError,
     // which shows a danger banner for any failed request — a 200 with a non-array body
@@ -60,7 +60,7 @@ val hutchRemoveAdsPatch = rawResourcePatch(
         }
         val hermesVersion = bytes.readLittleEndianInt(8)
 
-        for ((from, to) in BLOCKED_AD_ROUTES) {
+        for ((from, to) in HUTCH_BLOCKED_AD_ROUTES) {
             if (from.length != to.length) {
                 throw PatchException("Hermes ad-route replacement size mismatch: '$from' -> '$to'")
             }
@@ -83,7 +83,7 @@ val hutchRemoveAdsPatch = rawResourcePatch(
         }
 
         file.writeBytes(bytes)
-        println("Hutch Remove ads: blocked ${BLOCKED_AD_ROUTES.size} ad route(s) in the Hermes bundle.")
+        println("Hutch Remove ads: blocked ${HUTCH_BLOCKED_AD_ROUTES.size} ad route(s) in the Hermes bundle.")
     }
 }
 

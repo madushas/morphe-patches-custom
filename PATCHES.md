@@ -20,11 +20,11 @@
 
 ## Hutch (com.omobio.etisalatone)
 
-**Supported versions:** `4.4.1`
+**Supported versions:** `5.0.0`, `4.4.1`
 
 | Patch | Details |
 |---|---|
-| **Disable SSL pinning** | Unpins the react-native-ssl-pinning OkHttp client so HTTPS traffic can be intercepted, and trusts user-installed CAs (targetSdk 35). Normal TLS validation stays intact. |
+| **Disable SSL pinning** | No-ops react-native-ssl-public-key-pinning so the RN networking module installs no certificate pinner, drops the app's own certificate pin-set (`oneapp.hutch.lk`) and trusts user-installed CAs, so HTTPS traffic can be intercepted. Normal TLS validation stays intact. |
 | **Disable security checks** | Stops Hutch from refusing to run on rooted, adb-enabled, developer-options or emulator devices. The device-integrity probes (jail-monkey + react-native-device-info) all answer "clean". |
 | **Disable trackers** | Disables Google Analytics for Firebase collection (the app's only third-party analytics) and removes the advertising-ID permissions. Push notifications keep working. |
 | **Remove ads** | Blocks Hutch's server-driven ads (the home banner carousel and the popup banner) by breaking their API routes in the Hermes bundle, so ad data is never fetched and the ad components render nothing. Hutch bundles no ad SDK; this covers the app's own ad delivery. |
