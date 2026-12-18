@@ -215,15 +215,15 @@ public final class MyDialogEntry {
             int[] markerOnScreen = new int[2];
             markerView.getLocationOnScreen(markerOnScreen);
 
-            // A row directly above the marker's card, matching the other settings
-            // rows (height 52dp, the card's own width, one 6dp gap): the app's
-            // "Username" label stays readable under the entry instead of being
-            // covered by it, and the entry reads as the page's first row.
+            // Exactly on the marker's rect: the entry takes over the user card
+            // (the placement the user asked for), keeping the card's white
+            // surface, its width and the phone number below the label. The
+            // app bar sitting above the card leaves no room for a separate row
+            // there, and a floating pill over it reads as broken layout.
             final int left = markerView.getLeft();
-            final int rowHeight = dp(activity, 52);
-            final int top = markerOnScreen[1] - contentOrigin[1] - rowHeight - dp(activity, 6);
+            final int top = markerOnScreen[1] - contentOrigin[1];
             final int width = markerView.getWidth();
-            final int height = rowHeight;
+            final int height = markerView.getHeight();
 
             FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) row.getLayoutParams();
             params.leftMargin = left;
