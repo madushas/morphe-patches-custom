@@ -106,7 +106,7 @@ object Constants {
     val MATERIAL_CAPSULE_COMPATIBILITY = Compatibility(
         name = "Material Capsule",
         packageName = "com.pryshedko.mtisland",
-        // Split-APK XAPK: base + config.arm64_v8a/xxhdpi/en.
+        // Split-APK XAPK: base + config.<abi>/<density>/<locale>.
         apkFileType = ApkFileType.APKS,
         appIconColor = 0x6750A4,
         // Play-signing certificate of the base APK ("CN=Android, O=Google Inc.").
@@ -114,8 +114,18 @@ object Constants {
         targets = listOf(
             AppTarget(
                 version = "17.3",
-                // The XAPK ships only config.arm64_v8a native code.
+                // The 17.3 XAPK ships only config.arm64_v8a native code.
                 versionCodes = mapOf(SupportedAbi.ARM64_V8A to 173),
+                minSdk = 32,
+            ),
+            AppTarget(
+                version = "20.5",
+                // The 20.5 XAPK ships config.arm64_v8a + config.armeabi_v7a
+                // native code (four androidx .so files each, no pairipcore).
+                versionCodes = mapOf(
+                    SupportedAbi.ARM64_V8A to 205,
+                    SupportedAbi.ARMEABI_V7A to 205,
+                ),
                 minSdk = 32,
             )
         )

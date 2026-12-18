@@ -4,12 +4,15 @@ Morphe patches for **Material Capsule** — a Material-You capsule/status-bar
 customisation tool (accessibility overlay service, notification listener, gesture
 widgets, `WRITE_SECURE_SETTINGS`, `QUERY_ALL_PACKAGES`).
 
-Verified target: **17.3** (versionCode **173**), minSdk 32, targetSdk 36 — an XAPK
+Verified target: **20.5** (versionCode **205**), minSdk 32, targetSdk 36 — an XAPK
 (`apkFileType = ApkFileType.APKS`): base `com.pryshedko.mtisland.apk` plus
-`config.arm64_v8a` / `config.xxhdpi` / `config.en`.
+`config.arm64_v8a` / `config.armeabi_v7a` (native, four androidx `.so` files each),
+13 language splits (`ar` `be` `cs` `de` `en` `es` `fr` `in` `it` `iw` `ja` `pl` `pt`
+`tr`) and three density splits (`xhdpi` `xxhdpi` `xxxhdpi`). 17.3 (versionCode 173,
+arm64-only) stays supported.
 
 Base-APK signer (Play): `63e05db5ac02a4147a134b5209edca396cce8c46a9edb09b3173d3d5c821341e`
-(`CN=Android, O=Google Inc.`).
+(`CN=Android, O=Google Inc.`) — unchanged across 17.3 → 20.5.
 
 ## Patches
 
@@ -66,24 +69,52 @@ and the pro store / flow classes are then located by **shape**:
 
 Verified anchors on 17.3: `uu1.a`, `uu1.c`, `qu1.a`, `pu1.d`, `u40.<init>`, `u40.b`.
 
+Verified anchors on **20.5** (class names reshuffled by R8, anchors held):
+`e42.a` (decrypt), `e42.c` (one-shot read → patched to `Boolean.TRUE`),
+`a42.a` (flow source, `.locals 11`, collects via `Lx23;->b`), `p30.<init>`
+(billing products), `p30.b` (purchase predicate → `Boolean.TRUE`). The
+`qu1`/`pu1`/`z32`-style suspend-lambda frame of 17.3 is now `z32`/`w32`/`d42`
+(unchanged role), and the Continuation interface chain is `kq1` / `jq1`.
+
 ## Findings — ads, telemetry, protections
 
-- **Ads:** none. No `com.google.android.gms.ads`, AppLovin, Unity, ironSource, Vungle,
-  Pangle, … classes; no `MobileAdsInitProvider`, ad views, or ad-unit IDs. The only
-  hits are Firebase measurement's internal "AdMob ad impression logged" debug string
-  and the app's own `apps` catalog table (which records the AdMob app id of *other*
-  installed apps it themes) — neither is an ad surface.
-- **Telemetry:** Google Analytics for Firebase only (measurement + Installations +
-  RemoteConfig infra). No Crashlytics, AppsFlyer, Amplitude, Mixpanel, Sentry,
-  AppMetrica, or other analytics/attribution SDK.
-- **Protections:** PairIP (license-check-only) + Play Billing 9.1.0 + Play Integrity
-  (anti-tamper, informational). No root/hook/emulator checks, no SSL pinning.
+- **Ads:** none — on 20.5 even more so than 17.3: no `com.google.android.gms.ads`,
+  AppLovin, Unity, ironSource, Vungle, Pangle, … classes; no `MobileAdsInitProvider`,
+  ad views, or ad-unit IDs; and the `AD_ID` / `ACCESS_ADSERVICES*` permissions that
+  17.3 carried are gone from the manifest too (no Firebase measurement to read them).
+- **Telemetry:** **none in 20.5.** Firebase Analytics for Firebase (measurement),
+  Installations and RemoteConfig — the 17.3 findings — were removed entirely: no
+  `com/google/firebase/**` classes remain in the dex, no `AppMeasurement*` manifest
+  components, no `firebase_*` meta-data, and no
+  `BIND_GET_INSTALL_REFERRER_SERVICE` permission. The *Remove ads* / *Disable
+  trackers* patches stay (they are defensive: they no-op on the current build and
+  still neutralise any ad SDK or measurement component a future build re-adds).
+  Remaining telemetry-adjacent infra is Google Play Billing and the app's own
+  `integrity/nonce` + `integrity/verify` service (see the 17.3 audit section).
+- **Protections:** PairIP (license-check-only, now with a trial API — see the 20.5
+  audit section) + Play Billing + Play Integrity (anti-tamper, informational). No
+  root/hook/emulator checks, no SSL pinning.
 
 ## Verified build
 
-`material-capsule-17-3.xapk` → `work/mc_patched.apks` (all 4 patches, bytecode mode
-FULL). The patched base was re-signed with a local test keystore and installed with
-the three config splits on `emulator-5554` (x86_64, Android 14, `libndk_translation`).
+Two builds are verified:
+
+- **17.3:** `material-capsule-17-3.xapk` → `work/mc_patched.apks` (all 4 patches,
+  bytecode mode FULL). The patched base was re-signed with a local test keystore and
+  installed with the three config splits on `emulator-5554` (x86_64, Android 14,
+  `libndk_translation`).
+- **20.5:** `material-capsule-20-5.xapk` → `patches-1.1.0.mpp` →
+  `/tmp/opencode/mcapsule_out.apk`, bytecode mode FULL, **all 4 patches "Applied",
+  0 failures** (`[killPairIpFull] callerMethods=0` — expected, license-check-only:
+  there is no PairIP VM to clear). Verified in the patched APK:
+  `aapt2`/apktool show `android:name="com.pryshedko.mtisland.App"`, zero
+  `pairip`/`LicenseActivity`/`CHECK_LICENSE` entries, and the five Firebase
+  opt-out meta-data flags present. In the patched dex:
+  `e42.c` → `sget Boolean;TRUE; return-object`; `a42.a` → emit
+  `invoke-interface {p1, v0, p2}, Lx23;->b(...)Ljava/lang/Object;`;
+  `p30.b` → `Boolean.TRUE`; `LicenseClient.checkLicense` / `processResponse` /
+  `startPaywallActivity` → `return-void`; `initializeLicenseCheck` → sets
+  `LOCAL_CHECK_OK`; `<clinit>` sets `repeatedCheckEnabled` false.
 
 Device evidence:
 
@@ -144,3 +175,39 @@ sold as a Play Integrity bypass or as necessary for Pro. The correct work is to 
 widgets and Pro separately. Returning a fabricated result without that analysis risks
 fail-closed behavior; removing the integrity service outright is not justified by the
 current evidence.
+
+## 20.5 re-anchor audit (2026-12-18)
+
+`material-capsule-20-5.xapk` (base + 19 config splits; sha256-signer unchanged) was
+extracted and apktool-decoded from scratch — nothing above is carried over on trust.
+`grep` anchors were re-checked against the new `smali/` tree, and every anchor the
+patch sources actually use was re-verified by the new test suite
+(`MaterialCapsuleTargetsTest`, fixture mode via `MATERIAL_CAPSULE_DECODED`).
+
+### What drifted
+
+- **R8 reshuffle (expected, anchored out):** `uu1`→`e42` (pro store, same member
+  names `a`/`c`/`e`), `u40`→`p30` (billing), `qu1`→`a42` (flow source, still
+  `.locals 11`), continuation/interface chain now `x23` (collector), `jq1`/`kq1`
+  (Continuation), `wt4`-class VM is `ix0`, the suspend-lambda wrappers of the old
+  `pu1.d` path are now `z32`/`w32`/`d42`. Every patch anchor is a string literal
+  or a shape, so all four patches applied unchanged.
+- **PairIP gained a trial API:** `TrialClient`, `TrialStatus`, `checkTrialStatus()`,
+  `handleTrialEnd()`, `stopTrial(Context)` in `LicenseClient`. Still the
+  *license-check-only* variant — no `VMRunner`/`SignatureCheck`/`StartupLauncher`,
+  no `libpairipcore.so` in any split, and **no caller of the trial API outside
+  `com.pairip.**` (verified by dex-wide grep). It is reached only from the
+  licensing-service callbacks that `killPairIpFull` already no-ops.
+- **Firebase removed entirely:** measurement/Installations/RemoteConfig classes and
+  manifest entries, `AD_ID` / `ACCESS_ADSERVICES*` permissions and
+  `BIND_GET_INSTALL_REFERRER_SERVICE` are all gone from the 20.5 build. The two
+  resource patches therefore execute cleanly with nothing to disable (they add the
+  five opt-out meta-data flags, which stay correct if Firebase returns).
+
+### Device verification
+
+Not performed for 20.5: the developer phone (serial `LZ0A56LKDD8007166`) was not
+connected to adb during this session, and the only attached device
+(`onntv.lan:5555`) is a different, in-use machine. No existing install was touched
+(`com.pryshedko.mtisland` is not installed on any reachable device — package-name
+check is therefore still clear for a later run).
