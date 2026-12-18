@@ -6,62 +6,6 @@
       "name": "AMOLED dark theme",
       "description": "Replaces standard dark mode with pure black backgrounds on OLED/AMOLED screens — saves battery and looks cleaner at night. The dark surface colors (#141413 / #21211f / #43423f) are remapped to a black ladder; light mode is untouched.",
       "default": true,
-      "category": "Theme",
-      "compatiblePackages": [
-        {
-          "packageName": "com.strava",
-          "name": "Strava",
-          "description": null,
-          "apkFileType": "APKS",
-          "appIconColor": "#FC4C02",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "486.9",
-              "versionCodes": {
-                "ARM64_V8A": 12400193,
-                "ARMEABI_V7A": 12400193,
-                "X86_64": 12400193,
-                "X86": 12400193
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "486.11",
-              "versionCodes": {
-                "ARM64_V8A": 12400195,
-                "ARMEABI_V7A": 12400195,
-                "X86_64": 12400195,
-                "X86": 12400195
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "490.15",
-              "versionCodes": {
-                "ARM64_V8A": 12400619,
-                "ARMEABI_V7A": 12400619,
-                "X86_64": 12400619,
-                "X86": 12400619
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "AMOLED dark theme",
-      "description": "Replaces standard dark mode with pure black backgrounds on OLED/AMOLED screens — saves battery and looks cleaner at night. The dark surface colors (#141413 / #21211f / #43423f) are remapped to a black ladder; light mode is untouched.",
-      "default": true,
       "category": null,
       "compatiblePackages": [
         {
@@ -104,6 +48,18 @@
                 "ARMEABI_V7A": 12400619,
                 "X86_64": 12400619,
                 "X86": 12400619
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "494.14",
+              "versionCodes": {
+                "ARM64_V8A": 12401045,
+                "ARMEABI_V7A": 12401045,
+                "X86_64": 12401045,
+                "X86": 12401045
               },
               "isExperimental": false,
               "minSdk": null,
@@ -561,72 +517,6 @@
       "name": "Custom app name",
       "description": "Renames the Strava app on your home screen (Settings > Apps) to the value of the stravaAppName option. Leave the option empty to keep the original name.",
       "default": false,
-      "category": "Theme",
-      "compatiblePackages": [
-        {
-          "packageName": "com.strava",
-          "name": "Strava",
-          "description": null,
-          "apkFileType": "APKS",
-          "appIconColor": "#FC4C02",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "486.9",
-              "versionCodes": {
-                "ARM64_V8A": 12400193,
-                "ARMEABI_V7A": 12400193,
-                "X86_64": 12400193,
-                "X86": 12400193
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "486.11",
-              "versionCodes": {
-                "ARM64_V8A": 12400195,
-                "ARMEABI_V7A": 12400195,
-                "X86_64": 12400195,
-                "X86": 12400195
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "490.15",
-              "versionCodes": {
-                "ARM64_V8A": 12400619,
-                "ARMEABI_V7A": 12400619,
-                "X86_64": 12400619,
-                "X86": 12400619
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "stravaAppName",
-          "title": "Custom launcher name",
-          "description": "The app name shown in the launcher and app drawer. Empty = keep \"Strava\".",
-          "required": false,
-          "type": "kotlin.String",
-          "default": "",
-          "values": null
-        }
-      ]
-    },
-    {
-      "name": "Custom app name",
-      "description": "Renames the Strava app on your home screen (Settings > Apps) to the value of the stravaAppName option. Leave the option empty to keep the original name.",
-      "default": false,
       "category": null,
       "compatiblePackages": [
         {
@@ -669,6 +559,18 @@
                 "ARMEABI_V7A": 12400619,
                 "X86_64": 12400619,
                 "X86": 12400619
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "494.14",
+              "versionCodes": {
+                "ARM64_V8A": 12401045,
+                "ARMEABI_V7A": 12401045,
+                "X86_64": 12401045,
+                "X86": 12401045
               },
               "isExperimental": false,
               "minSdk": null,
@@ -2965,58 +2867,14 @@
               "isExperimental": false,
               "minSdk": null,
               "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Extra settings screen",
-      "description": "Adds a dedicated 'Extra Settings' menu at the top of the app Settings to toggle patch features on or off — theme mode switching, patch toggles and patch info. Accent color is a build-time option.",
-      "default": true,
-      "category": "Interface",
-      "compatiblePackages": [
-        {
-          "packageName": "com.strava",
-          "name": "Strava",
-          "description": null,
-          "apkFileType": "APKS",
-          "appIconColor": "#FC4C02",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "486.9",
-              "versionCodes": {
-                "ARM64_V8A": 12400193,
-                "ARMEABI_V7A": 12400193,
-                "X86_64": 12400193,
-                "X86": 12400193
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
             },
             {
-              "version": "486.11",
+              "version": "494.14",
               "versionCodes": {
-                "ARM64_V8A": 12400195,
-                "ARMEABI_V7A": 12400195,
-                "X86_64": 12400195,
-                "X86": 12400195
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "490.15",
-              "versionCodes": {
-                "ARM64_V8A": 12400619,
-                "ARMEABI_V7A": 12400619,
-                "X86_64": 12400619,
-                "X86": 12400619
+                "ARM64_V8A": 12401045,
+                "ARMEABI_V7A": 12401045,
+                "X86_64": 12401045,
+                "X86": 12401045
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3025,45 +2883,7 @@
           ]
         }
       ],
-      "options": [
-        {
-          "key": "stravaAccent",
-          "title": "Accent color",
-          "description": "Replaces the Strava orange brand color family app-wide.",
-          "required": false,
-          "type": "kotlin.String",
-          "default": "Strava orange",
-          "values": {
-            "Strava orange": "Strava orange",
-            "Material You (Android 12+)": "Material You (Android 12+)",
-            "Blue": "Blue",
-            "Green": "Green",
-            "Purple": "Purple",
-            "Pink": "Pink",
-            "Teal": "Teal",
-            "Red": "Red",
-            "Mono": "Mono"
-          }
-        },
-        {
-          "key": "suConsoleExport",
-          "title": "Export SuperUser debug console",
-          "description": "Exports Strava's hidden SuperUserToolsActivity for adb access (feature-switch console, modular-UI tools, network settings). DEBUG-ONLY: any on-device app could then launch it. Off by default.",
-          "required": false,
-          "type": "kotlin.Boolean",
-          "default": false,
-          "values": null
-        },
-        {
-          "key": "unlockShareOverlays",
-          "title": "Unlock share overlay designs",
-          "description": "Removes the subscriber lock from the sticker/share overlay carousel (all client-rendered designs become selectable).",
-          "required": false,
-          "type": "kotlin.Boolean",
-          "default": true,
-          "values": null
-        }
-      ]
+      "options": []
     },
     {
       "name": "Extract native libraries (emulator support)",
@@ -3171,58 +2991,14 @@
               "isExperimental": false,
               "minSdk": null,
               "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Extract native libraries (emulator support)",
-      "description": "Flips android:extractNativeLibs to true so the ARM-only libraries are unpacked to disk. Required to run Strava on x86_64 emulators with ARM translation (otherwise it dies at startup with 'couldn't find DSO to load'). On real devices it only costs disk space.",
-      "default": false,
-      "category": "Misc",
-      "compatiblePackages": [
-        {
-          "packageName": "com.strava",
-          "name": "Strava",
-          "description": null,
-          "apkFileType": "APKS",
-          "appIconColor": "#FC4C02",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "486.9",
-              "versionCodes": {
-                "ARM64_V8A": 12400193,
-                "ARMEABI_V7A": 12400193,
-                "X86_64": 12400193,
-                "X86": 12400193
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
             },
             {
-              "version": "486.11",
+              "version": "494.14",
               "versionCodes": {
-                "ARM64_V8A": 12400195,
-                "ARMEABI_V7A": 12400195,
-                "X86_64": 12400195,
-                "X86": 12400195
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "490.15",
-              "versionCodes": {
-                "ARM64_V8A": 12400619,
-                "ARMEABI_V7A": 12400619,
-                "X86_64": 12400619,
-                "X86": 12400619
+                "ARM64_V8A": 12401045,
+                "ARMEABI_V7A": 12401045,
+                "X86_64": 12401045,
+                "X86": 12401045
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3283,6 +3059,18 @@
               "isExperimental": false,
               "minSdk": null,
               "description": null
+            },
+            {
+              "version": "494.14",
+              "versionCodes": {
+                "ARM64_V8A": 12401045,
+                "ARMEABI_V7A": 12401045,
+                "X86_64": 12401045,
+                "X86": 12401045
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
             }
           ]
         }
@@ -3335,6 +3123,18 @@
                 "ARMEABI_V7A": 12400619,
                 "X86_64": 12400619,
                 "X86": 12400619
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "494.14",
+              "versionCodes": {
+                "ARM64_V8A": 12401045,
+                "ARMEABI_V7A": 12401045,
+                "X86_64": 12401045,
+                "X86": 12401045
               },
               "isExperimental": false,
               "minSdk": null,
@@ -4122,6 +3922,18 @@
               "isExperimental": false,
               "minSdk": null,
               "description": null
+            },
+            {
+              "version": "494.14",
+              "versionCodes": {
+                "ARM64_V8A": 12401045,
+                "ARMEABI_V7A": 12401045,
+                "X86_64": 12401045,
+                "X86": 12401045
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
             }
           ]
         }
@@ -4401,6 +4213,18 @@
                 "ARMEABI_V7A": 12400619,
                 "X86_64": 12400619,
                 "X86": 12400619
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "494.14",
+              "versionCodes": {
+                "ARM64_V8A": 12401045,
+                "ARMEABI_V7A": 12401045,
+                "X86_64": 12401045,
+                "X86": 12401045
               },
               "isExperimental": false,
               "minSdk": null,
@@ -5523,62 +5347,6 @@
       "name": "Remove telemetry",
       "description": "Blocks hidden background tracking: strips Sentry, Embrace, Facebook and Snowplow analytics, disables Firebase analytics, empties the advertising ID and suppresses the local analytics-event cache — better privacy and less background data. Push notifications keep working; the first-party Strava network sender remains active.",
       "default": true,
-      "category": "Privacy",
-      "compatiblePackages": [
-        {
-          "packageName": "com.strava",
-          "name": "Strava",
-          "description": null,
-          "apkFileType": "APKS",
-          "appIconColor": "#FC4C02",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "486.9",
-              "versionCodes": {
-                "ARM64_V8A": 12400193,
-                "ARMEABI_V7A": 12400193,
-                "X86_64": 12400193,
-                "X86": 12400193
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "486.11",
-              "versionCodes": {
-                "ARM64_V8A": 12400195,
-                "ARMEABI_V7A": 12400195,
-                "X86_64": 12400195,
-                "X86": 12400195
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "490.15",
-              "versionCodes": {
-                "ARM64_V8A": 12400619,
-                "ARMEABI_V7A": 12400619,
-                "X86_64": 12400619,
-                "X86": 12400619
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Remove telemetry",
-      "description": "Blocks hidden background tracking: strips Sentry, Embrace, Facebook and Snowplow analytics, disables Firebase analytics, empties the advertising ID and suppresses the local analytics-event cache — better privacy and less background data. Push notifications keep working; the first-party Strava network sender remains active.",
-      "default": true,
       "category": null,
       "compatiblePackages": [
         {
@@ -5621,6 +5389,18 @@
                 "ARMEABI_V7A": 12400619,
                 "X86_64": 12400619,
                 "X86": 12400619
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "494.14",
+              "versionCodes": {
+                "ARM64_V8A": 12401045,
+                "ARMEABI_V7A": 12401045,
+                "X86_64": 12401045,
+                "X86": 12401045
               },
               "isExperimental": false,
               "minSdk": null,
@@ -5760,62 +5540,6 @@
     },
     {
       "name": "Remove upsells & promos",
-      "description": "Hides subscription banners, upgrade pop-ups, promo cards and feed clutter. Covers Strava's server-driven modular promos (matched by shape so new server types stay covered), the subscription bottom-sheet upsells and the dedicated upsell screens (Year in Sport 2026, Best Efforts Data Peek, Device Connect). Runtime toggles in Extra Settings; the Settings Subscriptions section is stripped.",
-      "default": true,
-      "category": "Interface",
-      "compatiblePackages": [
-        {
-          "packageName": "com.strava",
-          "name": "Strava",
-          "description": null,
-          "apkFileType": "APKS",
-          "appIconColor": "#FC4C02",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "486.9",
-              "versionCodes": {
-                "ARM64_V8A": 12400193,
-                "ARMEABI_V7A": 12400193,
-                "X86_64": 12400193,
-                "X86": 12400193
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "486.11",
-              "versionCodes": {
-                "ARM64_V8A": 12400195,
-                "ARMEABI_V7A": 12400195,
-                "X86_64": 12400195,
-                "X86": 12400195
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "490.15",
-              "versionCodes": {
-                "ARM64_V8A": 12400619,
-                "ARMEABI_V7A": 12400619,
-                "X86_64": 12400619,
-                "X86": 12400619
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Remove upsells & promos",
       "description": "Hides subscription banners, upgrade pop-ups, promo cards and feed clutter. Covers Strava's server-driven modular promos (matched by shape so new server types stay covered), the subscription bottom-sheet upsells and the dedicated upsell screens (Year in Sport 2026, Best Efforts Data Peek, Device Connect). Runtime toggles in Morphe Settings; the Settings Subscriptions section is stripped.",
       "default": true,
       "category": null,
@@ -5860,6 +5584,18 @@
                 "ARMEABI_V7A": 12400619,
                 "X86_64": 12400619,
                 "X86": 12400619
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "494.14",
+              "versionCodes": {
+                "ARM64_V8A": 12401045,
+                "ARMEABI_V7A": 12401045,
+                "X86_64": 12401045,
+                "X86": 12401045
               },
               "isExperimental": false,
               "minSdk": null,
@@ -6155,6 +5891,18 @@
                 "ARMEABI_V7A": 12400619,
                 "X86_64": 12400619,
                 "X86": 12400619
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "494.14",
+              "versionCodes": {
+                "ARM64_V8A": 12401045,
+                "ARMEABI_V7A": 12401045,
+                "X86_64": 12401045,
+                "X86": 12401045
               },
               "isExperimental": false,
               "minSdk": null,
@@ -6575,62 +6323,6 @@
       "name": "Unlock Premium",
       "description": "Unlocks paid Strava Subscriber features — training analysis, advanced stats and the subscriber surfaces — by spoofing the PAID subscription state with a far-future expiry. Also re-enables password login after OTP.",
       "default": true,
-      "category": "Premium",
-      "compatiblePackages": [
-        {
-          "packageName": "com.strava",
-          "name": "Strava",
-          "description": null,
-          "apkFileType": "APKS",
-          "appIconColor": "#FC4C02",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "486.9",
-              "versionCodes": {
-                "ARM64_V8A": 12400193,
-                "ARMEABI_V7A": 12400193,
-                "X86_64": 12400193,
-                "X86": 12400193
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "486.11",
-              "versionCodes": {
-                "ARM64_V8A": 12400195,
-                "ARMEABI_V7A": 12400195,
-                "X86_64": 12400195,
-                "X86": 12400195
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "490.15",
-              "versionCodes": {
-                "ARM64_V8A": 12400619,
-                "ARMEABI_V7A": 12400619,
-                "X86_64": 12400619,
-                "X86": 12400619
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Unlock Premium",
-      "description": "Unlocks paid Strava Subscriber features — training analysis, advanced stats and the subscriber surfaces — by spoofing the PAID subscription state with a far-future expiry. Also re-enables password login after OTP.",
-      "default": true,
       "category": null,
       "compatiblePackages": [
         {
@@ -6673,6 +6365,18 @@
                 "ARMEABI_V7A": 12400619,
                 "X86_64": 12400619,
                 "X86": 12400619
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "494.14",
+              "versionCodes": {
+                "ARM64_V8A": 12401045,
+                "ARMEABI_V7A": 12401045,
+                "X86_64": 12401045,
+                "X86": 12401045
               },
               "isExperimental": false,
               "minSdk": null,
