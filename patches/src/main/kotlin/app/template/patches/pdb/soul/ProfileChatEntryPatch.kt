@@ -93,7 +93,7 @@ val pdbProfileChatEntryPatch = bytecodePatch(
                 (this as? ReferenceInstruction)?.reference?.let {
                 it is MethodReference &&
                     it.definingClass != screenType &&
-                    it.name + ":" + it.parameterTypes.joinToString("") + it.returnType ==
+                    methodDescriptor(it.name, it.parameterTypes, it.returnType) ==
                     ProfileChatAnchors.MENU_HOST_SHOW
             } == true
         }
@@ -155,7 +155,7 @@ val pdbProfileChatEntryPatch = bytecodePatch(
             const/4 v${row + 7}, 0x0
             const/16 v${row + 8}, ${ProfileChatAnchors.MENU_FLAGS}
             const v${row + 1}, ${ProfileChatAnchors.MENU_ID_HEX}
-            invoke-direct/range {v$row .. v${row + 8}}, $rowModel${ProfileChatAnchors.MENU_ROW_CTOR}
+            invoke-direct/range {v$row .. v${row + 8}}, $rowModel->${ProfileChatAnchors.MENU_ROW_CTOR.replaceFirst(":", "")}
             invoke-virtual {v$listReg, v$row}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
             """.trimIndent(),
         )
@@ -221,8 +221,22 @@ private fun BytecodePatchContext.rowModelType(): String {
  * [ProfileChatAnchors.PROFILE_HOST_ACTIVITY] instantiates. It is verified to
  * build menu rows, so a future refactor cannot silently retarget this.
  */
+internal fun filterPresentClassTypes(
+    instantiatedTypes: Iterable<String>,
+    presentClassTypes: Set<String>,
+): Set<String> = instantiatedTypes
+    .filterTo(linkedSetOf()) { it in presentClassTypes }
+
+internal fun methodDescriptor(
+    name: String,
+    parameterTypes: List<CharSequence>,
+    returnType: String,
+): String = name + ":" + parameterTypes.joinToString("", prefix = "(", postfix = ")") + returnType
+
 private fun BytecodePatchContext.profileScreen(rowModel: String): MutableClass {
     val host = mutableClassDefBy(ProfileChatAnchors.PROFILE_HOST_ACTIVITY)
+    val presentClassTypes = hashSetOf<String>()
+    classDefForEach { presentClassTypes += it.type }
     val instantiated = linkedSetOf<String>()
     host.methods.forEach { m ->
         m.implementation?.instructions?.forEach { ins ->
@@ -230,7 +244,7 @@ private fun BytecodePatchContext.profileScreen(rowModel: String): MutableClass {
             instantiated += ((ins as ReferenceInstruction).reference as TypeReference).type
         }
     }
-    val builders = instantiated.filter { type ->
+    val builders = filterPresentClassTypes(instantiated, presentClassTypes).filter { type ->
         mutableClassDefBy(type).methods.any { m ->
             m.implementation?.instructions?.any { ins ->
                 ins.opcode == Opcode.NEW_INSTANCE &&

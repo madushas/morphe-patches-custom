@@ -1,6 +1,8 @@
 package app.template.patches.pdb
 
 import app.template.patches.pdb.soul.ProfileChatAnchors
+import app.template.patches.pdb.soul.filterPresentClassTypes
+import app.template.patches.pdb.soul.methodDescriptor
 import app.template.patches.pdb.ui.BASE_ACTIVITY_TYPE
 import app.template.patches.shared.Constants.PDB_COMPATIBILITY
 import org.junit.Assert.assertEquals
@@ -91,6 +93,18 @@ class PdbReanchorTest {
     }
 
     @Test
+    fun `menu host descriptor matcher preserves parameter parentheses`() {
+        assertEquals(
+            ProfileChatAnchors.MENU_HOST_SHOW,
+            methodDescriptor(
+                "a",
+                listOf("Ljava/util/List;", "I", "Landroid/view/View\$OnClickListener;"),
+                "V",
+            ),
+        )
+    }
+
+    @Test
     fun `chat menu icon id resolves to ic_menu_group_chat`() {
         // 0x7f0803a5 was ic_menu_group_chat in 2.135.1; in 2.143.0 it is ic_link_new.
         assertNotEquals("0x7f0803a5", ProfileChatAnchors.ICON_CHAT)
@@ -163,6 +177,15 @@ class PdbReanchorTest {
             "$BASE_ACTIVITY_TYPE must declare onCreate(Bundle)",
             file.readText().contains("onCreate(Landroid/os/Bundle;)V"),
         )
+    }
+
+    @Test
+    fun `profile host new-instance scan ignores framework classes absent from the dex`() {
+        val kept = filterPresentClassTypes(
+            listOf("Landroid/os/Bundle;", "Landroid/content/Intent;", "Lqzb;"),
+            setOf("Lpdb/app/user/UserProfileActivity;", "Lqzb;"),
+        )
+        assertEquals(setOf("Lqzb;"), kept)
     }
 
     @Test

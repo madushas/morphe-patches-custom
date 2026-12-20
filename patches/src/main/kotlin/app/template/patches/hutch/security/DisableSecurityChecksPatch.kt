@@ -37,9 +37,11 @@ import app.template.patches.shared.returnEarly
  * come back clean. Step 6 is the synchronous `isEmulatorSync()` that backs the
  * async `isEmulator()`.
  *
- * Note on honesty: Hutch performs **no Play Integrity / SafetyNet token request**
- * and no client-side APK-signature verification, so there is nothing to "spoof"
- * here — the whole decision lives in these probes.
+ * Note on honesty: 4.4.1 had no Play Integrity / SafetyNet token request and no
+ * client-side APK-signature verification. 5.0.0 added a separate Firebase App
+ * Check / Play Integrity startup gate (`verifyAppCheck`); it is handled by
+ * `DisableAppCheckPatch` (the JS `DISABLE_APP_CHECK` kill switch), not by these
+ * device-integrity probes.
  */
 @Suppress("unused")
 val hutchDisableSecurityChecksPatch = bytecodePatch(

@@ -147,10 +147,19 @@ object Constants {
         signatures = setOf("25512576dacc619bd925d1ea05a3e140311d31b0b853183abe1d9da8fd3f240f"),
         targets = listOf(
             AppTarget(version = "4.80.0", versionCode = 1717895889, minSdk = 29),
-            // 4.80.1 ships in two repacks — APKMirror (…629) and APKCube (…625) — same
-            // versionName, same signer (verified). One AppTarget per version; the
-            // generator rejects duplicate (package, version) pairs.
-            AppTarget(version = "4.80.1", versionCode = 1717921629, minSdk = 29)
+            // 4.80.1 ships in multiple repacks with different versionCodes but the
+            // same versionName and signer: APKMirror (…628 / …629) and APKCube (…625).
+            // A universal APK is matched by any value in versionCodes; listing all
+            // three lets either repack patch without duplicate (package, version) rows.
+            AppTarget(
+                version = "4.80.1",
+                versionCodes = mapOf(
+                    SupportedAbi.ARM64_V8A to 1717921625,
+                    SupportedAbi.ARMEABI_V7A to 1717921628,
+                    SupportedAbi.X86 to 1717921629,
+                ),
+                minSdk = 29,
+            )
         )
     )
 

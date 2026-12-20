@@ -197,6 +197,165 @@ val DeviceInfoIsEmulatorSync = IS_EMULATOR_SYNC.toFingerprint()
  */
 val SslPinningCertificateInitializer = SSL_PINNING_INITIALIZER.toFingerprint()
 
+// ---------------------------------------------------------------------------
+// Hermes bytecode anchors (5.0.0 JS bundle, assets/index.android.bundle)
+//
+// The App Check blocking screen is driven from JS, not the dex. The Hermes
+// bytecode has `constants.DISABLE_APP_CHECK` in two places:
+//  1. the API-client module initializer (module #1194, function #1195 at
+//     file offset 0x2dd52a): `GetById r10, r10, "DISABLE_APP_CHECK"` at
+//     bytecode offset 0x141 -> stored in closure slot 12, which
+//     `getAppCheckHeaders` checks before adding X-Firebase-AppCheck.
+//  2. the App startup `useEffect` closure (function #16009 at file offset
+//     0x515968): `GetById r1, r1, "DISABLE_APP_CHECK"` at bytecode offset
+//     0x1b -> `JmpTrue` skips `appCheck.verifyAppCheck()`.
+//
+// In 5.0.0 both literals are `false` in the constants object's serialized
+// literal buffer (tag 0x24 = FalseTag length 4 at file offset 0x1f7167, which
+// covers four adjacent flags). A same-length replacement of each 6-byte
+// `GetById` with three `LoadConstTrue` instructions (2 bytes each) forces only
+// `DISABLE_APP_CHECK` to `true` without touching the adjacent feature flags.
+// ---------------------------------------------------------------------------
+
+/** Sentinel for a wildcarded byte in a Hermes anchor (shifting string-ids). */
+const val HUTCH_HERMES_WILDCARD: Int = -1
+
+/**
+ * A fixed Hermes-bytecode anchor: a byte [pattern] with wildcards for
+ * operands whose values move between builds (string ids), the relative
+ * [targetOffset] of a same-length instruction to replace, and its
+ * [replacement] bytes.
+ */
+data class HutchHermesAnchor(
+    val label: String,
+    val pattern: List<Int>,
+    val targetOffset: Int,
+    val replacement: List<Int>,
+) {
+    init {
+        require(pattern.isNotEmpty()) { "Hutch Hermes anchor '$label' has an empty pattern" }
+        require(targetOffset >= 0 && targetOffset + replacement.size <= pattern.size) {
+            "Hutch Hermes anchor '$label' replacement is outside its pattern"
+        }
+        require(replacement.isNotEmpty()) { "Hutch Hermes anchor '$label' has an empty replacement" }
+    }
+}
+
+private val API_DISABLE_APP_CHECK = HutchHermesAnchor(
+    label = "API client DISABLE_APP_CHECK constant",
+    // Function #1195, bytecode 0x133..0x14b:
+    //   GetByIndex r10, r8, 11
+    //   Call2 r10, r9, r0, r10
+    //   GetByIdShort r10, r10, 4, 'constants'   (string-id wildcards)
+    //   GetById r10, r10, 7, 'DISABLE_APP_CHECK'
+    //   StoreToEnvironment r4, 12, r10
+    pattern = listOf(
+        0x5e, 0x0a, 0x08, 0x0b,
+        0x6e, 0x0a, 0x09, 0x00, 0x0a,
+        0x44, 0x0a, 0x0a, 0x04, HUTCH_HERMES_WILDCARD,
+        0x45, 0x0a, 0x0a, 0x07, HUTCH_HERMES_WILDCARD, HUTCH_HERMES_WILDCARD,
+        0x37, 0x04, 0x0c, 0x0a,
+    ),
+    targetOffset = 14,
+    // LoadConstTrue r10; LoadConstTrue r10; LoadConstTrue r10 (6 bytes = old GetById).
+    replacement = listOf(0x95, 0x0a, 0x95, 0x0a, 0x95, 0x0a),
+)
+
+private val APP_STARTUP_DISABLE_APP_CHECK = HutchHermesAnchor(
+    label = "App startup verifyAppCheck gate",
+    // Function #16009, bytecode 0x0f..0x24:
+    //   LoadConstUndefined r0
+    //   Call2 r1, r3, r0, r1
+    //   GetByIdShort r1, r1, 0, 'constants'     (string-id wildcards)
+    //   GetById r1, r1, 1, 'DISABLE_APP_CHECK'
+    //   JmpTrue r1, 0x5e
+    pattern = listOf(
+        0x93, 0x00,
+        0x6e, 0x01, 0x03, 0x00, 0x01,
+        0x44, 0x01, 0x01, 0x00, HUTCH_HERMES_WILDCARD,
+        0x45, 0x01, 0x01, 0x01, HUTCH_HERMES_WILDCARD, HUTCH_HERMES_WILDCARD,
+        0xb0, 0x3d, 0x01,
+    ),
+    targetOffset = 12,
+    // LoadConstTrue r1; LoadConstTrue r1; LoadConstTrue r1 (6 bytes = old GetById).
+    replacement = listOf(0x95, 0x01, 0x95, 0x01, 0x95, 0x01),
+)
+
+/** Hermes bytecode anchors applied by the Hutch App Check patch. */
+internal val HUTCH_HERMES_ANCHORS: List<HutchHermesAnchor> = listOf(
+    API_DISABLE_APP_CHECK,
+    APP_STARTUP_DISABLE_APP_CHECK,
+)
+
+/**
+ * Find every occurrence of [anchor]'s pattern in [bundle], wildcarding
+ * [HUTCH_HERMES_WILDCARD] bytes.
+ */
+internal fun findHutchHermesAnchorHits(bundle: ByteArray, anchor: HutchHermesAnchor): List<Int> {
+    val hits = ArrayList<Int>(1)
+    val m = anchor.pattern.size
+    if (m == 0 || bundle.size < m) return hits
+    var i = 0
+    val n = bundle.size
+    outer@ while (i <= n - m) {
+        for (j in 0 until m) {
+            val p = anchor.pattern[j]
+            if (p != HUTCH_HERMES_WILDCARD && bundle[i + j] != p.toByte()) {
+                i++
+                continue@outer
+            }
+        }
+        hits.add(i)
+        i++
+    }
+    return hits
+}
+
+/**
+ * Resolve [anchor] to exactly one byte offset in [bundle], or **fail closed**
+ * with a message naming the anchor and re-audit hint. A missing match means
+ * the Hermes bundle drifted/re-shrank (or is already patched); more than one
+ * match means the pattern is ambiguous and must not be edited blindly.
+ */
+fun resolveHutchHermesAnchorOffset(bundle: ByteArray, anchor: HutchHermesAnchor): Int {
+    val hits = findHutchHermesAnchorHits(bundle, anchor)
+    if (hits.isEmpty()) {
+        throw PatchException(
+            "Hutch ${anchor.label}: Hermes bytecode anchor not found in the bundle — " +
+                "re-audit the Hutch Hermes bundle and refresh HutchFingerprints.kt " +
+                "(see docs/hutch.md).",
+        )
+    }
+    if (hits.size > 1) {
+        throw PatchException(
+            "Hutch ${anchor.label}: Hermes bytecode anchor matched ${hits.size} times — " +
+                "re-audit HutchFingerprints.kt, the anchor is ambiguous.",
+        )
+    }
+    return hits.single() + anchor.targetOffset
+}
+
+/**
+ * Resolve and overwrite [anchor]'s target instruction with its same-length
+ * replacement. Fails closed on an unmatched/ambiguous anchor, then verifies
+ * the replacement actually landed before returning the patched file offset.
+ */
+fun applyHutchHermesAnchor(bundle: ByteArray, anchor: HutchHermesAnchor): Int {
+    val at = resolveHutchHermesAnchorOffset(bundle, anchor)
+    anchor.replacement.forEachIndexed { index, value ->
+        bundle[at + index] = value.toByte()
+    }
+    for (index in anchor.replacement.indices) {
+        if (bundle[at + index] != anchor.replacement[index].toByte()) {
+            throw PatchException(
+                "Hutch ${anchor.label}: Hermes bytecode write verification failed at " +
+                    "0x${(at + index).toString(16)}.",
+            )
+        }
+    }
+    return at
+}
+
 /**
  * Resolve a Hutch anchor to exactly one method, or **fail closed** with a message
  * that names the class and method so the next re-audit starts from the right

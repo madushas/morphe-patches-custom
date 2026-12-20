@@ -1,5 +1,7 @@
 package app.template.patches.strava.settings
 
+
+import app.template.patches.shared.patchLog
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
@@ -173,7 +175,7 @@ private fun BytecodePatchContext.wrapFeatureSwitchRead() {
 
         wrapper.addInstructions(0, buildFeatureSwitchReadWrapperSmali(types))
         classDef.methods.add(wrapper)
-        println(
+        patchLog(
             "Feature switch overrides: ${types.managerType}.d(${types.switchType})Z " +
                 "wrapped ($RENAMED_READ)",
         )

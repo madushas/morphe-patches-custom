@@ -16,7 +16,7 @@ import org.junit.Test
  * Re-anchor tripwires for the Hutch 5.0.0 build.
  *
  * Every anchor pinned below was verified **by hand** against the decoded
- * 5.0.0 fixture (`/home/madusha/Downloads/Hutch-App_5.0.0_apkcube.apks`,
+ * 5.0.0 fixture (local fixture `Hutch-App_5.0.0_apkcube.apks`,
  * base.apk: versionName 5.0.0, versionCode 400520001) — see
  * `docs/hutch.md` "5.0.0 re-anchor". If any of these fails, the dex drifted and
  * the fingerprints must be re-audited, not loosened.
