@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.3.1** (`main`) · **218 patches** across **25 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.3.2** (`main`) · **202 patches** across **24 apps** · back to [README](README.md)
 
 ---
 
@@ -192,32 +192,6 @@
 
 ---
 
-## MyDialog (test.omobio.dialogsc)
-
-**Supported versions:** `18.7.3` `18.7.2` `18.7.0` `18.6.5`
-
-| Patch | Details |
-|---|---|
-| **Data viewer capture** | Records the app's own account/service API payloads (balance, usage, quota, plans, tier points, device info) into Morphe settings → Data viewer. Secrets are redacted, data stays on the device. |
-| **Disable AppsFlyer** | Neutralizes AppsFlyer attribution/telemetry: the SDK is never initialized or started, and the JS bridge reports success as usual. |
-| **Disable CleverTap** | Stops CleverTap session/activity tracking and push-click attribution. Push notifications themselves keep working. |
-| **Disable Firebase Performance + installer check** | Makes Firebase Performance's connection wrapper a pass-through (no perf telemetry) and reports installs as Play-installed regardless of the actual installer. |
-| **Disable SSL pinning** | Removes certificate pinning at both layers (OkHttp pin comparison and the platform network-security-config pin-set) and trusts user-installed CAs, so HTTPS traffic can be inspected with a MITM proxy. Normal TLS validation stays intact. |
-| **Disable security checks** | Stops MyDialog from exiting itself on root/debug/emulator/adb detection and on Play Integrity failure. Signature verification is reported clean so patched builds pass. |
-| **Disable trackers** | Disables Google Analytics measurement and Facebook SDK auto-init, and turns off Firebase Analytics/AdID data collection via their official opt-out flags. |
-| **Fix SIM identifier access** | Replaces the IMSI lookup with the public getSimOperator() call so the pre-login flow passes on Android 11+ where re-signed builds lost carrier privileges ('App Error: NO IMSI'). Falls back to Dialog's 41305 on SIM-less devices. |
-| **Inspect HTTPS traffic (adb reverse proxy)** | Routes RN network traffic through 127.0.0.1:8080 on the device (adb reverse tunnel to mitmproxy). Off by default; needs the tunnel and a trusted CA.<br><sub>Options: Proxy host, Proxy port</sub> |
-| **Kill residual beacon traffic** | Silences the Facebook SDK's remaining phone-home: app-event uploads (/activities, /app) and the SDK config fetch (mobile_sdk_gk). The SDK class init stays alive (required by RN); only transmission dies. |
-| **Morphe settings** | Adds a native Morphe settings entry inside the app's settings page, with runtime privacy switches, recovery, backup/restore and diagnostics. Static compatibility changes remain built in. |
-| **Preview Power Plan offers** | Requests the Power Plan catalogue in Quick Add-on for browsing. Does not unlock eligibility, activation, or redemption. Experimental; 18.7.x only. |
-| **Remove AI assistant FAB (+ footer patch id)** | Removes the AI overlay FAB button itself (not just its menu) from every screen, and surfaces the Morphe patch version on the side-menu footer ("ID ⚡&lt;version&gt;" next to the device id). |
-| **Remove unnecessary permissions** | Removes the advertising id and Privacy Sandbox attribution permissions from the manifest (AD_ID, ACCESS_ADSERVICES_*, install-referrer binding) and disables Firebase Analytics auto-init. Feature permissions are kept; the trackers themselves stay switchable at runtime. |
-| **Runtime theme colours (Morphe settings)** | Resolves the app's colour tokens from the theme preset chosen in Morphe settings → Appearance (Light / Dark / AMOLED): light surface tints become dark ones and dark text becomes light, keeping the brand purple. Takes effect at the next app start. Unknown presets leave the stock bundle untouched. |
-| **Spoof stock signing cert hash** | Makes NativeUtils.setAppToken() return the stock app's certificate hash instead of the patched build's, so the server-side device/app integrity verdict ('App Error: NO IMSI') is not tripped by the re-signed APK. |
-| **Unlock hidden feature flags** | Flips the server-sent feature flags showO2A/showO2AShop/showO2ABuy/showUber/showDeleteAccount to true in every API response before the JS sees it, revealing app screens the server hides. |
-
----
-
 ## MyDialog (net.omobio.dialogsc)
 
 **Supported versions:** `18.7.3` `18.7.2` `18.7.0` `18.6.5`
@@ -235,6 +209,7 @@
 | **Inspect HTTPS traffic (adb reverse proxy)** | Routes RN network traffic through 127.0.0.1:8080 on the device (adb reverse tunnel to mitmproxy). Off by default; needs the tunnel and a trusted CA.<br><sub>Options: Proxy host, Proxy port</sub> |
 | **Kill residual beacon traffic** | Silences the Facebook SDK's remaining phone-home: app-event uploads (/activities, /app) and the SDK config fetch (mobile_sdk_gk). The SDK class init stays alive (required by RN); only transmission dies. |
 | **Morphe settings** | Adds a native Morphe settings entry inside the app's settings page, with runtime privacy switches, recovery, backup/restore and diagnostics. Static compatibility changes remain built in. |
+| **Preview Power Plan offers** | Requests the Power Plan catalogue in Quick Add-on for browsing. Does not unlock eligibility, activation, or redemption. Experimental; 18.7.x only. |
 | **Remove AI assistant FAB (+ footer patch id)** | Removes the AI overlay FAB button itself (not just its menu) from every screen, and surfaces the Morphe patch version on the side-menu footer ("ID ⚡&lt;version&gt;" next to the device id). |
 | **Remove unnecessary permissions** | Removes the advertising id and Privacy Sandbox attribution permissions from the manifest (AD_ID, ACCESS_ADSERVICES_*, install-referrer binding) and disables Firebase Analytics auto-init. Feature permissions are kept; the trackers themselves stay switchable at runtime. |
 | **Runtime theme colours (Morphe settings)** | Resolves the app's colour tokens from the theme preset chosen in Morphe settings → Appearance (Light / Dark / AMOLED): light surface tints become dark ones and dark text becomes light, keeping the brand purple. Takes effect at the next app start. Unknown presets leave the stock bundle untouched. |

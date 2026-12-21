@@ -2,14 +2,22 @@
 
 All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Runna and other supported apps). The Manager reads this file to show per-app update hints and the in-app changelog.
 
+## [1.3.2](https://github.com/madushas/morphe-patches-custom/compare/v1.3.1...v1.3.2) (2026-12-21)
+
+### 🐛 Bug Fixes
+
+* **MyDialog:** Remove the test-only `test.omobio.dialogsc` side-by-side package alias. The bundle now lists only the production MyDialog package (`net.omobio.dialogsc`), with all 17 MyDialog patches available on that entry; the duplicate MyDialog source in Morphe Manager is gone.
+
 ## [1.3.1](https://github.com/madushas/morphe-patches-custom/compare/v1.3.0...v1.3.1) (2026-12-21)
 
 ### 🐛 Bug Fixes
+
 * **DeepSeek:** Remove the accidental `com.deepseek.chat.nov` ("DSeek") lookalike compatibility entry. The bundle now targets only the official `com.deepseek.chat` package, adding 2.10.4 (versionCode 310, APKS) alongside 2.10.0 and re-anchoring Credential Manager, settings-entry and navigation hooks for the genuine 2.10.4 build while keeping the 2.10.0 anchors.
 
 ## [1.3.0](https://github.com/madushas/morphe-patches-custom/compare/v1.2.0...v1.3.0) (2026-12-21)
 
 ### ✨ New Features
+
 * **DeepSeek:** Add `Disable update prompts` to skip the automatic update check and dialog at launch and during chats while leaving manual check and Update required intact.
 * **DeepSeek:** Add opt-in `Show Expert and Vision models` (default off) to list Expert and Vision in the model picker; server access and quotas stay enforced.
 * **Shared:** Add opt-in `Clear old cached images` (3, 7 or 30 days) to every Phase AI settings screen, run once a day from the shared startup provider.
@@ -31,6 +39,7 @@ All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Run
 * **Microsoft Copilot:** Add opt-in `Hide upgrade nudges` (AI upsell nudges and feature upsell sheet) and `Skip Copilot onboarding` (first-run FRE decisions) patches, and make `Show hidden developer settings` runtime-gated with Developer tools controls: enable toggle, Open Fluid Developer Settings button and Reset hidden debug settings.
 
 ### 🔧 Improvements
+
 * **Runna:** Keyless OpenStreetMap map now drives the overlay camera directly from accepted location fixes in one JS call (removing the 50 ms reflection/Binder camera poll), caches route reflection, mirrors only changed or appended route points, caps the tile cache, and fixes mock-location preference. Runna sign-in remains browser/OIDC AppAuth, not GMS.
 * **Bing / Copilot:** Support 34.7.441217022 (441217022) with re-anchored Remove ads (AdsCardView, AdsCardContent, Compact, Legacy, Horizontal, Multimedia and AdsSummary), Show paid-tier mapper, and Adjust lifecycle provider cleanup.
 * **Strava:** `Remove upsells & promos` now skips the removed legacy maps data-peek renderer on 494.14 with a log note instead of aborting default patching; the modular upsell dispatcher gate still applies.
@@ -60,6 +69,7 @@ All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Run
 * **MiniMax:** Add the shared bottom-right Morphe "M" FAB on the app's own settings screen, inset above the navigation bar with a visible bottom margin.
 
 ### 🐛 Bug Fixes
+
 * **Pixel Studio:** Fix Google Sign-In showing "Something went wrong" after choosing an account by routing the bundled GMS GoogleAuth (AANG) account list, capability and restriction queries through Android's AccountManager/MicroG instead of the unavailable AANG service; verified on device from account selection to the home screen.
 * **Pixel Studio:** Fix Google Sign-In's package verifier helper returning the wrong parameter register (`p2` instead of `p1`).
 * **Pixel Studio:** Disable trackers now also blocks the Apps Framework `ClientLoggingBackend` direct Clearcut upload path; Morphe settings drops the redundant startup shortcut hook.
@@ -84,6 +94,7 @@ All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Run
 ## [1.2.0](https://github.com/madushas/morphe-patches-custom/compare/v1.1.0...v1.2.0) (2026-12-20)
 
 ### ✨ New Features
+
 * **Runna:** Add the opt-in `OpenStreetMap base map (no API key)` patch with Roads, Satellite, Terrain and Dark styles, a heading arrow, accuracy ring, route mirroring, pan, pinch, double-tap zoom and a recenter button.
 * **Runna:** Add the opt-in `Custom Google Maps API key` patch with an `apiKey` option that replaces `google_maps_api_key_android`, validates the manifest and never logs the key.
 * **Runna:** Open Morphe settings from the bottom-right "M" FAB and a launcher long-press shortcut, which stays published while Runna is active.
@@ -102,6 +113,7 @@ All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Run
 * **We Love Deals:** Add the native-themed Morphe settings menu with a bottom-right "M" FAB and launcher long-press shortcut.
 
 ### 🚀 Updated App Support
+
 * **Pdb:** Support 2.143.0 (versionCode 2785) with re-anchored patches.
 * **Strava:** Support 494.14 (versionCode 12401045) with re-anchored targets and duplicate flat patches removed.
 * **Runna:** Support 9.1.0 with re-verified anchors and device-tested customisation patches.
@@ -110,6 +122,7 @@ All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Run
 * **Nike Run Club:** Accept all 4.80.1 repack version codes (1717921625, 1717921628 and 1717921629) so APKMirror and APKCube builds patch and show the Morphe menu.
 
 ### 🔧 Improvements
+
 * **Shared:** Morphe settings screens now draw a native-style app bar from the host palette with correct system-bar insets; Pdb Extras and Strava Extra Settings use the same chrome.
 * **Shared:** Generic Morphe menu detection covers Compose, Flutter and React Native hosts, falls back to the always-visible "M" FAB where no native settings row exists, and reads broader settings titles and accessibility text.
 * **Shared:** `Provide Original app certificate` manual options now override automatic extraction, rotated signing keys prefer V3.1 over V3 over V2 and Base64 DER input validates SHA-1 and SHA-256.
@@ -119,6 +132,7 @@ All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Run
 * **Runna:** Customisation patches use declared Morphe string options instead of environment variables, default off, fail loudly when enabled empty and log hashed inputs.
 
 ### 🐛 Bug Fixes
+
 * **MyDialog:** Fix Dark/AMOLED resetting to Light after selection and the settings screen not following the chosen palette.
 * **MyDialog:** Fix the Hermes colour rewrite corrupting neighbouring strings by preserving shared prefix and suffix bytes and handling 3-digit colour tokens; version the cache so old bundles cannot hide changes.
 * **MyDialog:** Recolour native React Native backgrounds, neutral labels and system bars in Dark/AMOLED so headers, tab bars, tiles and sheets stay readable while brand purple and white-on-accent text stay intact.
@@ -129,6 +143,7 @@ All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Run
 * **Shared:** Fix `SignatureHookApp` throwing during static init or parcel hooks; it now fails open with a single logged error.
 
 ### 🧹 Changes
+
 * **Tooling:** Added `scripts/verify-app`, `scripts/fingerprint-health`, `scripts/check-microg-contract`, `scripts/ci-synthetic-apply`, Gradle `verifyBundle`, `fingerprintHealth` and `syntheticApply`, and a CI synthetic-apply job; extension unit tests now run in verification.
 * **Tooling:** `verifyBundle` rejects bundles missing DEX payloads, and the patch catalogue and README are regenerated for 1.2.0.
 * **Tooling:** `Debug: log premium hooks (alpha)` is excluded from default builds and the catalogue unless explicitly enabled; local build scripts enforce app-version compatibility by default with `--force` or `MORPHE_FORCE=1` opt-in.
@@ -138,15 +153,18 @@ All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Run
 ## [1.1.0](https://github.com/madushas/morphe-patches-custom/compare/v1.0.3-dev.5...v1.1.0) (2026-12-18)
 
 ### ✨ New Features
+
 * five new app patch sets, fail-closed guards, category metadata, tooling ([dbcbf86](https://github.com/madushas/morphe-patches-custom/commit/dbcbf86))
 * add patch support for Hutch, Material Capsule, Nike Run Club, Fitbit/Health, adidas Running and TextNow ([e717b96](https://github.com/madushas/morphe-patches-custom/commit/e717b96))
 
 ### 🐛 Bug Fixes
+
 * deep links need a host (router reads path segments) — pdb://pdb.app/chat/{type}:{id} and /u/{id}; verified live on device ([0330d7a](https://github.com/madushas/morphe-patches-custom/commit/0330d7a))
 * chat deep link colon format (router splits type:id), 30-min upsert dedupe for seen, native-styled history cards ([e164fc9](https://github.com/madushas/morphe-patches-custom/commit/e164fc9))
 * native Soul history screen with per-entry Chat; drop redundant bubble Chat directly ([ab73dfa](https://github.com/madushas/morphe-patches-custom/commit/ab73dfa))
 
 ### 🧹 Changes
+
 * merge: origin/main (release automation, MyDialog integrity/Power Plan work) into main ([7ecad69](https://github.com/madushas/morphe-patches-custom/commit/7ecad69))
 * docs: store version audit before 1.1.0 (7 apps need re-anchor) ([e276d23](https://github.com/madushas/morphe-patches-custom/commit/e276d23))
 * revert(MyDialog): entry back on the username card ([fe5c7d6](https://github.com/madushas/morphe-patches-custom/commit/fe5c7d6))
@@ -329,6 +347,7 @@ All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Run
 ## [0.7.4](https://github.com/madushas/morphe-patches-custom/compare/v0.7.3...v0.7.4) (2026-11-30)
 
 ### 🧹 Changes
+
 * nikerunclub: fix dark-theme launch loop — keep themeName as OneNikeLightTheme ([edf2b39](https://github.com/madushas/morphe-patches-custom/commit/edf2b39))
 * chore(docs): scrub local paths, device serials and IPs from public docs; prune stale eval/plan artifacts and unused images ([7517ec2](https://github.com/madushas/morphe-patches-custom/commit/7517ec2))
 * feat(runna): extend tracker removal — Sentry bridge off, analytics components disabled ([0e5928b](https://github.com/madushas/morphe-patches-custom/commit/0e5928b))
@@ -336,6 +355,7 @@ All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Run
 ## [0.7.3](https://github.com/madushas/morphe-patches-custom/compare/v0.7.2...v0.7.3) (2026-11-30)
 
 ### 🧹 Changes
+
 * feat(nike): ship the app-wide dark theme patch (left uncommitted after v0.7.2) ([1d772bc](https://github.com/madushas/morphe-patches-custom/commit/1d772bc))
 * feat(runna): add Runna 8.63.0 package — premium unlock, Expo OTA off, startup trackers off ([6655f2e](https://github.com/madushas/morphe-patches-custom/commit/6655f2e))
 * fix(pdbrelease): SIGPIPE false-negative in the dex check (capture listing before grepping) ([e80da28](https://github.com/madushas/morphe-patches-custom/commit/e80da28))
@@ -344,6 +364,7 @@ All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Run
 ## [0.7.2](https://github.com/madushas/morphe-patches-custom/compare/v0.7.0...v0.7.2) (2026-11-28)
 
 ### 🧹 Changes
+
 * feat(bundle): drop adidas Running, Fitbit and TextNow (verdicts in docs/DEVLOG) — 78 patches, v0.7.2 ([e3b6495](https://github.com/madushas/morphe-patches-custom/commit/e3b6495))
 * drop adidas, fitbark, textnow, googleapp targets; add universal patches, hutch ads, GmsCore extension, pairip tooling ([515bdb1](https://github.com/madushas/morphe-patches-custom/commit/515bdb1))
 * welovedeals: release tidy - drop probe and diagnostic patches from the bundle ([52da9c9](https://github.com/madushas/morphe-patches-custom/commit/52da9c9))
@@ -395,30 +416,36 @@ All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Run
 ## [0.6.0](https://github.com/madushas/morphe-patches-custom/compare/v0.5.9...v0.6.0) (2026-11-12)
 
 ### ✨ New Features
+
 * five new app patch sets, fail-closed guards, category metadata, tooling ([dbcbf86](https://github.com/madushas/morphe-patches-custom/commit/dbcbf86))
 
 ### 🧹 Changes
+
 * fix(strava): close the upsell leak with a shape predicate and chokepoints ([1468ef7](https://github.com/madushas/morphe-patches-custom/commit/1468ef7))
 * security: remove hardcoded account email/name from tools/pdblogin ([be5317e](https://github.com/madushas/morphe-patches-custom/commit/be5317e))
 
 ## [0.5.9](https://github.com/madushas/morphe-patches-custom/compare/v0.5.8...v0.5.9) (2026-11-12)
 
 ### ✨ New Features
+
 * five new app patch sets, fail-closed guards, category metadata, tooling ([dbcbf86](https://github.com/madushas/morphe-patches-custom/commit/dbcbf86))
 * add patch support for Hutch, Material Capsule, Nike Run Club, Fitbit/Health, adidas Running and TextNow ([e717b96](https://github.com/madushas/morphe-patches-custom/commit/e717b96))
 
 ### 🧹 Changes
+
 * fix(strava): close the upsell leak with a shape predicate and chokepoints ([1468ef7](https://github.com/madushas/morphe-patches-custom/commit/1468ef7))
 * security: remove hardcoded account email/name from tools/pdblogin ([be5317e](https://github.com/madushas/morphe-patches-custom/commit/be5317e))
 
 ## [0.5.8](https://github.com/madushas/morphe-patches-custom/compare/v0.5.7...v0.5.8) (2026-11-02)
 
 ### 🧹 Changes
+
 * fix(pdb): soul history newest-first + honest Chat/Profile pill (channel pre-check off-thread); PdbTools.DB_EXECUTOR public ([7c54d92](https://github.com/madushas/morphe-patches-custom/commit/7c54d92))
 
 ## [0.5.7](https://github.com/madushas/morphe-patches-custom/compare/v0.5.6...v0.5.7) (2026-11-01)
 
 ### 🧹 Changes
+
 * fix(pdb): demote Chat-button-on-profiles to expert (bad anchor on 2.135.1 — Ldra; is a different menu; blank+ANR) — v0.5.7 stable set verified: chat→profile renders ([4d3c4b2](https://github.com/madushas/morphe-patches-custom/commit/4d3c4b2))
 * chore(repo): keep local app packages untracked (*.apkm/*.xapk/*.apks/*.aab, .kotlin/) ([aa7ab16](https://github.com/madushas/morphe-patches-custom/commit/aa7ab16))
 * chore(build): pin patcher 2.0.1 + smali ac700e1942, record Manager 2.2.0 floor ([4cd66e1](https://github.com/madushas/morphe-patches-custom/commit/4cd66e1))
