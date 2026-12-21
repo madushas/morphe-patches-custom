@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.3.3** (`main`) · **215 patches** across **27 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.3.3** (`main`) · **216 patches** across **27 apps** · back to [README](README.md)
 
 ---
 
@@ -258,6 +258,7 @@
 | **Favourite country** | Adds a "Favourite country" choice in Morphe settings and pins that server to the top of the VPN list. Only reorders servers; premium-only servers still show the upgrade sheet. |
 | **Morphe settings** | Adds a native Morphe settings screen (launcher long-press shortcut) with Ninja VPN runtime controls, recovery, backup/restore and diagnostics. |
 | **Remove ads** | Removes the rewarded ad shown before a free VPN connect: disables the ad gate and preload, turns off AdMob's manifest components and strips the advertising-ID / AdServices permissions. Does not change any premium entitlement. |
+| **Unlock Premium** | Enables Ninja VPN's client-side premium state: isPremium returns true, Premium$Mode.get resolves to PREMIUM and the upgrade-sheet gate is suppressed. Client-side only: Play Billing tokens, server-flagged premium servers and the Play Integrity protect exchange remain server-side. |
 
 ---
 

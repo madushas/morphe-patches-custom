@@ -9138,6 +9138,37 @@
     },
     {
       "name": "Unlock Premium",
+      "description": "Enables Ninja VPN's client-side premium state: isPremium returns true, Premium$Mode.get resolves to PREMIUM and the upgrade-sheet gate is suppressed. Client-side only: Play Billing tokens, server-flagged premium servers and the Play Integrity protect exchange remain server-side.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "app.ninjavpn.android",
+          "name": "Ninja VPN",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#E11D2E",
+          "signatures": [
+            "55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.4.8",
+              "versionCodes": {
+                "ARM64_V8A": 45
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock Premium",
       "description": "Reports an active premium entitlement and unlocks plan weeks, share images and stickers on-device, and removes the join-Premium banners. Subscription management and restore purchases stay truthful. On by default. Turn it off in Morphe settings > Premium.",
       "default": true,
       "category": "Premium",

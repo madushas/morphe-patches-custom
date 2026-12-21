@@ -51,10 +51,11 @@ The compatibility entry is `NINJAVPN_COMPATIBILITY` in
 
 ## Patches
 
-All six are default-on and target **1.4.8 / versionCode 45 / arm64-v8a** only.
+All seven are default-on and target **1.4.8 / versionCode 45 / arm64-v8a** only.
 
 | Patch | Category | What it does |
 |---|---|---|
+| **Unlock Premium** | Premium | Forces the client-side premium state: `Le6.g()` (`isPremium`, premium token present) → true, `Premium$Mode.get(Purchase)` → `PREMIUM`, and the `h.f()` upgrade gate → false. Adapted from the community `rushiranpise/morphe-patches` 1.4.7 pattern to the 1.4.8 R8 renames; server-side purchase/Play Integrity checks still apply. |
 | **Remove ads** | Ads | Forces the ad-gate predicate `m11.a()` false and the `Toggle.ADMOB` result in `d3.b()` false, disables the five AdMob manifest components and removes the AD_ID / AdServices permissions and ad meta-data. |
 | **Disable trackers** | Trackers | Forces Firebase measurement off (`d03.a()` passes `false`), no-ops the app's own event upload `vj.e(...)`, disables measurement + DataTransport components, applies the documented Firebase opt-out flags and removes the install-referrer permission. |
 | **Debloat manifest** | Debloat | Disables the unused WorkManager services/receivers, the diagnostics receiver and `androidx.room.MultiInstanceInvalidationService`. |
@@ -62,11 +63,25 @@ All six are default-on and target **1.4.8 / versionCode 45 / arm64-v8a** only.
 | **Morphe settings** | Settings | Adds a native Morphe settings screen (`NinjaSettingsActivity`) reached from the launcher long-press shortcut, with a Ninja-specific `NinjaMenuProvider`. |
 | **Favourite country** | Features | Adds a "Favourite country" choice and pins that server first when the edge manifest is parsed. Only reorders the list; it does not touch premium flags. |
 
-## Premium verdict — no unlock shipped
+## Premium — client-side unlock included
 
-**The entitlement is a local Play Billing cache, but the server is told about it
-and owns the premium servers. A client-side unlock would be cosmetic at best, so
-this bundle deliberately ships no premium unlock.**
+**`Unlock Premium` enables the app's client-side premium state, matching the
+community `rushiranpise/morphe-patches` approach for 1.4.7. The Ninja edge still
+receives the purchase token and owns the premium-server flags, so this is a
+client-side state unlock, not a forged server entitlement.**
+
+How the community patch works and how 1.4.8 maps:
+
+- **A — isPremium:** 1.4.7 `Lapp/ninjavpn/android/app/core/c;->f()Z` returns true
+  when the premium order-id string is non-null. In 1.4.8 the R8-merged class is
+  `Le6;->g()Z` (`C != null`; `Dashboard.y()` sets `h.r = Premium$Mode.PREMIUM`
+  when true), and the patch forces it to return true.
+- **B — billing mode:** `Lapp/ninjavpn/android/app/revenue/subscription/Premium$Mode;->get(Ltw0;)`
+  maps `purchaseState`; unchanged in 1.4.8, the patch returns `PREMIUM`.
+- **C — upgrade gate:** 1.4.7 `Lapp/ninjavpn/android/app/k0;->a(Lk0;)Z` opens the
+  upgrade sheet when the state is not premium. In 1.4.8 that gate is
+  `Lapp/ninjavpn/android/app/h;->f()Z` (it opens `SheetUpgrade`), and the patch
+  forces it to return false.
 
 Evidence (1.4.8):
 
@@ -89,10 +104,11 @@ Evidence (1.4.8):
   for the crown/upgrade sheet and for best-server selection. There is a
   server-issued `protect` ticket backed by Play Integrity.
 
-A forced `Le6;->g()` would only make the UI believe there is an entitlement; it
-cannot create a valid purchase token or a server-side entitlement. It is
-therefore not implemented. Removing the ad gate (in **Remove ads**) and the
-prompts is real client-side value and does not pretend to be premium.
+Forcing the client state cannot create a valid purchase token or a server-side
+entitlement; the premium datacenter list and the `protect` exchange remain
+authoritative. Removing the ad gate (in **Remove ads**) and the prompts is real
+client-side value, and the **Unlock Premium** patch adds the community-style
+client premium state on top.
 
 ## Ads
 
@@ -241,14 +257,30 @@ All commands were run in this worktree (`feat/ninjavpn-1.4.8`), static only
   `NinjaFavourites.pin(...)` before the country `addAll`, and
   `NinjaFavourites.init(...)` first in `NinjaVPN.onCreate`.
 
+## Device verification (1.4.8, Android 15)
+
+- Installed signed 1.4.8; cold launch to `Dashboard` ~1.3 s, no crash/ANR.
+- **Premium UI:** Dashboard shows crown + **Premium** and settings shows
+  **Subscription / Active**; the control build without the patch shows no
+  Subscription row and an upgrade chip. Tapping Subscription still opens the
+  Play Store, which reports no subscription — the client state is cosmetic.
+- **Server gating:** free servers connect and tunnel (Austria, Belgium).
+  Premium-marked servers still route to a free datacenter (Argentina/Australia
+  requests connected to Singapore), so the edge does not grant premium server
+  access from the forced client state.
+- No ads, consent or rating prompts observed; Morphe settings shortcut works;
+  favourite country pinned first after relaunch.
+- Play Integrity did not block the VPN connection itself.
+
 ## Limitations
 
-- **No device testing** was done (by instruction). Install, VPN handshake,
-  Play Integrity and the favourite reorder are statically verified only.
+- **Premium unlock is client-side only:** `Unlock Premium` forces the client
+  premium state (crown, Subscription/Active, upgrade suppression), but the
+  purchase token, premium-server flags and Play Integrity stay server-side;
+  premium-marked servers are not granted by the edge.
 - **Play Integrity / re-signing:** the patched APK is signed with a different
   key than the Play install. The `protect` ticket request may fail; this can
   affect connection depending on the edge policy.
-- **Premium remains server-side:** no premium unlock is shipped.
 - **arm64-only XAPK:** the native libraries are arm64-v8a; an x86_64 emulator
   needs ARM translation.
 - The favourite hook reads `Country.f` by reflection; it is version-pinned to

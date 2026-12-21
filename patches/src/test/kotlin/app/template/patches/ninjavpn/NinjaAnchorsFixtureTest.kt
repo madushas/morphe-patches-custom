@@ -137,6 +137,19 @@ class NinjaAnchorsFixtureTest {
     }
 
     @Test
+    fun `fixture keeps the premium anchors`() {
+        val isPremium = methodBody("Le6;", ".method public g()Z")
+        assertTrue("e6.g no longer checks the premium token", isPremium.contains("return"))
+        methodBody(
+            "Lapp/ninjavpn/android/app/revenue/subscription/Premium\$Mode;",
+            ".method public static get(Ltw0;)Lapp/ninjavpn/android/app/revenue/subscription/" +
+                "Premium\$Mode;",
+        )
+        val gate = methodBody("Lapp/ninjavpn/android/app/h;", ".method public final f()Z")
+        assertTrue("h.f no longer opens SheetUpgrade", gate.contains("SheetUpgrade"))
+    }
+
+    @Test
     fun `fixture declares every manifest anchor`() {
         assumeTrue("NINJAVPN_DECODED not set - fixture verification skipped", decoded != null)
         val manifest = File(decoded, "AndroidManifest.xml")
