@@ -7,7 +7,6 @@ import app.morphe.patcher.opcode
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
 import app.template.patches.shared.Constants.DEEPSEEK_COMPATIBILITY
-import app.template.patches.shared.Constants.DEEPSEEK_NOV_COMPATIBILITY
 import app.template.patches.shared.enablePhaseAiStatus
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -64,7 +63,7 @@ val deepSeekShowExpertAndVisionModelsPatch = patch(
         "Switchable from Morphe settings. Off by default.",
     default = false,
 ) {
-    compatibleWith(DEEPSEEK_COMPATIBILITY, DEEPSEEK_NOV_COMPATIBILITY)
+    compatibleWith(DEEPSEEK_COMPATIBILITY)
     extendWith("extensions/extension.mpe")
 
     execute {

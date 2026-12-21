@@ -10,7 +10,6 @@ package app.template.patches.shared.gms
 internal val PHASE_AI_ORIGINAL_CERT_SHA1 = mapOf(
     "ai.x.grok" to "42CDE14DA713B364F9713357CD88B04AD4C03534",
     "com.deepseek.chat" to "CA2378D73740D0010D2C4BCE7EEF948B32FEF14B",
-    "com.deepseek.chat.nov" to "C5BCE1716563BB50B668CD9D0C674D2AC5424163",
     "com.getliner.liner" to "1274C2CD750EDFCBBCA3C108B3B22F47D2795764",
     "com.google.android.apps.pixel.creativeassistant" to "7E0780659ACF87D33F371C18ABE78FB456BB4FED",
     "com.moonshot.kimichat" to "719C4F188025E46059B9A24686B23AC3B7D91319",

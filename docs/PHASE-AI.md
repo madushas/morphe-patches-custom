@@ -55,13 +55,14 @@ settings screen in the same host-style layout.
   process-start crash counter follow the selected-patches-only UI and pause-after-crash model.
 * **DeepSeek local knobs, trackers and Google Sign-In** remain the existing phase-line
   patches; all are now gated by their status and included in the unified schema/backup.
-* **DeepSeek 2.10.4 `.nov` variant:** `DEEPSEEK_NOV_COMPATIBILITY` targets
-  `com.deepseek.chat.nov` (APKM, versionCode 310, minSdk 29, signer `4de87ddd…`) as a
-  separate package; all DeepSeek patches accept it, settings/navigation and Credential
-  Manager fingerprints are dual-version, and the extension resolves both old and new
-  obfuscated credential/error class and method names. `PhaseAiCertificates` maps the
-  `.nov` original SHA-1 (`C5BCE171…`). A default patch run against the `.nov` base APK
-  applies all 7 patches in `morphe-desktop` 2.7.0.
+* **DeepSeek 2.10.4:** `DEEPSEEK_COMPATIBILITY` targets both official builds of
+  `com.deepseek.chat`: 2.10.0 (versionCode 302, minSdk 24) and 2.10.4 (versionCode 310,
+  minSdk 29). The supplied 2.10.4 APKS is signed with the same two DeepSeek certificates
+  (`CN=DeepSeek` v3.1 and legacy `CN=Android` v3.0) and has package label `DeepSeek`;
+  settings/navigation and Credential Manager fingerprints support both the 2.10.0 and
+  2.10.4 class layouts, and the extension resolves both old and new obfuscated
+  credential/error class and method names. `PhaseAiCertificates` maps the official
+  `com.deepseek.chat` SHA-1 `CA2378D7…`.
 
 ## Bing / Copilot 34.7 re-anchor (2026-12-20)
 

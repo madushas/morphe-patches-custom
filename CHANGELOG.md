@@ -2,6 +2,11 @@
 
 All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Runna and other supported apps). The Manager reads this file to show per-app update hints and the in-app changelog.
 
+## [1.3.1](https://github.com/madushas/morphe-patches-custom/compare/v1.3.0...v1.3.1) (2026-12-21)
+
+### 🐛 Bug Fixes
+* **DeepSeek:** Remove the accidental `com.deepseek.chat.nov` ("DSeek") lookalike compatibility entry. The bundle now targets only the official `com.deepseek.chat` package, adding 2.10.4 (versionCode 310, APKS) alongside 2.10.0 and re-anchoring Credential Manager, settings-entry and navigation hooks for the genuine 2.10.4 build while keeping the 2.10.0 anchors.
+
 ## [1.3.0](https://github.com/madushas/morphe-patches-custom/compare/v1.2.0...v1.3.0) (2026-12-21)
 
 ### ✨ New Features

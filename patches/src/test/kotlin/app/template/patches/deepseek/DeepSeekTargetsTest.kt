@@ -5,7 +5,6 @@ import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.SupportedAbi
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import app.template.patches.shared.Constants.DEEPSEEK_COMPATIBILITY
-import app.template.patches.shared.Constants.DEEPSEEK_NOV_COMPATIBILITY
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction10x
@@ -22,29 +21,22 @@ import org.junit.Test
 
 class DeepSeekTargetsTest {
     @Test
-    fun `compatibility targets both signers of the analyzed build`() {
+    fun `compatibility targets official DeepSeek builds and both signers`() {
         assertEquals("com.deepseek.chat", DEEPSEEK_COMPATIBILITY.packageName)
-        assertEquals(ApkFileType.XAPK, DEEPSEEK_COMPATIBILITY.apkFileType)
-        assertEquals("2.10.0", DEEPSEEK_COMPATIBILITY.targets.single().version)
-        assertEquals(24, DEEPSEEK_COMPATIBILITY.targets.single().minSdk)
+        assertEquals(ApkFileType.APKS, DEEPSEEK_COMPATIBILITY.apkFileType)
+        val targets = DEEPSEEK_COMPATIBILITY.targets.associateBy { it.version }
+        assertEquals(setOf("2.10.0", "2.10.4"), targets.keys)
+        assertEquals(24, targets.getValue("2.10.0").minSdk)
         assertEquals(
             302,
-            DEEPSEEK_COMPATIBILITY.targets.single().versionCodes.orEmpty()[SupportedAbi.ARM64_V8A],
+            targets.getValue("2.10.0").versionCodes.orEmpty()[SupportedAbi.ARM64_V8A],
         )
-        assertEquals(2, DEEPSEEK_COMPATIBILITY.signatures.orEmpty().size)
-    }
-
-    @Test
-    fun `DeepSeek nov variant is a separate compatibility target`() {
-        assertEquals("com.deepseek.chat.nov", DEEPSEEK_NOV_COMPATIBILITY.packageName)
-        assertEquals(ApkFileType.APKM, DEEPSEEK_NOV_COMPATIBILITY.apkFileType)
-        assertEquals("2.10.4", DEEPSEEK_NOV_COMPATIBILITY.targets.single().version)
-        assertEquals(29, DEEPSEEK_NOV_COMPATIBILITY.targets.single().minSdk)
+        assertEquals(29, targets.getValue("2.10.4").minSdk)
         assertEquals(
             310,
-            DEEPSEEK_NOV_COMPATIBILITY.targets.single().versionCodes.orEmpty()[SupportedAbi.ARM64_V8A],
+            targets.getValue("2.10.4").versionCodes.orEmpty()[SupportedAbi.ARM64_V8A],
         )
-        assertEquals(1, DEEPSEEK_NOV_COMPATIBILITY.signatures.orEmpty().size)
+        assertEquals(2, DEEPSEEK_COMPATIBILITY.signatures.orEmpty().size)
     }
 
     @Test
@@ -94,8 +86,13 @@ class DeepSeekTargetsTest {
             "Landroid/content/Context;", "Lma5;", "Landroid/os/CancellationSignal;",
             "Ljava/util/concurrent/Executor;", "Ljk3;",
         )
+        val official2104Params = listOf(
+            "Landroid/content/Context;", "Lsb5;", "Landroid/os/CancellationSignal;",
+            "Ljava/util/concurrent/Executor;", "Ldl3;",
+        )
         assertTrue(matchesDeepSeekCredentialManagerGet("Lri3;", "onGetCredential", "V", oldParams))
         assertTrue(matchesDeepSeekCredentialManagerGet("Ltk3;", "onGetCredential", "V", newParams))
+        assertTrue(matchesDeepSeekCredentialManagerGet("Lml3;", "onGetCredential", "V", official2104Params))
         assertTrue(deepSeekPlayServicesCredentialGet.custom != null)
         assertTrue(matchesDeepSeekCredentialManagerGet("Lother;", "onGetCredential", "V", oldParams).not())
         val method = ImmutableMethod(
@@ -187,11 +184,16 @@ class DeepSeekTargetsTest {
         assertTrue(matchesDeepSeekSettingsDispatcher(
             "Lh93;", "q", "Ljava/lang/Object;", listOf("Ljava/lang/Object;", "Ljava/lang/Object;"),
         ))
+        assertTrue(matchesDeepSeekSettingsDispatcher(
+            "Laa3;", "q", "Ljava/lang/Object;", listOf("Ljava/lang/Object;", "Ljava/lang/Object;"),
+        ))
         // Navigation (forward and back) is the hide signal; both R8 generations are covered.
         assertTrue(matchesDeepSeekNavigate("Ljy7;", "o", "V", listOf("Ljava/lang/Object;", "Ldz7;")))
         assertTrue(matchesDeepSeekNavigate("Lb58;", "o", "V", listOf("Ljava/lang/Object;", "Lw58;")))
+        assertTrue(matchesDeepSeekNavigate("Lu68;", "o", "V", listOf("Ljava/lang/Object;", "Lo78;")))
         assertTrue(matchesDeepSeekNavPop("Ljy7;", "q", "V", listOf("Lby7;", "Z", "Lu00;")))
         assertTrue(matchesDeepSeekNavPop("Lb58;", "q", "V", listOf("Ls48;", "Z", "Lr10;")))
+        assertTrue(matchesDeepSeekNavPop("Lu68;", "q", "V", listOf("Lm68;", "Z", "Lz10;")))
         assertFingerprint(
             deepSeekMainActivityOnResume,
             "Lcom/deepseek/chat/MainActivity;",

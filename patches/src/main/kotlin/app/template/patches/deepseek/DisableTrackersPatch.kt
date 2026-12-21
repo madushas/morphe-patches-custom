@@ -5,7 +5,6 @@ import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.template.patches.shared.Constants.DEEPSEEK_COMPATIBILITY
-import app.template.patches.shared.Constants.DEEPSEEK_NOV_COMPATIBILITY
 import app.template.patches.shared.conditionalReturnVoid
 import app.template.patches.shared.returnVoid
 import org.w3c.dom.Document
@@ -38,7 +37,7 @@ val deepSeekDisableTrackersPatch = patch(
         "and WebView rendering are preserved.",
     default = true,
 ) {
-    compatibleWith(DEEPSEEK_COMPATIBILITY, DEEPSEEK_NOV_COMPATIBILITY)
+    compatibleWith(DEEPSEEK_COMPATIBILITY)
     extendWith("extensions/extension.mpe")
 
     execute {

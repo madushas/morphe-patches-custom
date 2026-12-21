@@ -2,7 +2,6 @@ package app.template.patches.deepseek
 
 import app.morphe.patcher.patch.bytecodePatch
 import app.template.patches.shared.Constants.DEEPSEEK_COMPATIBILITY
-import app.template.patches.shared.Constants.DEEPSEEK_NOV_COMPATIBILITY
 import app.template.patches.shared.killPairIpFull
 import app.template.patches.shared.requirePairIpLicenseCheck
 
@@ -23,7 +22,7 @@ val deepSeekBypassPairIpPatch = bytecodePatch(
         "after Morphe re-signing. This is a launch-gate bypass only, not a subscription patch.",
     default = true,
 ) {
-    compatibleWith(DEEPSEEK_COMPATIBILITY, DEEPSEEK_NOV_COMPATIBILITY)
+    compatibleWith(DEEPSEEK_COMPATIBILITY)
 
     execute {
         requirePairIpLicenseCheck(*DEEPSEEK_PAIRIP_EXTRA_NO_OPS.toTypedArray())

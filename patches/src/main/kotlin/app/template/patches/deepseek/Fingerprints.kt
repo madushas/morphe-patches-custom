@@ -66,8 +66,14 @@ internal fun matchesDeepSeekCredentialManagerGet(
         "Landroid/content/Context;", "Lma5;", "Landroid/os/CancellationSignal;",
         "Ljava/util/concurrent/Executor;", "Ljk3;",
     )
+    // Genuine DeepSeek 2.10.4 (com.deepseek.chat): framework provider implementation ml3.
+    val official2104 = listOf(
+        "Landroid/content/Context;", "Lsb5;", "Landroid/os/CancellationSignal;",
+        "Ljava/util/concurrent/Executor;", "Ldl3;",
+    )
     return (classType == "Lri3;" && parameters == old) ||
-        (classType == "Ltk3;" && parameters == new)
+        (classType == "Ltk3;" && parameters == new) ||
+        (classType == "Lml3;" && parameters == official2104)
 }
 
 internal val deepSeekPlayServicesCredentialGet = Fingerprint(
@@ -83,6 +89,9 @@ internal val deepSeekPlayServicesCredentialGet = Fingerprint(
             ) || parameters == listOf(
                 "Landroid/content/Context;", "Lma5;", "Landroid/os/CancellationSignal;",
                 "Ljava/util/concurrent/Executor;", "Ljk3;",
+            ) || parameters == listOf(
+                "Landroid/content/Context;", "Lsb5;", "Landroid/os/CancellationSignal;",
+                "Ljava/util/concurrent/Executor;", "Ldl3;",
             )
         } else false
     },
@@ -173,8 +182,8 @@ internal val webViewCustomReportExtended = Fingerprint(
  */
 internal fun matchesDeepSeekSettingsDispatcher(
     classType: String, methodName: String, returnType: String, parameters: List<String>,
-): Boolean = (classType == "Lo73;" || classType == "Lh93;") && methodName == "q" &&
-    returnType == "Ljava/lang/Object;" &&
+): Boolean = (classType == "Lo73;" || classType == "Lh93;" || classType == "Laa3;") &&
+    methodName == "q" && returnType == "Ljava/lang/Object;" &&
     parameters == listOf("Ljava/lang/Object;", "Ljava/lang/Object;")
 
 internal val deepSeekSettingsPageDispatch = Fingerprint(
@@ -210,7 +219,8 @@ internal fun matchesDeepSeekNavigate(
 ): Boolean {
     if (methodName != "o" || returnType != "V") return false
     return (classType == "Ljy7;" && parameters == listOf("Ljava/lang/Object;", "Ldz7;")) ||
-        (classType == "Lb58;" && parameters == listOf("Ljava/lang/Object;", "Lw58;"))
+        (classType == "Lb58;" && parameters == listOf("Ljava/lang/Object;", "Lw58;")) ||
+        (classType == "Lu68;" && parameters == listOf("Ljava/lang/Object;", "Lo78;"))
 }
 
 internal val deepSeekNavigate = Fingerprint(
@@ -231,7 +241,8 @@ internal fun matchesDeepSeekNavPop(
 ): Boolean {
     if (methodName != "q" || returnType != "V") return false
     return (classType == "Ljy7;" && parameters == listOf("Lby7;", "Z", "Lu00;")) ||
-        (classType == "Lb58;" && parameters == listOf("Ls48;", "Z", "Lr10;"))
+        (classType == "Lb58;" && parameters == listOf("Ls48;", "Z", "Lr10;")) ||
+        (classType == "Lu68;" && parameters == listOf("Lm68;", "Z", "Lz10;"))
 }
 
 internal val deepSeekNavPop = Fingerprint(

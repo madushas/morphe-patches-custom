@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.3.0** (`main`) · **226 patches** across **26 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.3.1** (`main`) · **218 patches** across **25 apps** · back to [README](README.md)
 
 ---
 
@@ -20,24 +20,7 @@
 
 ## DeepSeek (com.deepseek.chat)
 
-**Supported versions:** `2.10.0`
-
-| Patch | Details |
-|---|---|
-| **Bypass PairIP license check** | Disables DeepSeek's PairIP / Play licence verification, including the custom-trial re-arm and newer licensing-service connection path, so the app runs after Morphe re-signing. This is a launch-gate bypass only, not a subscription patch. |
-| **Disable trackers** | Stops ByteDance ApmInsight initialization/start and WebView report/custom uploads; switchable from Morphe settings at runtime. Disables AppLog collector/migration, APM monitor provider and traffic transport components. DeepSeek chat, search, uploads and WebView rendering are preserved. |
-| **Disable update prompts** | Skips the automatic update check and its dialog at launch and during chats; switchable from Morphe settings. Leaves Check for updates in Settings and the Update required dialog working. |
-| **Google Sign-In support** | Enables native GmsCore sign-in compatibility, original-certificate metadata, package visibility and account permissions for DeepSeek after re-signing. Uses the installed MicroG account UI for Credential Manager sign-in. Google and DeepSeek server-side account checks still apply. |
-| **Local settings knobs** | Lets Morphe settings adjust DeepSeek's client-side knobs: upload size and file-count limits, `$...$` markdown handling, plain-text copy, in-app web-content reporting, server alert/banner suppression, and files-with-search. Client-side validation only — DeepSeek's servers still enforce their own limits. |
-| **Morphe settings** | Adds a long-press launcher shortcut opening Morphe Settings: telemetry controls and patch information. No home-screen icon is added. Static compatibility changes remain built in; DeepSeek server-side quota checks still apply. |
-| **Morphe settings entry** | Adds a Morphe settings entry on top of DeepSeek's own settings page (DeepSeek is Compose-only, so no native settings seam exists to inject into). The entry appears only on the settings page and opens the Morphe settings screen; the launcher long-press shortcut stays available. |
-| **Show Expert and Vision models** | Lists the Expert and Vision models in the model picker. UI experiment only: server-side model access, credits and generation quotas remain enforced. Switchable from Morphe settings. Off by default. |
-
----
-
-## DeepSeek (com.deepseek.chat.nov)
-
-**Supported versions:** `2.10.4`
+**Supported versions:** `2.10.0` `2.10.4`
 
 | Patch | Details |
 |---|---|

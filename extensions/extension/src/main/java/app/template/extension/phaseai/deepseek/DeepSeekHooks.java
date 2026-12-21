@@ -335,14 +335,14 @@ public final class DeepSeekHooks {
 
     /**
      * Builds DeepSeek's own GetCredentialResponse: the GoogleIdTokenCredential
-     * (2.10.0 z95, 2.10.4 hc5; id, idToken, displayName, familyName, givenName, photoUri,
-     * phoneNumber) is wrapped by f85/na5, exactly what the Credential Manager callback
+     * (2.10.0 z95, `.nov` hc5, genuine 2.10.4 nd5; id, idToken, displayName, familyName, givenName, photoUri,
+     * phoneNumber) is wrapped by f85 / na5 / tb5, exactly what the Credential Manager callback
      * expects. Field mapping is MicroG's own GoogleSignInAccount JSON layout:
      * b=id, c=tokenId(JWT), d=email, e=displayName, f=photoUrl(Uri), g=serverAuthCode,
      * k=givenName, l=familyName.
      */
     private static Object createCredentialResponse(Object account) throws Exception {
-        Class<?> credentialClass = firstClass("z95", "hc5");
+        Class<?> credentialClass = firstCredentialClass("z95", "hc5", "nd5");
         Object photoField = field(account, "f");
         android.net.Uri photoUri = photoField instanceof android.net.Uri
                 ? (android.net.Uri) photoField
@@ -361,7 +361,7 @@ public final class DeepSeekHooks {
                 null                           // phoneNumber
         );
 
-        Class<?> responseClass = firstClass("f85", "na5");
+        Class<?> responseClass = firstResponseClass(credentialClass, "f85", "na5", "tb5");
         Constructor<?> responseConstructor = null;
         for (Constructor<?> candidate : responseClass.getDeclaredConstructors()) {
             Class<?>[] parameters = candidate.getParameterTypes();
@@ -378,24 +378,80 @@ public final class DeepSeekHooks {
     }
 
     /**
-     * Builds the app's own GetCredentialException (2.10.0 b85, 2.10.4 ja5): the 2-arg
+     * Builds the app's own GetCredentialException (2.10.0 b85, `.nov` ja5, genuine 2.10.4 ob5/nb8): the 2-arg
      * (type, message) constructor, so the app callback accepts it after its cast.
      */
     private static Object createCredentialException(String type, String message) throws Exception {
-        Class<?> exceptionClass;
-        try {
-            exceptionClass = firstClass("b85", "ja5");
-        } catch (ClassNotFoundException frameworkOnly) {
-            exceptionClass = Class.forName("android.credentials.GetCredentialException");
-        }
-        for (Constructor<?> candidate : exceptionClass.getDeclaredConstructors()) {
-            Class<?>[] parameters = candidate.getParameterTypes();
-            if (parameters.length == 2 && parameters[0] == String.class && parameters[1] == String.class) {
-                candidate.setAccessible(true);
-                return candidate.newInstance(type, message);
+        for (String name : new String[]{"b85", "ja5"}) {
+            try {
+                Class<?> exceptionClass = Class.forName(name);
+                for (Constructor<?> candidate : exceptionClass.getDeclaredConstructors()) {
+                    Class<?>[] parameters = candidate.getParameterTypes();
+                    if (parameters.length == 2 && parameters[0] == String.class
+                            && parameters[1] == String.class) {
+                        candidate.setAccessible(true);
+                        return candidate.newInstance(type, message);
+                    }
+                }
+            } catch (ClassNotFoundException ignored) {
+                // Try the next version's name.
             }
         }
-        throw new NoSuchMethodException("No " + exceptionClass.getName() + "(String,String) constructor");
+        // Genuine 2.10.4: ob5 is TYPE_USER_CANCELED, nb8 is TYPE_NO_CREDENTIAL;
+        // both extend the abstract androidx qb5 base with a one-arg message constructor.
+        String fallback = type != null && type.contains("TYPE_USER_CANCELED") ? "ob5" : "nb8";
+        try {
+            Class<?> exceptionClass = Class.forName(fallback);
+            Constructor<?> constructor = exceptionClass.getConstructor(String.class);
+            constructor.setAccessible(true);
+            return constructor.newInstance(message);
+        } catch (ClassNotFoundException frameworkOnly) {
+            Class<?> exceptionClass = Class.forName("android.credentials.GetCredentialException");
+            for (Constructor<?> candidate : exceptionClass.getDeclaredConstructors()) {
+                Class<?>[] parameters = candidate.getParameterTypes();
+                if (parameters.length == 2 && parameters[0] == String.class
+                        && parameters[1] == String.class) {
+                    candidate.setAccessible(true);
+                    return candidate.newInstance(type, message);
+                }
+            }
+            throw new NoSuchMethodException("No " + exceptionClass.getName() + " constructor");
+        }
+    }
+
+    /** Shape-matched credential response classes: old/new/fake and genuine 2.10.4 names collide. */
+    private static Class<?> firstCredentialClass(String... names) throws Exception {
+        for (String name : names) {
+            try {
+                Class<?> candidate = Class.forName(name);
+                if (candidate.getConstructor(
+                        String.class, String.class, String.class, String.class,
+                        String.class, android.net.Uri.class, String.class) != null) {
+                    return candidate;
+                }
+            } catch (ClassNotFoundException | NoSuchMethodException ignored) {
+                // Name is unrelated in this build.
+            }
+        }
+        throw new ClassNotFoundException("No shape-matched GoogleIdTokenCredential class");
+    }
+
+    private static Class<?> firstResponseClass(Class<?> credentialClass, String... names)
+            throws Exception {
+        for (String name : names) {
+            try {
+                Class<?> candidate = Class.forName(name);
+                for (Constructor<?> constructor : candidate.getDeclaredConstructors()) {
+                    Class<?>[] parameters = constructor.getParameterTypes();
+                    if (parameters.length == 1 && parameters[0].isAssignableFrom(credentialClass)) {
+                        return candidate;
+                    }
+                }
+            } catch (ClassNotFoundException ignored) {
+                // Name is unrelated in this build.
+            }
+        }
+        throw new ClassNotFoundException("No shape-matched GetCredentialResponse class");
     }
 
     /** The Credential Manager callback exposes onResult; error is c() (old) / j() (new). */

@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "patches": [
     {
       "name": "AMOLED dark theme",
@@ -267,7 +267,7 @@
           "packageName": "com.deepseek.chat",
           "name": "DeepSeek",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKS",
           "appIconColor": "#3D5AFE",
           "signatures": [
             "c6893c5368f7b5122fecdafc6c4ecf49e0b3dc4e42bd166cdb646907788c7ffa",
@@ -283,20 +283,7 @@
               "isExperimental": false,
               "minSdk": 24,
               "description": null
-            }
-          ]
-        },
-        {
-          "packageName": "com.deepseek.chat.nov",
-          "name": "DeepSeek",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#3D5AFE",
-          "signatures": [
-            "4de87ddd3c6ec3a229242f1a01e2ce52a3c1a921d62b7eccbebde13fc6420fbf"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
+            },
             {
               "version": "2.10.4",
               "versionCodes": {
@@ -2951,7 +2938,7 @@
           "packageName": "com.deepseek.chat",
           "name": "DeepSeek",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKS",
           "appIconColor": "#3D5AFE",
           "signatures": [
             "c6893c5368f7b5122fecdafc6c4ecf49e0b3dc4e42bd166cdb646907788c7ffa",
@@ -2967,20 +2954,7 @@
               "isExperimental": false,
               "minSdk": 24,
               "description": null
-            }
-          ]
-        },
-        {
-          "packageName": "com.deepseek.chat.nov",
-          "name": "DeepSeek",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#3D5AFE",
-          "signatures": [
-            "4de87ddd3c6ec3a229242f1a01e2ce52a3c1a921d62b7eccbebde13fc6420fbf"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
+            },
             {
               "version": "2.10.4",
               "versionCodes": {
@@ -3724,7 +3698,7 @@
           "packageName": "com.deepseek.chat",
           "name": "DeepSeek",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKS",
           "appIconColor": "#3D5AFE",
           "signatures": [
             "c6893c5368f7b5122fecdafc6c4ecf49e0b3dc4e42bd166cdb646907788c7ffa",
@@ -3740,20 +3714,7 @@
               "isExperimental": false,
               "minSdk": 24,
               "description": null
-            }
-          ]
-        },
-        {
-          "packageName": "com.deepseek.chat.nov",
-          "name": "DeepSeek",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#3D5AFE",
-          "signatures": [
-            "4de87ddd3c6ec3a229242f1a01e2ce52a3c1a921d62b7eccbebde13fc6420fbf"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
+            },
             {
               "version": "2.10.4",
               "versionCodes": {
@@ -4817,7 +4778,7 @@
           "packageName": "com.deepseek.chat",
           "name": "DeepSeek",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKS",
           "appIconColor": "#3D5AFE",
           "signatures": [
             "c6893c5368f7b5122fecdafc6c4ecf49e0b3dc4e42bd166cdb646907788c7ffa",
@@ -4833,20 +4794,7 @@
               "isExperimental": false,
               "minSdk": 24,
               "description": null
-            }
-          ]
-        },
-        {
-          "packageName": "com.deepseek.chat.nov",
-          "name": "DeepSeek",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#3D5AFE",
-          "signatures": [
-            "4de87ddd3c6ec3a229242f1a01e2ce52a3c1a921d62b7eccbebde13fc6420fbf"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
+            },
             {
               "version": "2.10.4",
               "versionCodes": {
@@ -5480,7 +5428,7 @@
           "packageName": "com.deepseek.chat",
           "name": "DeepSeek",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKS",
           "appIconColor": "#3D5AFE",
           "signatures": [
             "c6893c5368f7b5122fecdafc6c4ecf49e0b3dc4e42bd166cdb646907788c7ffa",
@@ -5496,20 +5444,7 @@
               "isExperimental": false,
               "minSdk": 24,
               "description": null
-            }
-          ]
-        },
-        {
-          "packageName": "com.deepseek.chat.nov",
-          "name": "DeepSeek",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#3D5AFE",
-          "signatures": [
-            "4de87ddd3c6ec3a229242f1a01e2ce52a3c1a921d62b7eccbebde13fc6420fbf"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
+            },
             {
               "version": "2.10.4",
               "versionCodes": {
@@ -5793,7 +5728,7 @@
           "packageName": "com.deepseek.chat",
           "name": "DeepSeek",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKS",
           "appIconColor": "#3D5AFE",
           "signatures": [
             "c6893c5368f7b5122fecdafc6c4ecf49e0b3dc4e42bd166cdb646907788c7ffa",
@@ -5809,20 +5744,7 @@
               "isExperimental": false,
               "minSdk": 24,
               "description": null
-            }
-          ]
-        },
-        {
-          "packageName": "com.deepseek.chat.nov",
-          "name": "DeepSeek",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#3D5AFE",
-          "signatures": [
-            "4de87ddd3c6ec3a229242f1a01e2ce52a3c1a921d62b7eccbebde13fc6420fbf"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
+            },
             {
               "version": "2.10.4",
               "versionCodes": {
@@ -6658,7 +6580,7 @@
           "packageName": "com.deepseek.chat",
           "name": "DeepSeek",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKS",
           "appIconColor": "#3D5AFE",
           "signatures": [
             "c6893c5368f7b5122fecdafc6c4ecf49e0b3dc4e42bd166cdb646907788c7ffa",
@@ -6674,20 +6596,7 @@
               "isExperimental": false,
               "minSdk": 24,
               "description": null
-            }
-          ]
-        },
-        {
-          "packageName": "com.deepseek.chat.nov",
-          "name": "DeepSeek",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#3D5AFE",
-          "signatures": [
-            "4de87ddd3c6ec3a229242f1a01e2ce52a3c1a921d62b7eccbebde13fc6420fbf"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
+            },
             {
               "version": "2.10.4",
               "versionCodes": {
@@ -8588,7 +8497,7 @@
           "packageName": "com.deepseek.chat",
           "name": "DeepSeek",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKS",
           "appIconColor": "#3D5AFE",
           "signatures": [
             "c6893c5368f7b5122fecdafc6c4ecf49e0b3dc4e42bd166cdb646907788c7ffa",
@@ -8604,20 +8513,7 @@
               "isExperimental": false,
               "minSdk": 24,
               "description": null
-            }
-          ]
-        },
-        {
-          "packageName": "com.deepseek.chat.nov",
-          "name": "DeepSeek",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#3D5AFE",
-          "signatures": [
-            "4de87ddd3c6ec3a229242f1a01e2ce52a3c1a921d62b7eccbebde13fc6420fbf"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
+            },
             {
               "version": "2.10.4",
               "versionCodes": {

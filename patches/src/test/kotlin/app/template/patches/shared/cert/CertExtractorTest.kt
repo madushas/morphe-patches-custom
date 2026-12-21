@@ -28,9 +28,5 @@ class CertExtractorTest {
             "719C4F188025E46059B9A24686B23AC3B7D91319",
             PHASE_AI_ORIGINAL_CERT_SHA1["com.moonshot.kimichat"],
         )
-        assertEquals(
-            "C5BCE1716563BB50B668CD9D0C674D2AC5424163",
-            PHASE_AI_ORIGINAL_CERT_SHA1["com.deepseek.chat.nov"],
-        )
     }
 }

@@ -3,7 +3,6 @@ package app.template.patches.deepseek
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.patch
 import app.template.patches.shared.Constants.DEEPSEEK_COMPATIBILITY
-import app.template.patches.shared.Constants.DEEPSEEK_NOV_COMPATIBILITY
 
 /**
  * Adds an in-app path to Morphe settings on DeepSeek's settings page.
@@ -29,7 +28,7 @@ val deepSeekSettingsEntryPatch = patch(
         "the launcher long-press shortcut stays available.",
     default = true,
 ) {
-    compatibleWith(DEEPSEEK_COMPATIBILITY, DEEPSEEK_NOV_COMPATIBILITY)
+    compatibleWith(DEEPSEEK_COMPATIBILITY)
     extendWith("extensions/extension.mpe")
 
     execute {

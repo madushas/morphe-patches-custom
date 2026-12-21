@@ -27,8 +27,6 @@ public final class PhaseAiInitProvider extends ContentProvider {
     static {
         SHORTCUT_TARGETS.put("com.deepseek.chat",
                 "app.template.extension.phaseai.deepseek.DeepSeekSettingsActivity");
-        SHORTCUT_TARGETS.put("com.deepseek.chat.nov",
-                "app.template.extension.phaseai.deepseek.DeepSeekSettingsActivity");
         SHORTCUT_TARGETS.put("com.moonshot.kimichat",
                 "app.template.extension.phaseai.kimi.KimiSettingsActivity");
         SHORTCUT_TARGETS.put("ai.x.grok",

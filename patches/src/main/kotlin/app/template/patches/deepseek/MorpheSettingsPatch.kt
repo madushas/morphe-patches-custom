@@ -5,7 +5,6 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.patch
 import app.template.patches.shared.Constants.DEEPSEEK_COMPATIBILITY
-import app.template.patches.shared.Constants.DEEPSEEK_NOV_COMPATIBILITY
 import org.w3c.dom.Element
 import app.template.patches.shared.installPhaseAiRuntimeProvider
 
@@ -22,7 +21,7 @@ val deepSeekMorpheSettingsPatch = patch(
         "built in; DeepSeek server-side quota checks still apply.",
     default = true,
 ) {
-    compatibleWith(DEEPSEEK_COMPATIBILITY, DEEPSEEK_NOV_COMPATIBILITY)
+    compatibleWith(DEEPSEEK_COMPATIBILITY)
     extendWith("extensions/extension.mpe")
 
     execute {

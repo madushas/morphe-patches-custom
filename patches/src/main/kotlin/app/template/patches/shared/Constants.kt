@@ -245,11 +245,11 @@ object Constants {
     val DEEPSEEK_COMPATIBILITY = Compatibility(
         name = "DeepSeek",
         packageName = "com.deepseek.chat",
-        // XAPK bundle: base + ABI/density/language splits, minSdk 24.
-        apkFileType = ApkFileType.XAPK,
+        // APKS bundle: base + ABI/density/language splits, minSdk 24 (2.10.4+ is 29).
+        apkFileType = ApkFileType.APKS,
         appIconColor = 0x3D5AFE,
         signatures = setOf(
-            // Current v3.1 signer (minSdk 33+), CN=DeepSeek.
+            // Current v3.1 signer (minSdk 33+), CN=DeepSeek, verified on 2.10.4.
             "c6893c5368f7b5122fecdafc6c4ecf49e0b3dc4e42bd166cdb646907788c7ffa",
             // Legacy v2 signer (minSdk 24-32), CN=Android, OU=Android, O=Google Inc.
             "1eecc46fdc2173437d70140f163aaa97941d41b04d91da3eb689aec4f339abeb",
@@ -259,27 +259,12 @@ object Constants {
                 version = "2.10.0",
                 versionCodes = mapOf(SupportedAbi.ARM64_V8A to 302),
                 minSdk = 24,
-            )
-        )
-    )
-
-    val DEEPSEEK_NOV_COMPATIBILITY = Compatibility(
-        name = "DeepSeek",
-        packageName = "com.deepseek.chat.nov",
-        // APKM v5 bundle: base + ABI/density/language splits, version label DSeek.
-        // Separate package and signer from com.deepseek.chat; do not cross-list the cert.
-        apkFileType = ApkFileType.APKM,
-        appIconColor = 0x3D5AFE,
-        signatures = setOf(
-            // CN=Android, OU=Android, O=Google Inc. v3 signer (2.10.4).
-            "4de87ddd3c6ec3a229242f1a01e2ce52a3c1a921d62b7eccbebde13fc6420fbf",
-        ),
-        targets = listOf(
+            ),
             AppTarget(
                 version = "2.10.4",
                 versionCodes = mapOf(SupportedAbi.ARM64_V8A to 310),
                 minSdk = 29,
-            )
+            ),
         )
     )
 

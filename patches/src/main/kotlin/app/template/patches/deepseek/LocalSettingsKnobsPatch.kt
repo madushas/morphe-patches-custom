@@ -5,7 +5,6 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.template.patches.shared.Constants.DEEPSEEK_COMPATIBILITY
-import app.template.patches.shared.Constants.DEEPSEEK_NOV_COMPATIBILITY
 import app.template.patches.shared.returnEarly
 
 internal const val DEEPSEEK_SETTINGS_STATUS =
@@ -45,7 +44,7 @@ val deepSeekLocalSettingsKnobsPatch = patch(
         "Client-side validation only — DeepSeek's servers still enforce their own limits.",
     default = true,
 ) {
-    compatibleWith(DEEPSEEK_COMPATIBILITY, DEEPSEEK_NOV_COMPATIBILITY)
+    compatibleWith(DEEPSEEK_COMPATIBILITY)
     extendWith("extensions/extension.mpe")
 
     execute {

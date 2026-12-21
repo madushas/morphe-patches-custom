@@ -3,7 +3,6 @@ package app.template.patches.deepseek
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.patch
 import app.template.patches.shared.Constants.DEEPSEEK_COMPATIBILITY
-import app.template.patches.shared.Constants.DEEPSEEK_NOV_COMPATIBILITY
 import app.template.patches.shared.conditionalReturnUnit
 import app.template.patches.shared.kotlinUnitInstanceField
 import app.template.patches.shared.enablePhaseAiStatus
@@ -35,7 +34,7 @@ val deepSeekDisableUpdatePromptsPatch = patch(
         "and the Update required dialog working.",
     default = true,
 ) {
-    compatibleWith(DEEPSEEK_COMPATIBILITY, DEEPSEEK_NOV_COMPATIBILITY)
+    compatibleWith(DEEPSEEK_COMPATIBILITY)
     extendWith("extensions/extension.mpe")
 
     execute {
