@@ -83,6 +83,28 @@ internal fun gmsC2dmReplacement(vendor: String): String? =
         null
     }
 
+/** Action the Play Services location client uses to bind the fused-location manager. */
+private const val GOOGLE_LOCATION_MANAGER_ACTION =
+    "com.google.android.location.internal.GoogleLocationManagerService.START"
+
+/**
+ * Fused-location action rewrite for GmsCore forks that namespace GmsService actions.
+ *
+ * MicroG-RE declares its location manager under the vendor package
+ * (`app.revanced.android.location.internal.GoogleLocationManagerService.START`), while
+ * official MicroG keeps Google's literal. The Play Services client bundled in a patched
+ * app always builds the intent with the Google literal, so only the package rewrite would
+ * leave the action unresolvable: `ActivityManager: Unable to start service Intent { ... }
+ * not found`, `GmsClient: unable to connect`, and finally `API_UNAVAILABLE` from
+ * `LocationServices.API`. Returns the DEX string replacement for fork vendors, or null for
+ * stock GMS and official MicroG, whose manifests keep the Google action.
+ */
+internal fun gmsLocationManagerActionReplacement(vendor: String): Pair<String, String>? {
+    if (vendor == "com.google.android.gms" || vendor.startsWith("org.microg.gms")) return null
+    return GOOGLE_LOCATION_MANAGER_ACTION to
+        GOOGLE_LOCATION_MANAGER_ACTION.replace("com.google", gmsVendorGroup(vendor))
+}
+
 private const val EXTENSION_CLASS =
     "Lapp/template/extension/extension/GmsCoreSupportPatch;"
 
@@ -661,6 +683,9 @@ val gmsCoreVendorOption by stringOption(
             (GMS_PERMISSIONS + GMS_ACTIONS + GMS_AUTHORITIES).forEach { s ->
                 if (s != "subscribedfeeds") put(s, s.replace("com.google", vendorGroup))
             }
+            // The location client's service action is only namespaced by some forks; see
+            // gmsLocationManagerActionReplacement for why stock GMS / official MicroG keep it.
+            gmsLocationManagerActionReplacement(vendor)?.let { (from, to) -> put(from, to) }
         }
 
         fun String.prefixOrReplace(from: String, to: String): String =

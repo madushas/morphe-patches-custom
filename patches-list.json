@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "patches": [
     {
       "name": "AMOLED dark theme",
@@ -545,6 +545,40 @@
               },
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Bypass PairIP license check",
+      "description": "Disables Stamina's PairIP / Play licence verification so the app runs after Morphe re-signs it. Restores the real Application class (com.shuowang.stamina.MainApplication).",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.shuowang.stamina",
+          "name": "Stamina",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#0A0A0A",
+          "signatures": [
+            "59b07a8a60f81864b3992f4d30d5c6aa581f8b8c7e96708cee159802e41d7a31"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.24.2",
+              "versionCodes": {
+                "ARM64_V8A": 41,
+                "ARMEABI_V7A": 41,
+                "X86_64": 41,
+                "X86": 41
+              },
+              "isExperimental": false,
+              "minSdk": 29,
               "description": null
             }
           ]
@@ -1259,6 +1293,40 @@
               },
               "isExperimental": false,
               "minSdk": 34,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Debloat unused components",
+      "description": "Disables the unused Amazon IAP fallback receiver/activity bundled by RevenueCat and drops the unused SYSTEM_ALERT_WINDOW permission. Keeps DETECT_SCREEN_CAPTURE because expo-screen-capture requires it at startup.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.shuowang.stamina",
+          "name": "Stamina",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#0A0A0A",
+          "signatures": [
+            "59b07a8a60f81864b3992f4d30d5c6aa581f8b8c7e96708cee159802e41d7a31"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.24.2",
+              "versionCodes": {
+                "ARM64_V8A": 41,
+                "ARMEABI_V7A": 41,
+                "X86_64": 41,
+                "X86": 41
+              },
+              "isExperimental": false,
+              "minSdk": 29,
               "description": null
             }
           ]
@@ -2514,6 +2582,40 @@
     },
     {
       "name": "Disable trackers",
+      "description": "Disables Adjust attribution/analytics (Cordova plugin calls, referrer receiver and lifecycle provider), Google Analytics for Firebase collection (plugin methods, measurement components and documented opt-out flags), and Facebook auto app events/advertiser-ID collection while keeping Facebook login working. Removes AD_ID, install-referrer and AdServices advertising permissions.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.vmi.apneo.android",
+          "name": "Apneo",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#228BE6",
+          "signatures": [
+            "e3b4bada92e058364dff926c71ea4222f9c1ec6b27b5dc4cdb648ad0a1fb25d6"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.5.13827",
+              "versionCodes": {
+                "ARM64_V8A": 13827,
+                "ARMEABI_V7A": 13827,
+                "X86_64": 13827,
+                "X86": 13827
+              },
+              "isExperimental": false,
+              "minSdk": 22,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable trackers",
       "description": "Stops Microsoft Aria records and Adjust initialization, events, third-party sharing and ad-revenue uploads. Disables the Adjust install-referrer receiver, strips advertising permissions and applies Firebase analytics/Crashlytics opt-outs. Firebase core, notifications and account features are preserved.",
       "default": true,
       "category": null,
@@ -3206,6 +3308,40 @@
               },
               "isExperimental": false,
               "minSdk": 21,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable trackers",
+      "description": "Disables Facebook auto app events, manual event logging and advertiser-ID collection, neutralises PostHog session replay and points PostHog at a closed host, removes advertising-ID/AdServices/install-referrer permissions, and freezes Expo OTA updates so a later EAS update cannot replace the patched bundle or config.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.shuowang.stamina",
+          "name": "Stamina",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#0A0A0A",
+          "signatures": [
+            "59b07a8a60f81864b3992f4d30d5c6aa581f8b8c7e96708cee159802e41d7a31"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.24.2",
+              "versionCodes": {
+                "ARM64_V8A": 41,
+                "ARMEABI_V7A": 41,
+                "X86_64": 41,
+                "X86": 41
+              },
+              "isExperimental": false,
+              "minSdk": 29,
               "description": null
             }
           ]
@@ -4264,6 +4400,40 @@
           "values": null
         }
       ]
+    },
+    {
+      "name": "Google Sign-In support",
+      "description": "Enables native MicroG/GmsCore Google Sign-In compatibility for Apneo after re-signing: original-certificate identity metadata, package visibility, account permissions and bundled Play Services availability checks. Requires an installed MicroG/gmsCore fork with a signed-in Google account; Google and Apneo server-side account checks still apply.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.vmi.apneo.android",
+          "name": "Apneo",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#228BE6",
+          "signatures": [
+            "e3b4bada92e058364dff926c71ea4222f9c1ec6b27b5dc4cdb648ad0a1fb25d6"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.5.13827",
+              "versionCodes": {
+                "ARM64_V8A": 13827,
+                "ARMEABI_V7A": 13827,
+                "X86_64": 13827,
+                "X86": 13827
+              },
+              "isExperimental": false,
+              "minSdk": 22,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Google Sign-In support",
@@ -8645,6 +8815,40 @@
               },
               "isExperimental": false,
               "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock Apneo Pro (client-side)",
+      "description": "Forces the bundled Apneo web UI's profile subscription state to Subscribed and unlock state to Unlocked so locally gated Pro screens open. Experimental and client-side only: the Apneo account and receipt remain unsubscribed on the server, and server-checked actions may still be limited.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.vmi.apneo.android",
+          "name": "Apneo",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#228BE6",
+          "signatures": [
+            "e3b4bada92e058364dff926c71ea4222f9c1ec6b27b5dc4cdb648ad0a1fb25d6"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.5.13827",
+              "versionCodes": {
+                "ARM64_V8A": 13827,
+                "ARMEABI_V7A": 13827,
+                "X86_64": 13827,
+                "X86": 13827
+              },
+              "isExperimental": false,
+              "minSdk": 22,
               "description": null
             }
           ]

@@ -2,6 +2,20 @@
 
 All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Runna and other supported apps). The Manager reads this file to show per-app update hints and the in-app changelog.
 
+## [1.3.3](https://github.com/madushas/morphe-patches-custom/compare/v1.3.2...v1.3.3) (2026-12-22)
+
+### ✨ New Features
+
+* **Apneo:** Add new app support for `com.vmi.apneo.android` 1.5.13827 (APKS) with `Disable trackers` (disables Adjust plugin calls, referrer receiver and lifecycle provider; neutralises Google Analytics for Firebase plugin calls and measurement components; turns off Facebook auto events and advertiser-ID collection while keeping Facebook login; removes AD_ID, install-referrer and AdServices permissions) and opt-in `Unlock Apneo Pro (client-side)` (default off; forces the bundled web UI to Subscribed/Unlocked; Apneo server receipt validation still applies).
+* **Stamina:** Add new app support for `com.shuowang.stamina` 1.24.2 (41) with `Bypass PairIP license check`, `Disable trackers` (disables Facebook components and auto events/advertiser-ID collection, neutralises PostHog session replay and redirects its host, freezes Expo OTA updates, removes ad permissions) and `Debloat unused components` (disables Amazon IAP receiver/activity and removes `SYSTEM_ALERT_WINDOW`; keeps `DETECT_SCREEN_CAPTURE` required by expo-screen-capture at startup).
+* **Apneo:** Add `Google Sign-In support` for Apneo's classic Play Services `SignInHubActivity` flow through MicroG/GmsCore with original certificate `C2E8028009669D02C25BFE775A62328191F3C6C2`, package visibility, account permissions and `GoogleApiAvailability` success checks.
+* **Shared:** Make the GmsCore tracker cleanup tolerate vendor-renamed `AD_ID` permissions so Apneo still applies cleanly alongside GmsCore support.
+
+### 🐛 Bug Fixes
+
+* **Strava:** Fix GPS/location detection and workout recording under MicroG by namespacing the fused-location service intent action `com.google.android.location.internal.GoogleLocationManagerService.START` for fork vendors; stock GMS and official MicroG keep the Google literal action.
+* **Tooling:** Rebrand the README and project metadata from the original Pdb-only name to Madusha's Morphe Patches, a multi-app Morphe patch bundle for Android.
+
 ## [1.3.2](https://github.com/madushas/morphe-patches-custom/compare/v1.3.1...v1.3.2) (2026-12-21)
 
 ### 🐛 Bug Fixes

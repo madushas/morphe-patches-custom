@@ -31,6 +31,32 @@ overloads return `SUCCESS` so the classic flow can open MicroG's account picker.
 Strava's server still validates the Google ID token and server auth code, and MicroG
 must return both.
 
+## Location fix: MicroG-namespaced fused-location action (2026-12-22)
+
+**Symptom (494.14, after the 1.3.x Google Sign-In/MicroG support):** the map rendered
+tiles but Strava never received a location and a run recorded 0 distance.
+
+**Evidence:** logcat showed the location client binding to the Google literal on the
+MicroG package, which MicroG-RE does not declare:
+
+```
+W ActivityManager: Unable to start service Intent { act=com.google.android.location.internal.GoogleLocationManagerService.START pkg=app.revanced.android.gms } not found
+W GmsClient: unable to connect to service: com.google.android.location.internal.GoogleLocationManagerService.START on app.revanced.android.gms
+E Mapbox: [common\DeviceLocationProvider]: Failed to start: qa2: 17: API: LocationServices.API is not available on this device. Connection failed with: ConnectionResult{statusCode=API_UNAVAILABLE}
+```
+
+MicroG-RE's manifest declares only its namespaced action
+(`app.revanced.android.location.internal.GoogleLocationManagerService.START`), while the
+Play Services client bundled in Strava hardcodes Google's literal. The GmsCore patch
+rewrote the package but not this action, so the intent could not resolve. Official
+MicroG and stock GMS keep the Google literal, which is why the rewrite is limited to
+fork vendors (`app.*`) in `gmsLocationManagerActionReplacement`.
+
+**Device verification (Strava 494.14, ZTE Z2473, Android 15, MicroG-RE 7.6.2):** after
+the shared-patch fix, no `GmsClient`/`API_UNAVAILABLE` errors; MicroG registered a
+high-accuracy GPS request and a mock-GPS walk recorded 0.13 km, the Mapbox map rendered
+and suggested routes appeared under "From your location".
+
 ## The upsell leak (v4, 2026-11-11) — root cause and fix
 
 The v3 gate only removed a **fixed list of five** module types and, crucially,

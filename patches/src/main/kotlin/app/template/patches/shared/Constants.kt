@@ -442,6 +442,30 @@ object Constants {
         )
     )
 
+    val APNEO_COMPATIBILITY = Compatibility(
+        name = "Apneo",
+        packageName = "com.vmi.apneo.android",
+        apkFileType = ApkFileType.APKS,
+        appIconColor = 0x228BE6,
+        signatures = setOf("e3b4bada92e058364dff926c71ea4222f9c1ec6b27b5dc4cdb648ad0a1fb25d6"),
+        targets = listOf(
+            AppTarget(version = "1.5.13827", versionCode = 13827, minSdk = 22)
+        )
+    )
+
+    val STAMINA_COMPATIBILITY = Compatibility(
+        name = "Stamina",
+        packageName = "com.shuowang.stamina",
+        // APKCube split bundle (.apks): base + arm64-v8a + 8 locale and 5 density splits.
+        apkFileType = ApkFileType.APKS,
+        appIconColor = 0x0A0A0A,
+        // CN=Android, OU=Android, O=Google Inc. (Play-signed base APK, v3 scheme only).
+        signatures = setOf("59b07a8a60f81864b3992f4d30d5c6aa581f8b8c7e96708cee159802e41d7a31"),
+        targets = listOf(
+            AppTarget(version = "1.24.2", versionCode = 41, minSdk = 29)
+        )
+    )
+
     val STRAVA_COMPATIBILITY = Compatibility(
         name = "Strava",
         packageName = "com.strava",

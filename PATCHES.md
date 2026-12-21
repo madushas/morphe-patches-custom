@@ -1,6 +1,18 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.3.2** (`main`) · **202 patches** across **24 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.3.3** (`main`) · **208 patches** across **26 apps** · back to [README](README.md)
+
+---
+
+## Apneo (com.vmi.apneo.android)
+
+**Supported versions:** `1.5.13827`
+
+| Patch | Details |
+|---|---|
+| **Disable trackers** | Disables Adjust attribution/analytics (Cordova plugin calls, referrer receiver and lifecycle provider), Google Analytics for Firebase collection (plugin methods, measurement components and documented opt-out flags), and Facebook auto app events/advertiser-ID collection while keeping Facebook login working. Removes AD_ID, install-referrer and AdServices advertising permissions. |
+| **Google Sign-In support** | Enables native MicroG/GmsCore Google Sign-In compatibility for Apneo after re-signing: original-certificate identity metadata, package visibility, account permissions and bundled Play Services availability checks. Requires an installed MicroG/gmsCore fork with a signed-in Google account; Google and Apneo server-side account checks still apply. |
+| **Unlock Apneo Pro (client-side)** | Forces the bundled Apneo web UI's profile subscription state to Subscribed and unlock state to Unlocked so locally gated Pro screens open. Experimental and client-side only: the Apneo account and receipt remain unsubscribed on the server, and server-checked actions may still be limited. |
 
 ---
 
@@ -359,6 +371,18 @@
 | **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen. |
 | **Remove ads** | Skillshare ships no ad SDK or ad placement; this additionally disables any ad-SDK auto-init provider and removes the advertising-ID / ad-services permissions so no advertising ID is exposed. |
 | **Unlock premium (client-side)** | Forces the app's client-side entitlement flags (isMember → true, isLocked → false) so premium badges, paywall CTAs and locked-lesson chrome are gone and every lesson row is playable/downloadable in the UI. Honestly: the video stream itself is served by Skillshare's backend, so premium lessons may still fail to play — that is a server-side check. |
+
+---
+
+## Stamina (com.shuowang.stamina)
+
+**Supported versions:** `1.24.2`
+
+| Patch | Details |
+|---|---|
+| **Bypass PairIP license check** | Disables Stamina's PairIP / Play licence verification so the app runs after Morphe re-signs it. Restores the real Application class (com.shuowang.stamina.MainApplication). |
+| **Debloat unused components** | Disables the unused Amazon IAP fallback receiver/activity bundled by RevenueCat and drops the unused SYSTEM_ALERT_WINDOW permission. Keeps DETECT_SCREEN_CAPTURE because expo-screen-capture requires it at startup. |
+| **Disable trackers** | Disables Facebook auto app events, manual event logging and advertiser-ID collection, neutralises PostHog session replay and points PostHog at a closed host, removes advertising-ID/AdServices/install-referrer permissions, and freezes Expo OTA updates so a later EAS update cannot replace the patched bundle or config. |
 
 ---
 
