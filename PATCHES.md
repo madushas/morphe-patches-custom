@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.3.3** (`main`) · **208 patches** across **26 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.3.3** (`main`) · **215 patches** across **27 apps** · back to [README](README.md)
 
 ---
 
@@ -246,6 +246,21 @@
 
 ---
 
+## Ninja VPN (app.ninjavpn.android)
+
+**Supported versions:** `1.4.8`
+
+| Patch | Details |
+|---|---|
+| **Debloat manifest** | Disables the unused WorkManager, Room multi-instance and diagnostics components that Ninja VPN ships transitively through AdMob / Play Core. Keeps the VPN, billing and Firebase components the app actually uses. |
+| **Disable prompts** | Skips the first-run consent sheet, the Play install-referrer read and the rating sheet. The referrer/rating values are also no longer attached to the edge manifest request. |
+| **Disable trackers** | Turns off Google Analytics for Firebase measurement and DataTransport, applies the documented Firebase collection opt-outs, removes the install-referrer permission and stops Ninja VPN's own event upload. Core Firebase stays initialized. |
+| **Favourite country** | Adds a "Favourite country" choice in Morphe settings and pins that server to the top of the VPN list. Only reorders servers; premium-only servers still show the upgrade sheet. |
+| **Morphe settings** | Adds a native Morphe settings screen (launcher long-press shortcut) with Ninja VPN runtime controls, recovery, backup/restore and diagnostics. |
+| **Remove ads** | Removes the rewarded ad shown before a free VPN connect: disables the ad gate and preload, turns off AdMob's manifest components and strips the advertising-ID / AdServices permissions. Does not change any premium entitlement. |
+
+---
+
 ## Pdb (pdb.app)
 
 **Supported versions:** `2.135.1` `2.143.0`
@@ -331,15 +346,16 @@
 
 ## Shima+ Dynamic Island (com.piyush.island)
 
-**Supported versions:** `0.5.1`
+**Supported versions:** `0.7.0` `0.5.1`
 
 | Patch | Details |
 |---|---|
 | **Bypass PairIP** | Disables Shima+'s PairIP licence/trial verification, restores the real Application class and removes the licence activity. |
+| **Debloat** | Drops storage/Bluetooth permissions capped below minSdk 32 and disables the inert Google DataTransport components plus the exported baseline-profile install receiver. |
 | **Disable trackers** | Adds the official analytics/Crashlytics collection opt-out flags, disables any Google measurement component and removes the install-referrer permission. Shima+ itself ships no telemetry SDK. |
 | **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen. |
 | **Remove ads** | Shima+ ships no ad SDK or ad placement; this additionally disables any ad-SDK auto-init provider and removes the advertising-ID / ad-services / install-referrer permissions so no advertising ID is exposed. |
-| **Unlock Pro** | Forces every "pro_unlock" entitlement check to true, unlocking the client-side Pro features without touching the signed purchase store.<br><sub>Options: Unlock Pro</sub> |
+| **Unlock Pro** | Unlocks Shima+ Pro locally: forces the 0.7.0 Pro state store to the lifetime plan (and the 0.5.1 pro_unlock membership tests to true). The signed purchase store and Google Play billing are left untouched.<br><sub>Options: Unlock Pro</sub> |
 
 ---
 
