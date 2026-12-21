@@ -1329,6 +1329,37 @@
     },
     {
       "name": "Debloat manifest",
+      "description": "Disables the unused WorkManager, Room multi-instance and diagnostics components that Ninja VPN ships transitively through AdMob / Play Core. Keeps the VPN, billing and Firebase components the app actually uses.",
+      "default": true,
+      "category": "Debloat",
+      "compatiblePackages": [
+        {
+          "packageName": "app.ninjavpn.android",
+          "name": "Ninja VPN",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#E11D2E",
+          "signatures": [
+            "55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.4.8",
+              "versionCodes": {
+                "ARM64_V8A": 45
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Debloat manifest",
       "description": "Disables the exported Compose preview activity, the hidden debug flags editor, the AppDoctor diagnostic receiver, WorkManager diagnostics receiver and the generated remotecallback relay in the manifest. Keeps the VPN service, tile, notifications, settings and account providers.",
       "default": true,
       "category": "Debloat",
@@ -2305,6 +2336,37 @@
       "options": []
     },
     {
+      "name": "Disable prompts",
+      "description": "Skips the first-run consent sheet, the Play install-referrer read and the rating sheet. The referrer/rating values are also no longer attached to the edge manifest request.",
+      "default": true,
+      "category": "Privacy",
+      "compatiblePackages": [
+        {
+          "packageName": "app.ninjavpn.android",
+          "name": "Ninja VPN",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#E11D2E",
+          "signatures": [
+            "55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.4.8",
+              "versionCodes": {
+                "ARM64_V8A": 45
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Disable push notifications",
       "description": "Stops Sider's push registration: no FCM device token is fetched or registered with the server, and the app's notification channels are not created. Chat, sign-in and other features are unaffected. Switchable from Morphe settings at runtime.",
       "default": true,
@@ -3167,6 +3229,37 @@
     },
     {
       "name": "Disable trackers",
+      "description": "Turns off Google Analytics for Firebase measurement and DataTransport, applies the documented Firebase collection opt-outs, removes the install-referrer permission and stops Ninja VPN's own event upload. Core Firebase stays initialized.",
+      "default": true,
+      "category": "Trackers",
+      "compatiblePackages": [
+        {
+          "packageName": "app.ninjavpn.android",
+          "name": "Ninja VPN",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#E11D2E",
+          "signatures": [
+            "55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.4.8",
+              "versionCodes": {
+                "ARM64_V8A": 45
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable trackers",
       "description": "Disables Google Analytics measurement and Yandex AppMetrica telemetry, and turns off Crashlytics/Analytics data collection via their official opt-out flags.",
       "default": true,
       "category": null,
@@ -3987,6 +4080,37 @@
               },
               "isExperimental": false,
               "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Favourite country",
+      "description": "Adds a \"Favourite country\" choice in Morphe settings and pins that server to the top of the VPN list. Only reorders servers; premium-only servers still show the upgrade sheet.",
+      "default": true,
+      "category": "Features",
+      "compatiblePackages": [
+        {
+          "packageName": "app.ninjavpn.android",
+          "name": "Ninja VPN",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#E11D2E",
+          "signatures": [
+            "55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.4.8",
+              "versionCodes": {
+                "ARM64_V8A": 45
+              },
+              "isExperimental": false,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -5878,6 +6002,37 @@
     },
     {
       "name": "Morphe settings",
+      "description": "Adds a native Morphe settings screen (launcher long-press shortcut) with Ninja VPN runtime controls, recovery, backup/restore and diagnostics.",
+      "default": true,
+      "category": "Settings",
+      "compatiblePackages": [
+        {
+          "packageName": "app.ninjavpn.android",
+          "name": "Ninja VPN",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#E11D2E",
+          "signatures": [
+            "55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.4.8",
+              "versionCodes": {
+                "ARM64_V8A": 45
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Morphe settings",
       "description": "Adds a long-press launcher shortcut opening Morphe Settings and patch information. No home-screen icon is added. Static compatibility changes remain built in; Google and Pixel Studio server-side checks still apply.",
       "default": true,
       "category": null,
@@ -7221,6 +7376,37 @@
               },
               "isExperimental": false,
               "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove ads",
+      "description": "Removes the rewarded ad shown before a free VPN connect: disables the ad gate and preload, turns off AdMob's manifest components and strips the advertising-ID / AdServices permissions. Does not change any premium entitlement.",
+      "default": true,
+      "category": "Ads",
+      "compatiblePackages": [
+        {
+          "packageName": "app.ninjavpn.android",
+          "name": "Ninja VPN",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#E11D2E",
+          "signatures": [
+            "55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.4.8",
+              "versionCodes": {
+                "ARM64_V8A": 45
+              },
+              "isExperimental": false,
+              "minSdk": 32,
               "description": null
             }
           ]

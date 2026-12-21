@@ -386,6 +386,24 @@ object Constants {
         )
     )
 
+    val NINJAVPN_COMPATIBILITY = Compatibility(
+        name = "Ninja VPN",
+        packageName = "app.ninjavpn.android",
+        // XAPK split bundle: base + config.arm64_v8a / hdpi / en / zh.
+        apkFileType = ApkFileType.APKS,
+        appIconColor = 0xE11D2E,
+        // Play app-signing certificate of the analyzed 1.4.8 base APK (v3 scheme).
+        signatures = setOf("55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2"),
+        targets = listOf(
+            AppTarget(
+                version = "1.4.8",
+                // The XAPK ships only arm64-v8a native code (Xray + WireGuard).
+                versionCodes = mapOf(SupportedAbi.ARM64_V8A to 45),
+                minSdk = 32,
+            )
+        )
+    )
+
     val MINIMAX_COMPATIBILITY = Compatibility(
         name = "MiniMax",
         packageName = "com.minimax.ai",
