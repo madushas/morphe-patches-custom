@@ -96,6 +96,20 @@ internal val NinjaManifestParser = Fingerprint(
     parameters = listOf("I", "Ljava/lang/String;"),
 )
 
+internal val NinjaCountryRowBind = Fingerprint(
+    definingClass = "Ldt0;",
+    name = "b",
+    returnType = "V",
+    parameters = listOf("I"),
+)
+
+internal val NinjaHomeListBuild = Fingerprint(
+    definingClass = "Lapp/ninjavpn/android/app/h;",
+    name = "e",
+    returnType = "V",
+    parameters = emptyList(),
+)
+
 /** Fail-closed fingerprint resolution used by the Ninja patches. */
 internal fun Fingerprint.requireUniqueMethod(what: String): MutableMethod =
     requireExactlyOneMatch(matchAllOrNull(), what).method
@@ -171,4 +185,13 @@ internal fun MutableMethod.injectBeforeCall(
 ) {
     val callIndex = callIndices(what, anchor).single()
     addInstructions(callIndex, smali)
+}
+
+/** Injects [smali] immediately before the method's last {@code return-void}. */
+internal fun MutableMethod.injectBeforeLastReturn(what: String, smali: String) {
+    val index = instructions.toList().indexOfLast { it.opcode == Opcode.RETURN_VOID }
+    if (index < 0) {
+        throw PatchException("$what: no return-void in $this. Re-audit.")
+    }
+    addInstructions(index, smali)
 }

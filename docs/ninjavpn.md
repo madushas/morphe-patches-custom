@@ -51,7 +51,7 @@ The compatibility entry is `NINJAVPN_COMPATIBILITY` in
 
 ## Patches
 
-All seven are default-on and target **1.4.8 / versionCode 45 / arm64-v8a** only.
+All eight are default-on and target **1.4.8 / versionCode 45 / arm64-v8a** only.
 
 | Patch | Category | What it does |
 |---|---|---|
@@ -61,7 +61,8 @@ All seven are default-on and target **1.4.8 / versionCode 45 / arm64-v8a** only.
 | **Debloat manifest** | Debloat | Disables the unused WorkManager services/receivers, the diagnostics receiver and `androidx.room.MultiInstanceInvalidationService`. |
 | **Disable prompts** | Privacy | Skips the first-run consent view, the Play install-referrer read and the rating sheet by forcing the booleans the app branches on. |
 | **Morphe settings** | Settings | Adds a native Morphe settings screen (`NinjaSettingsActivity`) reached from the launcher long-press shortcut, with a Ninja-specific `NinjaMenuProvider`. |
-| **Favourite country** | Features | Adds a "Favourite country" choice and pins that server first when the edge manifest is parsed. Only reorders the list; it does not touch premium flags. |
+| **Server favourites & hidden** | Features | Adds star/hide buttons to every native server row, pins favourite servers in saved order and removes hidden servers from the rendered list. Managed from Morphe settings (feature switch, favourites, hidden servers, restore). Only filters/reorders the list. |
+| **Hide Pro servers** | Features | Removes servers whose edge manifest entry is `premium=true` (`Country.G`) from the native list. Controlled by the default-on "Hide Pro servers" Morphe switch. Display filter only: it never grants Pro server access. |
 
 ## Premium — client-side unlock included
 
@@ -199,6 +200,53 @@ No unprotected exported component was found.
 - No cleartext traffic config is present and targetSdk 36 defaults to cleartext
   off. The local Xray socks inbound is loopback-only.
 
+## Native server controls (1.4.8)
+
+The home server list is a plain RecyclerView over `Lapp/ninjavpn/android/app/h;`:
+
+- `Lh;->e()V` rebuilds the rendered `h.c` list as
+  `Panel$Type.CARD`, `Country` objects (the best/fastest one followed by
+  `Panel$Type.GAPS`), then `Panel$Type.FOOT`, and finally calls `h.u.c()`.
+- The row layout is `res/layout/element_vpn_land.xml`; the ViewHolder `Ldt0;`
+  binds in `Ldt0;->b(I)V` with `D` = `Country`, `H` = `h`, and the inherited
+  `Lzy0;->a` = row root.
+- `Lml0;->b(ILjava/lang/String;)V` parses the edge manifest into
+  `ArrayList<Country>`; `Country.f` is the ISO code, `Country.G` the
+  premium/Pro flag (the row's crown uses it).
+
+Hooks (all fail-open, reflective):
+
+- `NinjaNativeUi.init(Context)` from `NinjaVPN.onCreate` initialises the
+  preference store and marks the native-controls feature installed.
+- `NinjaNativeUi.onCountryRowBound(holder)` at the end of `dt0.b` adds/reuses
+  two 32dp ImageViews (star = `android.R.drawable.btn_star_big_on/off`, hide =
+  `ic_menu_close_clear_cancel`) to the row's horizontal content line. They carry
+  content descriptions, a native borderless ripple, follow the row text colour,
+  and never duplicate on recycled rows (tagged views are reused). The row's own
+  click-to-connect is unchanged.
+- `NinjaNativeUi.applyList(h)` before `h.u.c()` removes hidden countries and
+  pins favourites in saved order after the leading `CARD`/`DASH` markers while
+  preserving `GAPS`/`FOOT`.
+- `NinjaNativeUi.applyProFilter(h)` before the same notify (a separate patch)
+  removes `Country.G == true` entries when its switch is on.
+- Toggling a row control persists the choice and posts `h.e()` (fallback:
+  adapter `notifyDataSetChanged`) so the list updates immediately.
+
+Morphe settings keys (`NinjaSettings`):
+
+| Key | Type | Default | Stock (pause) | Meaning |
+|---|---|---|---|---|
+| `ninjavpn_native_server_controls` | Boolean | true | false | master switch for the row star/hide controls |
+| `ninjavpn_hide_pro_servers` | Boolean | true | false | hide `Country.G` rows |
+| `ninjavpn_favourite_countries` | String | "" | "" | ordered comma-separated ISO codes |
+| `ninjavpn_hidden_countries` | String | "" | "" | comma-separated ISO codes |
+| `ninjavpn_favourite_country` | String | "" | "" | legacy single favourite, migrated once then cleared |
+
+Favourites and hidden are mutually exclusive per code (hiding removes a favourite
+and vice versa). The Morphe page has multi-choice managers, Clear and a Reset action.
+Because the toggles use stock=false, **pausing Morphe restores the stock server
+list** (all servers shown, no row controls, no pinning).
+
 ## Feature seams and ideas
 
 Already in the app: split tunneling (include/exclude, app list, system apps),
@@ -207,7 +255,7 @@ with a fastest-first pick, notification with a disconnect action, and VpnService
 always-on support (`SUPPORTS_ALWAYS_ON`); the WireGuard backend establishes with
 `setBlocking(true)` (a kill-switch-style blocking tunnel).
 
-Implemented here: **Favourite country** (Morphe settings → pinned first).
+Implemented here: **native server controls** (star = favourite, hide button = remove from list), multiple ordered favourites, hidden servers, and an optional Pro-server filter. The Morphe settings page manages the feature switches, lists and restore/reset.
 
 Ranked candidates not implemented (would need new UI or on-device work):
 
@@ -226,36 +274,35 @@ Ranked candidates not implemented (would need new UI or on-device work):
 
 ## Verification
 
-All commands were run in this worktree (`feat/ninjavpn-1.4.8`), static only
+All commands were run in this worktree (`feat/ninja-native-ui`), static only
 (no adb/phone):
 
 - `./gradlew :patches:compileKotlin :patches:compileTestKotlin --no-daemon` → success.
 - `NINJAVPN_DECODED=<decoded 1.4.8> ./gradlew :patches:test --tests '*Ninja*' --no-daemon`
-  → **14 tests, 0 failures** (the fixture test checks every class/method/register
-  and manifest anchor against the real smali).
-- Full `:patches:test` → **378 tests, 0 failures, 21 skipped** (skips are other
+  → **17 tests, 0 failures** (the fixture suite now also pins `dt0.b(I)V`,
+  `h.e()V`, `zy0.a`, `dt0.D/H` and `Country.G`).
+- Full `:patches:test` → **394 tests, 0 failures, 22 skipped** (skips are other
   apps' fixture-gated tests).
-- `:extensions:extension:test` → **170 tests, 0 failures**, including 4
-  `NinjaFavouritesTest` cases.
+- `:extensions:extension:testDebugUnitTest` → **180 tests, 0 failures**, including
+  14 `NinjaFavouritesTest` cases (parsing, ordered pinning, marker preservation,
+  Pro filtering and composition).
 - `./gradlew :patches:generatePatchesList :patches:buildAndroid --no-daemon` →
   success; `patches-1.3.3.mpp` SHA-256
-  `bcb6dd5e68771a6af25ccf8087243685883d7f556066d8088ae3bb0e5387e5da`.
+  `abda2dd92a7797521c1992f9f429a69e81075fceab91108ef6cad65438f354dd`.
 - `./gradlew :patches:verifyBundle --no-daemon` (separate invocation) →
-  `Verified patches-1.3.3.mpp: 214 patches, payloads, catalogue and SHA-256`.
-- Static apply (`morphe-desktop.jar patch -p … <xapk>`) → **all six patches
+  `Verified patches-1.3.3.mpp: 217 patches, payloads, catalogue and SHA-256`.
+- Static apply (`morphe-desktop.jar patch -p … <xapk>`) → **all eight patches
   applied, 0 failures** (`Debloat manifest`, `Disable prompts`, `Disable
-  trackers`, `Favourite country`, `Morphe settings`, `Remove ads`), output
-  `/tmp/opencode/ninjavpn-148/patched/ninjavpn-1.4.8-patched.xapk` (the CLI
-  merges the XAPK into one universal APK), SHA-256
-  `af93564d8b2673492b149c3fad66e1a9b20878fc536e86341806d9237ccfb2c8`,
-  signed with the local Morphe key (v2; `CN=Morphe`). Patched manifest shows
-  the ad/measurement/DataTransport/WorkManager components disabled, the ad and
-  referrer permissions removed, the Firebase opt-outs added and the Morphe
-  settings activity/provider present; patched smali shows `m11.a()` returning
-  false, `d03.a()`/`d3.b()` forced to `0`, `vj.e` as `return-void`,
-  `Dashboard.onResume`/`y` and `kh0.run` consuming forced booleans,
-  `NinjaFavourites.pin(...)` before the country `addAll`, and
-  `NinjaFavourites.init(...)` first in `NinjaVPN.onCreate`.
+  trackers`, `Hide Pro servers`, `Morphe settings`, `Remove ads`, `Server
+  favourites & hidden`, `Unlock Premium`), output
+  `/tmp/opencode/ninja-native-ui/ninja-native-ui-patched.apk` (the CLI merges
+  the XAPK into one universal APK), SHA-256
+  `45ff83717a9d7c812a09780badc427276a53fc0b41a36c963acbc331f9abe211`,
+  signed with the local Morphe key. Patched smali shows
+  `NinjaNativeUi.onCountryRowBound(...)` at the end of `dt0.b`,
+  `applyList(...)` then `applyProFilter(...)` before `h.u.c()`,
+  `NinjaNativeUi.initPro()` / `init(...)` first in `NinjaVPN.onCreate`, and
+  `NinjaFavourites.pin(...)` still before the manifest country `addAll`.
 
 ## Device verification (1.4.8, Android 15)
 
@@ -271,6 +318,8 @@ All commands were run in this worktree (`feat/ninjavpn-1.4.8`), static only
 - No ads, consent or rating prompts observed; Morphe settings shortcut works;
   favourite country pinned first after relaunch.
 - Play Integrity did not block the VPN connection itself.
+- The native star/hide/Pro-filter controls were added after that device run and are
+  statically verified only (no phone in this worktree).
 
 ## Limitations
 
@@ -283,7 +332,12 @@ All commands were run in this worktree (`feat/ninjavpn-1.4.8`), static only
   affect connection depending on the edge policy.
 - **arm64-only XAPK:** the native libraries are arm64-v8a; an x86_64 emulator
   needs ARM translation.
-- The favourite hook reads `Country.f` by reflection; it is version-pinned to
-  1.4.8 and fails open (stock order) if the field moves.
+- The native row hooks read `Country.f` / `Country.G`, `dt0.D`/`dt0.H` and the inherited
+  `zy0.a` root by reflection; they are version-pinned to 1.4.8 and fail open (stock
+  list/row) if a field moves.
+- The Pro filter is display-only: a Pro server hidden by the switch is still
+  server-gated when shown, and hiding it does not create any entitlement.
+- Native switches are read from shared preferences; the VPN process may keep a
+  cached value until it restarts after a change.
 - Morphe settings live in SharedPreferences; the VPN process may keep a cached
   value until it restarts after a change.

@@ -3,35 +3,46 @@ package app.template.patches.ninjavpn.features
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.patch
 import app.template.patches.ninjavpn.NinjaApplicationCreate
+import app.template.patches.ninjavpn.NinjaCountryRowBind
+import app.template.patches.ninjavpn.NinjaHomeListBuild
 import app.template.patches.ninjavpn.NinjaManifestParser
 import app.template.patches.ninjavpn.callsMethod
 import app.template.patches.ninjavpn.injectBeforeCall
+import app.template.patches.ninjavpn.injectBeforeLastReturn
 import app.template.patches.ninjavpn.requireUniqueMethod
 import app.template.patches.ninjavpn.settings.ninjaMorpheSettingsPatch
 import app.template.patches.shared.Constants.NINJAVPN_COMPATIBILITY
 import app.template.patches.shared.patchLog
 
+private const val NINJA_NATIVE_UI = "Lapp/template/extension/ninjavpn/NinjaNativeUi;"
 private const val NINJA_FAVOURITES = "Lapp/template/extension/ninjavpn/NinjaFavourites;"
 
 /**
- * Pins a user-chosen favourite country to the top of the server list.
+ * Native server favourites and hiding.
  *
  * ## Recon (1.4.8)
- * The edge `manifest` response is parsed by `Lml0;->b(ILjava/lang/String;)V`. It builds
- * `ArrayList<Country>`, sorts it by latency (`Lsg;(2)`), then moves the fastest country
- * to the front and calls `arrayList2.addAll(list)`. `Country.f` is the ISO code shown by
- * the list row (`Ldt0;`). There is no favourite concept in the app.
+ * - `Lml0;->b(ILjava/lang/String;)V` parses the edge `manifest` response into
+ *   `ArrayList<Country>` and publishes it to `Lol0;->a`.
+ * - `Lapp/ninjavpn/android/app/h;->e()V` rebuilds the rendered `h.c` list
+ *   (`Panel$Type.CARD`, `Country`, `Panel$Type.GAPS`, `Panel$Type.FOOT`) and calls
+ *   `h.u.c()` to notify the adapter.
+ * - `Ldt0;->b(I)V` binds a country row; `D` is the `Country`, `H` the `h`, and the
+ *   inherited `zy0.a` is the row root. `Country.f` is the ISO code, `Country.G`
+ *   the premium/Pro flag.
  *
- * The hook moves the matching `Country` to index 0 just before `addAll`, after the
- * fastest-country logic, so the favourite wins. It only reorders the list; it never
- * changes a server's premium flag and never bypasses the premium upsell.
+ * ## Hooks
+ * - `NinjaVPN.onCreate` → `NinjaNativeUi.init(Context)` (settings + status).
+ * - `ml0.b` → `NinjaFavourites.pin(List)` (manifest order).
+ * - `dt0.b` end → `NinjaNativeUi.onCountryRowBound(Object)` (row controls).
+ * - `h.e` before `u.c()` → `NinjaNativeUi.applyList(Object)` (hide + reorder).
  */
 @Suppress("unused")
 val ninjaFavouriteCountryPatch = patch(
-    name = "Favourite country",
-    description = "Adds a \"Favourite country\" choice in Morphe settings and pins that " +
-        "server to the top of the VPN list. Only reorders servers; premium-only servers " +
-        "still show the upgrade sheet.",
+    name = "Server favourites & hidden",
+    description = "Adds star/hide controls to every native server row, pins favourite " +
+        "servers in saved order and removes hidden servers. Managed from Morphe settings " +
+        "(feature switch, favourites, hidden servers, restore). Only reorders/filters the " +
+        "rendered list; premium flags are untouched.",
     default = true,
 ) {
     category("Features")
@@ -44,7 +55,7 @@ val ninjaFavouriteCountryPatch = patch(
             .requireUniqueMethod("NinjaVPN.onCreate")
             .addInstructions(
                 0,
-                "invoke-static {p0}, $NINJA_FAVOURITES->init(Landroid/content/Context;)V",
+                "invoke-static {p0}, $NINJA_NATIVE_UI->init(Landroid/content/Context;)V",
             )
 
         NinjaManifestParser
@@ -55,6 +66,21 @@ val ninjaFavouriteCountryPatch = patch(
                 "invoke-static {v6}, $NINJA_FAVOURITES->pin(Ljava/util/List;)V",
             )
 
-        patchLog("Ninja VPN favourite-country pin installed")
+        NinjaCountryRowBind
+            .requireUniqueMethod("dt0.b country row bind")
+            .injectBeforeLastReturn(
+                "dt0.b row controls",
+                "invoke-static {p0}, $NINJA_NATIVE_UI->onCountryRowBound(Ljava/lang/Object;)V",
+            )
+
+        NinjaHomeListBuild
+            .requireUniqueMethod("h.e home list builder")
+            .injectBeforeCall(
+                "h.e adapter notify",
+                callsMethod("Ldy0;", "c", "V"),
+                "invoke-static {p0}, $NINJA_NATIVE_UI->applyList(Ljava/lang/Object;)V",
+            )
+
+        patchLog("Ninja VPN native server favourites/hide controls installed")
     }
 }

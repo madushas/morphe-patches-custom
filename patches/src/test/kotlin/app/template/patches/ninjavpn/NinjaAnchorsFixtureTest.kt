@@ -134,6 +134,29 @@ class NinjaAnchorsFixtureTest {
             "Country.f (the ISO code read by NinjaFavourites.pin) moved",
             country.contains(".field public final f:Ljava/lang/String;"),
         )
+        assertTrue(
+            "Country.G (the Pro flag read by NinjaFavourites.isProCountry) moved",
+            country.contains(".field public final G:Z"),
+        )
+
+        // Native row controls are injected before the last return-void of dt0.b(I)V.
+        val row = methodBody("Ldt0;", ".method public final b(I)V")
+        val lastInstruction = row.lines()
+            .filter { it.isNotBlank() && !it.trimStart().startsWith(".") }
+            .lastOrNull()?.trim()
+        assertEquals("dt0.b no longer ends in return-void", "return-void", lastInstruction)
+        val holder = requireClass("Ldt0;")
+        assertTrue(holder.contains(".field public D:Lapp/ninjavpn/android/vpn/parcels/Country;"))
+        assertTrue(holder.contains(".field public final synthetic H:Lapp/ninjavpn/android/app/h;"))
+        assertTrue(requireClass("Lzy0;").contains(".field public final a:Landroid/view/View;"))
+
+        // h.e() has exactly one adapter notify; the list hook is injected before it.
+        val homeList = methodBody("Lapp/ninjavpn/android/app/h;", ".method public final e()V")
+        assertEquals(
+            "h.e: expected exactly one Ldy0;->c()V adapter notify",
+            1,
+            homeList.lines().count { it.contains("Ldy0;->c()V") },
+        )
     }
 
     @Test

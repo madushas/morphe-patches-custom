@@ -4088,37 +4088,6 @@
       "options": []
     },
     {
-      "name": "Favourite country",
-      "description": "Adds a \"Favourite country\" choice in Morphe settings and pins that server to the top of the VPN list. Only reorders servers; premium-only servers still show the upgrade sheet.",
-      "default": true,
-      "category": "Features",
-      "compatiblePackages": [
-        {
-          "packageName": "app.ninjavpn.android",
-          "name": "Ninja VPN",
-          "description": null,
-          "apkFileType": "APKS",
-          "appIconColor": "#E11D2E",
-          "signatures": [
-            "55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.4.8",
-              "versionCodes": {
-                "ARM64_V8A": 45
-              },
-              "isExperimental": false,
-              "minSdk": 32,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Feature switch overrides",
       "description": "Lets Morphe settings override Strava's own feature switches. Without this, anything written into Strava's preferences is overwritten by its server sync, so the switch panel and the internal-tools unlock cannot stick.",
       "default": true,
@@ -4999,6 +4968,37 @@
               },
               "isExperimental": false,
               "minSdk": 34,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Pro servers",
+      "description": "Removes servers the edge marks premium/Pro from the native home list. Controlled by the default-on \"Hide Pro servers\" Morphe switch (turn it off to show them again). Display filter only: Pro servers stay server-gated.",
+      "default": true,
+      "category": "Features",
+      "compatiblePackages": [
+        {
+          "packageName": "app.ninjavpn.android",
+          "name": "Ninja VPN",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#E11D2E",
+          "signatures": [
+            "55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.4.8",
+              "versionCodes": {
+                "ARM64_V8A": 45
+              },
+              "isExperimental": false,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -8104,6 +8104,37 @@
               },
               "isExperimental": false,
               "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Server favourites & hidden",
+      "description": "Adds star/hide controls to every native server row, pins favourite servers in saved order and removes hidden servers. Managed from Morphe settings (feature switch, favourites, hidden servers, restore). Only reorders/filters the rendered list; premium flags are untouched.",
+      "default": true,
+      "category": "Features",
+      "compatiblePackages": [
+        {
+          "packageName": "app.ninjavpn.android",
+          "name": "Ninja VPN",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#E11D2E",
+          "signatures": [
+            "55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.4.8",
+              "versionCodes": {
+                "ARM64_V8A": 45
+              },
+              "isExperimental": false,
+              "minSdk": 32,
               "description": null
             }
           ]
