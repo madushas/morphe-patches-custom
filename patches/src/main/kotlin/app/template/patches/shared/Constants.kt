@@ -181,8 +181,13 @@ object Constants {
         // XAPK bundle: base + config.mdpi (no ABI splits — no native libs at all).
         apkFileType = ApkFileType.APKS,
         appIconColor = 0x000000,
+        // One signer, no rotation: the v3.0 app certificate is identical on 0.5.1 and
+        // 0.7.0. 0.7.0 also carries Android 17 v3.2 hybrid classical/PQC signers, but
+        // those are the same two certificates on both APKPure builds, so they identify
+        // the distribution pipeline rather than the app and are deliberately not pinned.
         signatures = setOf("eebb863d29141f9157d3c50b47d05d1eb8a734d0c46781b9e3d015b71b751d1d"),
         targets = listOf(
+            AppTarget(version = "0.7.0", versionCode = 18, minSdk = 32),
             AppTarget(version = "0.5.1", versionCode = 9, minSdk = 32)
         )
     )

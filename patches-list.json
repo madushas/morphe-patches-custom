@@ -241,6 +241,18 @@
           "formFactor": "MOBILE",
           "targets": [
             {
+              "version": "0.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 18,
+                "ARMEABI_V7A": 18,
+                "X86_64": 18,
+                "X86": 18
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
               "version": "0.5.1",
               "versionCodes": {
                 "ARM64_V8A": 9,
@@ -1231,6 +1243,52 @@
               },
               "isExperimental": false,
               "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Debloat",
+      "description": "Drops storage/Bluetooth permissions capped below minSdk 32 and disables the inert Google DataTransport components plus the exported baseline-profile install receiver.",
+      "default": true,
+      "category": "Debloat",
+      "compatiblePackages": [
+        {
+          "packageName": "com.piyush.island",
+          "name": "Shima+ Dynamic Island",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#000000",
+          "signatures": [
+            "eebb863d29141f9157d3c50b47d05d1eb8a734d0c46781b9e3d015b71b751d1d"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "0.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 18,
+                "ARMEABI_V7A": 18,
+                "X86_64": 18,
+                "X86": 18
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": "0.5.1",
+              "versionCodes": {
+                "ARM64_V8A": 9,
+                "ARMEABI_V7A": 9,
+                "X86_64": 9,
+                "X86": 9
+              },
+              "isExperimental": false,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -3233,6 +3291,18 @@
           ],
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "0.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 18,
+                "ARMEABI_V7A": 18,
+                "X86_64": 18,
+                "X86": 18
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
             {
               "version": "0.5.1",
               "versionCodes": {
@@ -5945,6 +6015,18 @@
           "formFactor": "MOBILE",
           "targets": [
             {
+              "version": "0.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 18,
+                "ARMEABI_V7A": 18,
+                "X86_64": 18,
+                "X86": 18
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
               "version": "0.5.1",
               "versionCodes": {
                 "ARM64_V8A": 9,
@@ -7207,6 +7289,18 @@
           ],
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "0.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 18,
+                "ARMEABI_V7A": 18,
+                "X86_64": 18,
+                "X86": 18
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
             {
               "version": "0.5.1",
               "versionCodes": {
@@ -8982,7 +9076,7 @@
     },
     {
       "name": "Unlock Pro",
-      "description": "Forces every \"pro_unlock\" entitlement check to true, unlocking the client-side Pro features without touching the signed purchase store.",
+      "description": "Unlocks Shima+ Pro locally: forces the 0.7.0 Pro state store to the lifetime plan (and the 0.5.1 pro_unlock membership tests to true). The signed purchase store and Google Play billing are left untouched.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -8997,6 +9091,18 @@
           ],
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "0.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 18,
+                "ARMEABI_V7A": 18,
+                "X86_64": 18,
+                "X86": 18
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
             {
               "version": "0.5.1",
               "versionCodes": {
@@ -9016,7 +9122,7 @@
         {
           "key": "shimaUnlockPro",
           "title": "Unlock Pro",
-          "description": "Force all pro_unlock entitlement checks to true.",
+          "description": "Unlock every client-side Pro gate.",
           "required": false,
           "type": "kotlin.Boolean",
           "default": true,
