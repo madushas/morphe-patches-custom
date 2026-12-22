@@ -160,10 +160,17 @@ In the patch worktree (static only; no device was used):
   `5d4fa66a52ad7bac944ab0f2aa5c11ddc987783b86886064b7bd6afcd51fa4eb`;
   `apksigner verify` exits 0 for both.
 
+## Device smoke verification
+
+- Signed 0.7.0 build installed and launched on Android 15: main UI reached with
+  no PairIP/licence dialog, crash, ANR or FATAL log.
+- Shima Pro settings shows "Everything is unlocked. Thank you!" without a
+  purchase; Morphe `M` FAB appears on the Settings screen and opens
+  `HostMorpheSettingsActivity`; the `morphe_settings` launcher shortcut exists.
+
 ## Limitations
 
-- This pass is static verification only. The patched APKs were not installed or
-  launched on a device (another agent may do that later).
+- The 0.5.1 build remains static-only (the 0.7.0 build was device-smoke-tested).
 - The Pro unlock is local. A real monthly subscription's renewal still goes through
   Google Play; the patch simply keeps the local state at "lifetime Pro". There is no
   server entitlement to validate or fake.

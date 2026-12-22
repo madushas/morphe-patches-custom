@@ -48,7 +48,7 @@ public final class NinjaSettingsActivity extends MorpheSettingsActivity {
         toggle(
                 NinjaSettings.HIDE_PRO_SERVERS,
                 "Hide Pro servers",
-                "Remove servers the edge marks premium/Pro from the home list. Turn off "
+                "Remove servers the edge marks paid/Pro from the home list. Turn off "
                         + "to show them again (they still connect only if the edge allows).",
                 installed(NinjaSettings.HIDE_PRO_SERVERS),
                 true);

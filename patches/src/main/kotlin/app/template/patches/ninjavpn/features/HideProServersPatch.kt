@@ -27,7 +27,7 @@ private const val NINJA_NATIVE_UI = "Lapp/template/extension/ninjavpn/NinjaNativ
 @Suppress("unused")
 val ninjaHideProServersPatch = patch(
     name = "Hide Pro servers",
-    description = "Removes servers the edge marks premium/Pro from the native home list. "
+    description = "Removes servers the edge marks paid/Pro from the native home list. "
         + "Controlled by the default-on \"Hide Pro servers\" Morphe switch (turn it off to "
         + "show them again). Display filter only: Pro servers stay server-gated.",
     default = true,

@@ -3,13 +3,13 @@ package app.template.patches.ninjavpn
 import app.template.patches.ninjavpn.premium.NinjaIsPremium
 import app.template.patches.ninjavpn.premium.NinjaPremiumModeGet
 import app.template.patches.ninjavpn.premium.NinjaUpgradeGate
-import app.template.patches.ninjavpn.premium.ninjaUnlockPremiumPatch
+import app.template.patches.ninjavpn.premium.ninjaSubscriptionUiPatch
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NinjaPremiumPatchTest {
     @Test
-    fun `premium fingerprints pin the 1_4_8 re-anchored classes`() {
+    fun `subscription UI fingerprints pin the 1_4_8 re-anchored classes`() {
         assertTrue(
             NinjaIsPremium.toString().contains("definingClass=Le6;") &&
                 NinjaIsPremium.toString().contains("name=g") &&
@@ -30,10 +30,10 @@ class NinjaPremiumPatchTest {
     }
 
     @Test
-    fun `premium patch is named Unlock Premium and enabled by default`() {
+    fun `subscription UI patch is named as cosmetic and enabled by default`() {
         assertTrue(
-            ninjaUnlockPremiumPatch.toString().contains("Unlock Premium") ||
-                ninjaUnlockPremiumPatch.name == "Unlock Premium",
+            ninjaSubscriptionUiPatch.toString().contains("Subscription UI only (cosmetic)") ||
+                ninjaSubscriptionUiPatch.name == "Subscription UI only (cosmetic)",
         )
     }
 }

@@ -48,21 +48,22 @@ internal val NinjaUpgradeGate = Fingerprint(
 )
 
 /**
- * Enables Ninja VPN's client-side premium state, matching the community 1.4.7
- * Unlock Premium patch adapted to the 1.4.8 R8 renames.
+ * Shows Ninja VPN's local subscription/active UI state, adapted from the community
+ * 1.4.7 pattern to the 1.4.8 R8 renames.
  *
- * This only flips client-side state (isPremium, billing mode and the upgrade gate).
- * The purchase token sent to the Ninja edge and the server-flagged premium servers,
- * plus the Play Integrity protect exchange, remain server-side; no server entitlement
- * is forged.
+ * This is cosmetic: it only changes local UI state (isPremium, billing mode and the
+ * upgrade gate). It does not unlock a paid subscription or paid datacenters. The
+ * purchase token sent to the Ninja edge, the server-flagged datacenters and the Play
+ * Integrity protect exchange remain server-side; no entitlement is forged.
  */
 @Suppress("unused")
-val ninjaUnlockPremiumPatch = patch(
-    name = "Unlock Premium",
-    description = "Enables Ninja VPN's client-side premium state: isPremium returns true, " +
-        "Premium\$Mode.get resolves to PREMIUM and the upgrade-sheet gate is suppressed. " +
-        "Client-side only: Play Billing tokens, server-flagged premium servers and the " +
-        "Play Integrity protect exchange remain server-side.",
+val ninjaSubscriptionUiPatch = patch(
+    name = "Subscription UI only (cosmetic)",
+    description = "Shows Ninja VPN's local Subscription/Active UI state only: isPremium " +
+        "returns true, Premium\$Mode.get resolves to PREMIUM and the upgrade-sheet gate " +
+        "is suppressed. This does not unlock a paid subscription: Play Billing tokens, " +
+        "server-gated paid datacenters and the Play Integrity protect exchange stay " +
+        "server-side.",
     default = true,
 ) {
     compatibleWith(NINJAVPN_COMPATIBILITY)

@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.3.3",
+  "version": "1.4.0",
   "patches": [
     {
       "name": "AMOLED dark theme",
@@ -4977,7 +4977,7 @@
     },
     {
       "name": "Hide Pro servers",
-      "description": "Removes servers the edge marks premium/Pro from the native home list. Controlled by the default-on \"Hide Pro servers\" Morphe switch (turn it off to show them again). Display filter only: Pro servers stay server-gated.",
+      "description": "Removes servers the edge marks paid/Pro from the native home list. Controlled by the default-on \"Hide Pro servers\" Morphe switch (turn it off to show them again). Display filter only: Pro servers stay server-gated.",
       "default": true,
       "category": "Features",
       "compatiblePackages": [
@@ -8931,6 +8931,37 @@
       "options": []
     },
     {
+      "name": "Subscription UI only (cosmetic)",
+      "description": "Shows Ninja VPN's local Subscription/Active UI state only: isPremium returns true, Premium$Mode.get resolves to PREMIUM and the upgrade-sheet gate is suppressed. This does not unlock a paid subscription: Play Billing tokens, server-gated paid datacenters and the Play Integrity protect exchange stay server-side.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "app.ninjavpn.android",
+          "name": "Ninja VPN",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#E11D2E",
+          "signatures": [
+            "55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.4.8",
+              "versionCodes": {
+                "ARM64_V8A": 45
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Suppress paywall pop-ups",
       "description": "Stops Grok's app-open paywall popup from opening on top of the chat screen. Chat, sign-in, generation and account features are unaffected. Switchable from Morphe settings at runtime.",
       "default": true,
@@ -9228,37 +9259,6 @@
               },
               "isExperimental": false,
               "minSdk": 22,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Unlock Premium",
-      "description": "Enables Ninja VPN's client-side premium state: isPremium returns true, Premium$Mode.get resolves to PREMIUM and the upgrade-sheet gate is suppressed. Client-side only: Play Billing tokens, server-flagged premium servers and the Play Integrity protect exchange remain server-side.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "app.ninjavpn.android",
-          "name": "Ninja VPN",
-          "description": null,
-          "apkFileType": "APKS",
-          "appIconColor": "#E11D2E",
-          "signatures": [
-            "55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.4.8",
-              "versionCodes": {
-                "ARM64_V8A": 45
-              },
-              "isExperimental": false,
-              "minSdk": 32,
               "description": null
             }
           ]

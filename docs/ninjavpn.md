@@ -55,7 +55,7 @@ All eight are default-on and target **1.4.8 / versionCode 45 / arm64-v8a** only.
 
 | Patch | Category | What it does |
 |---|---|---|
-| **Unlock Premium** | Premium | Forces the client-side premium state: `Le6.g()` (`isPremium`, premium token present) → true, `Premium$Mode.get(Purchase)` → `PREMIUM`, and the `h.f()` upgrade gate → false. Adapted from the community `rushiranpise/morphe-patches` 1.4.7 pattern to the 1.4.8 R8 renames; server-side purchase/Play Integrity checks still apply. |
+| **Subscription UI only (cosmetic)** | Cosmetic | Shows the local Subscription/Active UI state: `Le6.g()` (`isPremium`, purchase token present) → true, `Premium$Mode.get(Purchase)` → `PREMIUM`, and the `h.f()` upgrade gate → false. Adapted from the community `rushiranpise/morphe-patches` 1.4.7 pattern to the 1.4.8 R8 renames. Does not unlock a paid subscription: purchase tokens, paid datacenters and the Play Integrity `protect` exchange stay server-side. |
 | **Remove ads** | Ads | Forces the ad-gate predicate `m11.a()` false and the `Toggle.ADMOB` result in `d3.b()` false, disables the five AdMob manifest components and removes the AD_ID / AdServices permissions and ad meta-data. |
 | **Disable trackers** | Trackers | Forces Firebase measurement off (`d03.a()` passes `false`), no-ops the app's own event upload `vj.e(...)`, disables measurement + DataTransport components, applies the documented Firebase opt-out flags and removes the install-referrer permission. |
 | **Debloat manifest** | Debloat | Disables the unused WorkManager services/receivers, the diagnostics receiver and `androidx.room.MultiInstanceInvalidationService`. |
@@ -64,12 +64,12 @@ All eight are default-on and target **1.4.8 / versionCode 45 / arm64-v8a** only.
 | **Server favourites & hidden** | Features | Adds star/hide buttons to every native server row, pins favourite servers in saved order and removes hidden servers from the rendered list. Managed from Morphe settings (feature switch, favourites, hidden servers, restore). Only filters/reorders the list. |
 | **Hide Pro servers** | Features | Removes servers whose edge manifest entry is `premium=true` (`Country.G`) from the native list. Controlled by the default-on "Hide Pro servers" Morphe switch. Display filter only: it never grants Pro server access. |
 
-## Premium — client-side unlock included
+## Subscription UI (cosmetic only)
 
-**`Unlock Premium` enables the app's client-side premium state, matching the
-community `rushiranpise/morphe-patches` approach for 1.4.7. The Ninja edge still
-receives the purchase token and owns the premium-server flags, so this is a
-client-side state unlock, not a forged server entitlement.**
+**`Subscription UI only (cosmetic)` shows the local Subscription/Active state, matching
+the community `rushiranpise/morphe-patches` approach for 1.4.7. It does not unlock a
+paid subscription: the Ninja edge still receives the purchase token and owns the
+paid-datacenter flags.**
 
 How the community patch works and how 1.4.8 maps:
 
@@ -106,10 +106,10 @@ Evidence (1.4.8):
   server-issued `protect` ticket backed by Play Integrity.
 
 Forcing the client state cannot create a valid purchase token or a server-side
-entitlement; the premium datacenter list and the `protect` exchange remain
+entitlement; the paid datacenter list and the `protect` exchange remain
 authoritative. Removing the ad gate (in **Remove ads**) and the prompts is real
-client-side value, and the **Unlock Premium** patch adds the community-style
-client premium state on top.
+client-side value, while **Subscription UI only (cosmetic)** changes only the local
+subscription display and upgrade-sheet state.
 
 ## Ads
 
@@ -294,7 +294,7 @@ All commands were run in this worktree (`feat/ninja-native-ui`), static only
 - Static apply (`morphe-desktop.jar patch -p … <xapk>`) → **all eight patches
   applied, 0 failures** (`Debloat manifest`, `Disable prompts`, `Disable
   trackers`, `Hide Pro servers`, `Morphe settings`, `Remove ads`, `Server
-  favourites & hidden`, `Unlock Premium`), output
+  favourites & hidden`, `Subscription UI only (cosmetic)`), output
   `/tmp/opencode/ninja-native-ui/ninja-native-ui-patched.apk` (the CLI merges
   the XAPK into one universal APK), SHA-256
   `45ff83717a9d7c812a09780badc427276a53fc0b41a36c963acbc331f9abe211`,
@@ -307,13 +307,14 @@ All commands were run in this worktree (`feat/ninja-native-ui`), static only
 ## Device verification (1.4.8, Android 15)
 
 - Installed signed 1.4.8; cold launch to `Dashboard` ~1.3 s, no crash/ANR.
-- **Premium UI:** Dashboard shows crown + **Premium** and settings shows
-  **Subscription / Active**; the control build without the patch shows no
+- **Subscription UI (cosmetic):** Dashboard shows the crown badge and settings
+  shows **Subscription / Active**; the control build without the patch shows no
   Subscription row and an upgrade chip. Tapping Subscription still opens the
-  Play Store, which reports no subscription — the client state is cosmetic.
+  Play Store, which reports no subscription — the local state is cosmetic and
+  does not unlock paid access.
 - **Server gating:** free servers connect and tunnel (Austria, Belgium).
-  Premium-marked servers still route to a free datacenter (Argentina/Australia
-  requests connected to Singapore), so the edge does not grant premium server
+  Paid/Pro-marked servers still route to a free datacenter (Argentina/Australia
+  requests connected to Singapore), so the edge does not grant paid server
   access from the forced client state.
 - No ads, consent or rating prompts observed; Morphe settings shortcut works;
   favourite country pinned first after relaunch.
@@ -338,17 +339,17 @@ All commands were run in this worktree (`feat/ninja-native-ui`), static only
 - Row connect click still connected a free server (Austria, `185.9.19.86`) and
   disconnected cleanly; no Ninja crash/ANR/FATAL in logcat.
 - Final tested state restored to defaults (Native controls ON, Hide Pro ON, no
-  favourites/hidden servers, VPN disconnected). The premium 1.4.8 NinjaVPN app
+  favourites/hidden servers, VPN disconnected). The patched 1.4.8 NinjaVPN app
   stays installed.
 - The native star/hide/Pro-filter controls were added after that device run and are
   statically verified only (no phone in this worktree).
 
 ## Limitations
 
-- **Premium unlock is client-side only:** `Unlock Premium` forces the client
-  premium state (crown, Subscription/Active, upgrade suppression), but the
-  purchase token, premium-server flags and Play Integrity stay server-side;
-  premium-marked servers are not granted by the edge.
+- **Subscription UI is cosmetic only:** `Subscription UI only (cosmetic)` forces
+  the local subscription state (crown, Subscription/Active, upgrade suppression),
+  but the purchase token, paid-datacenter flags and Play Integrity stay
+  server-side; paid/Pro-marked servers are not granted by the edge.
 - **Play Integrity / re-signing:** the patched APK is signed with a different
   key than the Play install. The `protect` ticket request may fail; this can
   affect connection depending on the edge policy.

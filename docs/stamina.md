@@ -70,7 +70,10 @@ recon report, no honest client-only premium patch is shipped.
 
 ## Verification
 
-Static only (2026-12-21, no phone connected): bundle build, `verifyBundle`, and a
-`morphe patch` apply against the 1.24.2 `.apks` with the default patch set; the
-output manifest, `app.config` and dex were inspected for each change. Device
-confirmation is pending.
+- Static: bundle build, `verifyBundle`, and a `morphe patch` apply against the
+  1.24.2 `.apks` with the default patch set; the output manifest, `app.config`
+  and dex were inspected for each change.
+- Device (Android 15): patched build launches to the welcome screen with no
+  black screen or fatal log; the bottom-right `Morphe settings` FAB opens
+  `HostMorpheSettingsActivity` and persists across back/background/relaunch;
+  the `morphe_settings` launcher shortcut targets the same activity.
