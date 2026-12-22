@@ -10,6 +10,7 @@ import app.template.patches.shared.requireExactlyOneMatch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 /*
@@ -185,6 +186,29 @@ internal fun MutableMethod.injectBeforeCall(
 ) {
     val callIndex = callIndices(what, anchor).single()
     addInstructions(callIndex, smali)
+}
+
+/**
+ * Injects [smali] immediately before the single get/put-field instruction that
+ * references [owner]→[name]. Used when a later instruction overwrites a parameter
+ * register (e.g. `dt0.b(I)V` reuses `p0` for `Ldt0;->t:Lcs0;` at its tail).
+ */
+internal fun MutableMethod.injectBeforeFieldAccess(
+    what: String,
+    owner: String,
+    name: String,
+    smali: String,
+) {
+    val matches = instructions.withIndex().filter { (_, instruction) ->
+        val reference = (instruction as? ReferenceInstruction)?.reference as? FieldReference
+        reference != null && reference.definingClass == owner && reference.name == name
+    }.toList()
+    if (matches.size != 1) {
+        throw PatchException(
+            "$what: expected exactly one field access $owner->$name, found ${matches.size} in $this. Re-audit.",
+        )
+    }
+    addInstructions(matches.single().index, smali)
 }
 
 /** Injects [smali] immediately before the method's last {@code return-void}. */

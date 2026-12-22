@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.3.3** (`main`) · **216 patches** across **27 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.3.3** (`main`) · **217 patches** across **27 apps** · back to [README](README.md)
 
 ---
 
@@ -255,9 +255,10 @@
 | **Debloat manifest** | Disables the unused WorkManager, Room multi-instance and diagnostics components that Ninja VPN ships transitively through AdMob / Play Core. Keeps the VPN, billing and Firebase components the app actually uses. |
 | **Disable prompts** | Skips the first-run consent sheet, the Play install-referrer read and the rating sheet. The referrer/rating values are also no longer attached to the edge manifest request. |
 | **Disable trackers** | Turns off Google Analytics for Firebase measurement and DataTransport, applies the documented Firebase collection opt-outs, removes the install-referrer permission and stops Ninja VPN's own event upload. Core Firebase stays initialized. |
-| **Favourite country** | Adds a "Favourite country" choice in Morphe settings and pins that server to the top of the VPN list. Only reorders servers; premium-only servers still show the upgrade sheet. |
+| **Hide Pro servers** | Removes servers the edge marks premium/Pro from the native home list. Controlled by the default-on "Hide Pro servers" Morphe switch (turn it off to show them again). Display filter only: Pro servers stay server-gated. |
 | **Morphe settings** | Adds a native Morphe settings screen (launcher long-press shortcut) with Ninja VPN runtime controls, recovery, backup/restore and diagnostics. |
 | **Remove ads** | Removes the rewarded ad shown before a free VPN connect: disables the ad gate and preload, turns off AdMob's manifest components and strips the advertising-ID / AdServices permissions. Does not change any premium entitlement. |
+| **Server favourites &amp; hidden** | Adds star/hide controls to every native server row, pins favourite servers in saved order and removes hidden servers. Managed from Morphe settings (feature switch, favourites, hidden servers, restore). Only reorders/filters the rendered list; premium flags are untouched. |
 | **Unlock Premium** | Enables Ninja VPN's client-side premium state: isPremium returns true, Premium$Mode.get resolves to PREMIUM and the upgrade-sheet gate is suppressed. Client-side only: Play Billing tokens, server-flagged premium servers and the Play Integrity protect exchange remain server-side. |
 
 ---

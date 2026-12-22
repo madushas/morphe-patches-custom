@@ -8,7 +8,7 @@ import app.template.patches.ninjavpn.NinjaHomeListBuild
 import app.template.patches.ninjavpn.NinjaManifestParser
 import app.template.patches.ninjavpn.callsMethod
 import app.template.patches.ninjavpn.injectBeforeCall
-import app.template.patches.ninjavpn.injectBeforeLastReturn
+import app.template.patches.ninjavpn.injectBeforeFieldAccess
 import app.template.patches.ninjavpn.requireUniqueMethod
 import app.template.patches.ninjavpn.settings.ninjaMorpheSettingsPatch
 import app.template.patches.shared.Constants.NINJAVPN_COMPATIBILITY
@@ -33,7 +33,7 @@ private const val NINJA_FAVOURITES = "Lapp/template/extension/ninjavpn/NinjaFavo
  * ## Hooks
  * - `NinjaVPN.onCreate` → `NinjaNativeUi.init(Context)` (settings + status).
  * - `ml0.b` → `NinjaFavourites.pin(List)` (manifest order).
- * - `dt0.b` end → `NinjaNativeUi.onCountryRowBound(Object)` (row controls).
+ * - `dt0.b` just before `Ldt0;->t:Lcs0;` overwrites `p0` → `NinjaNativeUi.onCountryRowBound(Object)` (row controls).
  * - `h.e` before `u.c()` → `NinjaNativeUi.applyList(Object)` (hide + reorder).
  */
 @Suppress("unused")
@@ -68,8 +68,10 @@ val ninjaFavouriteCountryPatch = patch(
 
         NinjaCountryRowBind
             .requireUniqueMethod("dt0.b country row bind")
-            .injectBeforeLastReturn(
-                "dt0.b row controls",
+            .injectBeforeFieldAccess(
+                "dt0.b row controls before p0 is reused for Ldt0;->t",
+                "Ldt0;",
+                "t",
                 "invoke-static {p0}, $NINJA_NATIVE_UI->onCountryRowBound(Ljava/lang/Object;)V",
             )
 

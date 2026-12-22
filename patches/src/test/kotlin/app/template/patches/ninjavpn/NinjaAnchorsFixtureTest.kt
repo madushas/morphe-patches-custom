@@ -139,12 +139,18 @@ class NinjaAnchorsFixtureTest {
             country.contains(".field public final G:Z"),
         )
 
-        // Native row controls are injected before the last return-void of dt0.b(I)V.
+        // Native row controls must be injected before p0 is reused for Ldt0;->t:Lcs0;
+        // at the tail of dt0.b(I)V (the bind tail ends in return-void, but p0 is no longer
+        // the holder after that iget-object instruction).
         val row = methodBody("Ldt0;", ".method public final b(I)V")
         val lastInstruction = row.lines()
             .filter { it.isNotBlank() && !it.trimStart().startsWith(".") }
             .lastOrNull()?.trim()
         assertEquals("dt0.b no longer ends in return-void", "return-void", lastInstruction)
+        val clobber = row.lines().indexOfFirst { it.trim() == "iget-object p0, p0, Ldt0;->t:Lcs0;" }
+        assertTrue("dt0.b: expected the p0-reuse iget-object for Ldt0;->t", clobber >= 0)
+        val returnIndex = row.lines().indexOfLast { it.trim() == "return-void" }
+        assertTrue("dt0.b: Ldt0;->t clobber must be before return", clobber < returnIndex)
         val holder = requireClass("Ldt0;")
         assertTrue(holder.contains(".field public D:Lapp/ninjavpn/android/vpn/parcels/Country;"))
         assertTrue(holder.contains(".field public final synthetic H:Lapp/ninjavpn/android/app/h;"))
