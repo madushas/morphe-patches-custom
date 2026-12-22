@@ -299,7 +299,7 @@ All commands were run in this worktree (`feat/ninja-native-ui`), static only
   the XAPK into one universal APK), SHA-256
   `45ff83717a9d7c812a09780badc427276a53fc0b41a36c963acbc331f9abe211`,
   signed with the local Morphe key. Patched smali shows
-  `NinjaNativeUi.onCountryRowBound(...)` at the end of `dt0.b`,
+  `NinjaNativeUi.onCountryRowBound(...)` before the `p0` reuse at the tail of `dt0.b`,
   `applyList(...)` then `applyProFilter(...)` before `h.u.c()`,
   `NinjaNativeUi.initPro()` / `init(...)` first in `NinjaVPN.onCreate`, and
   `NinjaFavourites.pin(...)` still before the manifest country `addAll`.
@@ -318,6 +318,28 @@ All commands were run in this worktree (`feat/ninja-native-ui`), static only
 - No ads, consent or rating prompts observed; Morphe settings shortcut works;
   favourite country pinned first after relaunch.
 - Play Integrity did not block the VPN connection itself.
+
+### Native server UI device verification (final build, Android 15)
+
+- `dt0.b(I)V` row hook is injected immediately **before**
+  `iget-object p0, p0, Ldt0;->t:Lcs0;` (the bind tail reuses `p0` for the
+  `cs0` listener; injecting after it passed the listener instead of the row
+  holder and the star/hide controls never rendered). Verified in the decoded
+  patched DEX: `onCountryRowBound(p0)` at line 895, `iget-object p0` at 899.
+- Every visible country row renders `Favourite XX` and `Hide XX` controls.
+- Starring Austria turned the star on (`selected=true`), pinned Austria first,
+  and stayed pinned across force-stop/relaunch.
+- Hiding Belgium removed its row; `Manage hidden servers` showed
+  `BE - Belgium checked=true` and restoring brought the row back.
+- `Native server controls` OFF removed all row controls (0 controls), ON
+  restored them (19 controls), and the switch persisted across relaunch.
+- `Hide Pro servers` default ON hides Argentina/Australia; OFF shows them;
+  ON hides them again.
+- Row connect click still connected a free server (Austria, `185.9.19.86`) and
+  disconnected cleanly; no Ninja crash/ANR/FATAL in logcat.
+- Final tested state restored to defaults (Native controls ON, Hide Pro ON, no
+  favourites/hidden servers, VPN disconnected). The premium 1.4.8 NinjaVPN app
+  stays installed.
 - The native star/hide/Pro-filter controls were added after that device run and are
   statically verified only (no phone in this worktree).
 
