@@ -23,11 +23,11 @@ and the app notes say so plainly instead of pretending otherwise.
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.3.3](https://github.com/madushas/morphe-patches-custom/releases/tag/v1.3.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**217 patches** across **27 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.3.3](https://github.com/madushas/morphe-patches-custom/releases/tag/v1.3.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**219 patches** across **27 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | [**Apneo**](PATCHES.md#apneo-comvmiapneoandroid) | 3 | `1.5.13827` | [`com.vmi.apneo.android`](https://play.google.com/store/apps/details?id=com.vmi.apneo.android) |
+| 1 | [**Apneo**](PATCHES.md#apneo-comvmiapneoandroid) | 4 | `1.5.13827` | [`com.vmi.apneo.android`](https://play.google.com/store/apps/details?id=com.vmi.apneo.android) |
 | 2 | [**Bing / Copilot**](PATCHES.md#bing--copilot-commicrosoftbing) | 5 | `34.7.441217022` | [`com.microsoft.bing`](https://play.google.com/store/apps/details?id=com.microsoft.bing) |
 | 3 | [**DeepSeek**](PATCHES.md#deepseek-comdeepseekchat) | 8 | `2.10.0`, `2.10.4` | [`com.deepseek.chat`](https://play.google.com/store/apps/details?id=com.deepseek.chat) |
 | 4 | [**Glassdoor**](PATCHES.md#glassdoor-comglassdoorapp) | 6 | `13.16.0`, `13.15.1` | [`com.glassdoor.app`](https://play.google.com/store/apps/details?id=com.glassdoor.app) |
@@ -50,7 +50,7 @@ and the app notes say so plainly instead of pretending otherwise.
 | 21 | [**Shima+ Dynamic Island**](PATCHES.md#shima-dynamic-island-compiyushisland) | 6 | `0.7.0`, `0.5.1` | [`com.piyush.island`](https://play.google.com/store/apps/details?id=com.piyush.island) |
 | 22 | [**Sider**](PATCHES.md#sider-aisiderchatgptandroid) | 8 | `4.1.0` | [`ai.sider.ChatGPT.android`](https://play.google.com/store/apps/details?id=ai.sider.ChatGPT.android) |
 | 23 | [**Skillshare**](PATCHES.md#skillshare-comskillshareskillshare) | 5 | `5.4.81` | [`com.skillshare.Skillshare`](https://play.google.com/store/apps/details?id=com.skillshare.Skillshare) |
-| 24 | [**Stamina**](PATCHES.md#stamina-comshuowangstamina) | 3 | `1.24.2` | [`com.shuowang.stamina`](https://play.google.com/store/apps/details?id=com.shuowang.stamina) |
+| 24 | [**Stamina**](PATCHES.md#stamina-comshuowangstamina) | 4 | `1.24.2` | [`com.shuowang.stamina`](https://play.google.com/store/apps/details?id=com.shuowang.stamina) |
 | 25 | [**Strava**](PATCHES.md#strava-comstrava) | 13 | `486.9`, `486.11`, `490.15`, `494.14` | [`com.strava`](https://play.google.com/store/apps/details?id=com.strava) |
 | 26 | [**VPN by Google**](PATCHES.md#vpn-by-google-comgoogleandroidappsprivacywildlife) | 6 | `2026.12.12.1042813214.0-release` | [`com.google.android.apps.privacy.wildlife`](https://play.google.com/store/apps/details?id=com.google.android.apps.privacy.wildlife) |
 | 27 | [**We Love Deals**](PATCHES.md#we-love-deals-comthinawelovedeals) | 4 | `1.2.0` | [`com.thina.welovedeals`](https://play.google.com/store/apps/details?id=com.thina.welovedeals) |

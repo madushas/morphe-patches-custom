@@ -111,6 +111,13 @@ internal val NinjaHomeListBuild = Fingerprint(
     parameters = emptyList(),
 )
 
+internal val NinjaSettingsSheetCreate = Fingerprint(
+    definingClass = "Lapp/ninjavpn/android/app/popups/sheets/SheetSettings;",
+    name = "D",
+    returnType = "V",
+    parameters = listOf("Landroid/view/View;", "Landroid/os/Bundle;"),
+)
+
 /** Fail-closed fingerprint resolution used by the Ninja patches. */
 internal fun Fingerprint.requireUniqueMethod(what: String): MutableMethod =
     requireExactlyOneMatch(matchAllOrNull(), what).method

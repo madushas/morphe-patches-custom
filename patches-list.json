@@ -5432,6 +5432,40 @@
     },
     {
       "name": "Morphe settings",
+      "description": "Adds the native-themed Morphe settings screen opened from the launcher long-press shortcut and a bottom-right Morphe 'M' FAB, with Telegram updates, pause, backup/restore and diagnostics.",
+      "default": true,
+      "category": "Settings",
+      "compatiblePackages": [
+        {
+          "packageName": "com.vmi.apneo.android",
+          "name": "Apneo",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#228BE6",
+          "signatures": [
+            "e3b4bada92e058364dff926c71ea4222f9c1ec6b27b5dc4cdb648ad0a1fb25d6"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.5.13827",
+              "versionCodes": {
+                "ARM64_V8A": 13827,
+                "ARMEABI_V7A": 13827,
+                "X86_64": 13827,
+                "X86": 13827
+              },
+              "isExperimental": false,
+              "minSdk": 22,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Morphe settings",
       "description": "Adds a Morphe settings menu with recovery, backup/restore and the Telegram updates link, opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen.",
       "default": true,
       "category": "Settings",
@@ -6002,7 +6036,7 @@
     },
     {
       "name": "Morphe settings",
-      "description": "Adds a native Morphe settings screen (launcher long-press shortcut) with Ninja VPN runtime controls, recovery, backup/restore and diagnostics.",
+      "description": "Adds a native Morphe settings screen opened from a \"Morphe settings\" row at the top of the app's own settings sheet and the launcher long-press shortcut, with Ninja VPN runtime controls, recovery, backup/restore and diagnostics.",
       "default": true,
       "category": "Settings",
       "compatiblePackages": [
@@ -6256,6 +6290,40 @@
               },
               "isExperimental": false,
               "minSdk": 21,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Morphe settings",
+      "description": "Adds the native-themed Morphe settings screen opened from the launcher long-press shortcut and a bottom-right Morphe 'M' FAB, with Telegram updates, pause, backup/restore and diagnostics.",
+      "default": true,
+      "category": "Settings",
+      "compatiblePackages": [
+        {
+          "packageName": "com.shuowang.stamina",
+          "name": "Stamina",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#0A0A0A",
+          "signatures": [
+            "59b07a8a60f81864b3992f4d30d5c6aa581f8b8c7e96708cee159802e41d7a31"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.24.2",
+              "versionCodes": {
+                "ARM64_V8A": 41,
+                "ARMEABI_V7A": 41,
+                "X86_64": 41,
+                "X86": 41
+              },
+              "isExperimental": false,
+              "minSdk": 29,
               "description": null
             }
           ]

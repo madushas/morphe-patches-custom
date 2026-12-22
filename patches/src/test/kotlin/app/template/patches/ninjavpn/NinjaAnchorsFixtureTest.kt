@@ -156,6 +156,22 @@ class NinjaAnchorsFixtureTest {
         assertTrue(holder.contains(".field public final synthetic H:Lapp/ninjavpn/android/app/h;"))
         assertTrue(requireClass("Lzy0;").contains(".field public final a:Landroid/view/View;"))
 
+        // SheetSettings.onViewCreated has one SheetMain lookup; the native Morphe row
+        // hook is injected at its tail (p1 is still SheetMain after the cast).
+        val sheet = methodBody(
+            "Lapp/ninjavpn/android/app/popups/sheets/SheetSettings;",
+            ".method public final D(Landroid/view/View;Landroid/os/Bundle;)V",
+        )
+        assertEquals(
+            "SheetSettings.D: expected exactly one SheetList.setMain(SheetMain)",
+            1,
+            sheet.lines().count { it.contains("SheetList;->setMain(Lapp/ninjavpn/android/app/views/SheetMain;)V") },
+        )
+        assertTrue(
+            "SheetSettings.D: p1 is no longer cast to SheetMain at the tail",
+            sheet.contains("check-cast p1, Lapp/ninjavpn/android/app/views/SheetMain;"),
+        )
+
         // h.e() has exactly one adapter notify; the list hook is injected before it.
         val homeList = methodBody("Lapp/ninjavpn/android/app/h;", ".method public final e()V")
         assertEquals(

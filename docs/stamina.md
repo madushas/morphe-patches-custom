@@ -21,6 +21,7 @@ plaintext `assets/app.config` asset read by `expo-constants`.
 | **Bypass PairIP license check** | ✅ | Restores `com.shuowang.stamina.MainApplication` as the Application class and neutralises PairIP's licence/paywall/shutdown paths, so the app runs after Morphe re-signs it. |
 | **Disable trackers** | ✅ | Disables Facebook auto events, manual event logging and advertiser-ID collection, neutralises PostHog session replay, points PostHog at a closed host, removes advertising-ID/AdServices/install-referrer permissions, and freezes Expo OTA updates. |
 | **Debloat unused components** | ✅ | Disables the unused Amazon IAP fallback receiver/activity and drops `SYSTEM_ALERT_WINDOW`. Keeps `DETECT_SCREEN_CAPTURE` (expo-screen-capture requires it at startup). |
+| **Morphe settings** | ✅ | Adds the shared native-themed Morphe settings screen (`HostMorpheSettingsActivity`), launcher long-press `Morphe settings` shortcut and a bottom-right `M` FAB fallback (Stamina's settings UI is React Native JS, so there is no native layout to inject a row into). Includes Telegram updates, pause, backup/restore and diagnostics. |
 
 ## PairIP
 
