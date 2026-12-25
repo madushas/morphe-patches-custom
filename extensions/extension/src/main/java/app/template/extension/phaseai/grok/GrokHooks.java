@@ -139,6 +139,16 @@ public final class GrokHooks {
         }
     }
 
+    /** True when the premium-reminders switch is installed and enabled. */
+    public static boolean isPremiumRemindersHidden() {
+        try {
+            return premiumRemindersHidden();
+        } catch (Throwable failure) {
+            PhaseAiDiagnostics.error(PhaseAiDiagnostics.Counter.SETTINGS);
+            return false;
+        }
+    }
+
     /**
      * Grok's model-selector upsell banner is the be.v1 lambda branch 3. Hiding that
      * branch removes the whole banner card (title, subtitle and Upgrade button) while

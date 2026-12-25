@@ -68,6 +68,20 @@ val grokHidePremiumRemindersPatch = patch(
             ?.also { patchLog("Hide premium reminders: hooked upsell banner lg.u0.a") }
             ?.conditionalReturnVoid("premiumRemindersHidden")
 
+        // The banner card container in db0.b.n wraps the be.v1 branch above in a
+        // clickable surface. Return early from that composable too so no invisible
+        // clickable region is left behind at the top of the model selector.
+        mutableClassDefByOrNull("Ldb0/b;")
+            ?.methods
+            ?.firstOrNull {
+                it.name == "n" && it.returnType == "V" &&
+                    it.parameterTypes.map { p -> p.toString() } == listOf(
+                        "I", "Ljp/p0;", "Lkotlin/jvm/functions/Function2;", "Lzp/p;"
+                    )
+            }
+            ?.also { patchLog("Hide premium reminders: hooked model-selector banner container") }
+            ?.conditionalReturnVoidWhenPremiumRemindersHidden()
+
         // Model-selector "Premium / Access to premium intelligence" upsell banner
         // lives in be.v1 lambda branch 3; hide the whole banner card while keeping
         // the model rows (including locked models) intact.
@@ -156,6 +170,20 @@ val grokHidePremiumRemindersPatch = patch(
             ?.also { patchLog("Hide premium reminders: hooked b90.i1 suggestion chip renderer") }
             ?.conditionalReturnVoidForPremiumSuggestion()
     }
+}
+
+private fun MutableMethod.conditionalReturnVoidWhenPremiumRemindersHidden() {
+    val flag = getFreeRegisterProvider(0, 2).getFreeRegister()
+    addInstructionsWithLabels(
+        0,
+        """
+        invoke-static {}, Lapp/template/extension/phaseai/grok/GrokHooks;->isPremiumRemindersHidden()Z
+        move-result v$flag
+        if-eqz v$flag, :morphe_keep_banner_container
+        return-void
+        """.trimIndent(),
+        ExternalLabel("morphe_keep_banner_container", getInstruction(0)),
+    )
 }
 
 private fun MutableMethod.conditionalReturnUnitForModelSelectorUpsell(unitField: String) {

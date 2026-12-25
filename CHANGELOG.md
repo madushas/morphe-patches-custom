@@ -2,6 +2,12 @@
 
 All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Runna and other supported apps). The Manager reads this file to show per-app update hints and the in-app changelog.
 
+## [1.4.3](https://github.com/madushas/morphe-patches-custom/compare/v1.4.2...v1.4.3) (2026-12-25)
+
+### 🐛 Bug Fixes
+
+* **Grok:** Hide the whole model-selector Premium upsell banner card so no invisible clickable area remains at the top of the selector; the model rows and locked models are unchanged.
+
 ## [1.4.2](https://github.com/madushas/morphe-patches-custom/compare/v1.4.1...v1.4.2) (2026-12-25)
 
 ### ✨ New Features
