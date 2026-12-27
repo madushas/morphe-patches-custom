@@ -223,7 +223,7 @@ arm64 split is not required for MMKV). On an x86_64 emulator (even one that repo
   `Morphe settings` row; adaptive icon foreground points at `@drawable/img_big_logo`.
 * Local Android 16/API 36 x86_64 emulator (native bridge enabled):
   installed the signed patched base + re-signed arm64 split, cold launch reached
-  `pdb.app/.login.LoginActivity` with no FATAL/ANR; `PdbExtras` applied preferences;
+  `pdb.app/.login.LoginActivity` with no FATAL/ANR; `PdbStartup` applied preferences;
   `cmd shortcut get-shortcuts --user 0 pdb.app` publishes `morphe_settings`;
   long-press Pdb icon exposes `Morphe settings`, which opens
   `PdbSettingsActivity` and renders the settings rows with no crash. Not verified:
