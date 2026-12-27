@@ -12,10 +12,11 @@ All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Run
 * **Sider:** Keep the Morphe settings FAB only on the Profile/settings tab and remove it as soon as the user returns to the main Home tab.
 * **MyDialog:** Limit the in-app Morphe settings FAB to the settings page's own markers so it no longer appears on main/menu screens that show a generic "Settings" label.
 * **Ninja VPN:** Stop installing the floating FAB controller on the Dashboard main screen; the native "Morphe settings" row in the app's own settings sheet and the launcher shortcut remain the entry points.
+* **Pixel Studio:** Query MicroG's `auth.accounts` provider before `AccountManager` so the GoogleAuth (AANG) account list is visible on Android 16, and document the 2.3 sunset limit: the app intentionally shows the Open Gemini maintenance page instead of the removed image feed, and the feed RPC rejects non-attested devices; no attestation, entitlement or server-spoofing workaround is added.
 
 ### 🚀 Updated App Support
 
-* **Pixel Studio:** Re-verify 2.3.001.1014772875.01 (versionCode 192741) APKM compatibility with the existing default patches and signer.
+* **Pixel Studio:** Re-verify 2.3.001.1014772875.01 (versionCode 192741) APKM compatibility with the existing default patches and signer; the empty home is the 2.3 sunset Open Gemini page plus the server's device-authorization gate, while launch and screenshot editing remain usable on non-Pixel devices.
 * **Kimi:** Support 3.2.6 (versionCode 398) alongside 3.2.5 and 3.2.3 with dual-release event, promotion, model, AB, debug-panel, settings-entry and Google Sign-In anchors.
 * **Sider:** Support 4.2.1 (versionCode 172) alongside 4.1.0 with dual-release telemetry, AppsFlyer, upgrade-prompt, Profile-tab and Google Sign-In anchors.
 * **Glassdoor:** Support 13.18.1 (versionCode 125682) alongside 13.16.0 and 13.15.1 with the existing PairIP and tracker anchors re-verified.

@@ -97,7 +97,8 @@ Targets updated/verified from the new drop without dropping previous builds:
 * **Pixel Studio:** the supplied 2.3.001.1014772875.01-release (192741) APKM is the same
   target version/signature already declared; Disable trackers, Enable on non-Pixel devices,
   Google Sign-In support, Morphe settings and both Phenotype patches apply statically with
-  no re-anchor needed. The empty-content device investigation is deferred.
+  no re-anchor needed. The empty home is the 2.3 sunset build's intentional Open Gemini
+  page plus the server's device-attestation gate; see the 2026-12-27 investigation below.
 * **Kimi:** adds 3.2.6 (398); dual-release anchors cover the moved event sink
   (`Loq/w0;.o`), event forwarder (`Lkv/b;.h`), promotion coroutine (`Llx/c;.a` with
   `Lu00/c;->b:Lmg/b;`), model/AB/debug/ASR gates (`Ljq/t6;.n`, `Ll00/c;.e`, `Lwv/m2;.a`),
@@ -127,8 +128,12 @@ service, so the stock calls fail with `API_DISABLED` and the app shows its gener
 patch now reroutes `Ljyh.b(Ljxo;)`, `Ljyh.d(Ljxv;)` and `Ljyh.a(Ljxm;)` into
 `PixelStudioHooks`, which:
 
-* build the `jxp` account list from `AccountManager.getAccountsByType("com.google")` as `jxu`
-  entries and complete the app's `kti` Task;
+* build the `jxp` account list as `jxu` entries and complete the app's `kti` Task. The list
+  comes from MicroG's exported account provider
+  (`content://<gms-package>.auth.accounts`, method `get_accounts`, key `accounts`) first,
+  because on Android 16 that provider is what grants the calling app account visibility;
+  it falls back to `AccountManager.getAccountsByType(...)` when the provider is absent or
+  empty;
 * return capability value `1` (enabled) for the adult/age-qualified capability gate instead of
   the unavailable service error; and
 * return an unrestricted, non-hidden `jxi(jxk(false, false), null)` restriction result so
@@ -140,6 +145,71 @@ device: Pixel Studio proceeds from "Choose an account" → "Continue as Madusha"
 screen with no error or crash; the remaining `GoogleApiManager` `API_DISABLED` warning is the
 non-user-facing MDI profile sync fallback, which already falls back to its backup
 implementation.
+
+
+## Pixel Studio 2.3 empty home and sunset investigation (2026-12-27)
+
+The reported "no content / empty" home on Pixel Studio 2.3.001.1014772875.01 (192741) is not a
+broken Pixel hardware spoof. The supplied build is Google's **sunset release**, and the old
+content feed is also behind a server-side device-authorization check that MicroG cannot pass.
+
+Static evidence from the 2.3.001 APK (`jadx`/`apktool`):
+
+* `hvq` initializes the compile-time feature flags `hvv.d` (`merlin.home.maintenance.enabled`)
+  and `hvv.e` (`merlin.home.projectonly.enabled`) to `true`, and `hvv.f`
+  (`merlin.home.v2.enabled`) to `false`.
+* `jpz` branches on `hvq.i(hvv.d)` and, when true, calls `ixs.ak` — the maintenance page.
+  That page's `jql.b` -> `jjc` case 14 renders `maintenance_illustration` and
+  `R.string.try_gemini_message` ("To create images and animations, try Nano Banana in the
+  Gemini app") with no category or image grid. `jey` stores the same flag for the home state.
+* The local Projects/screenshot-editing surface and `R.string.project_empty_text_maintenance`
+  ("No projects") remain, matching Google's published notice that v2.2 removed generation and
+  v2.3 redirects users to Gemini. No Phenotype override or device-feature spoof was added to
+  force the maintenance flag off: that would only expose an empty/blocked feed, not restore
+  content.
+* The stock 2.3.001 APK crashes with `android.util.SuperNotCalledException` on an unsupported
+  device: `MainActivity.onCreate` checks `hfp.c()` before calling `super.onCreate()` and
+  finishes itself when false. `Enable on non-Pixel devices` returns true from `hfp.c()`, which
+  prevents that stock crash; the crash is not in the extension or Morphe settings activity.
+* A valid OAuth token with the app's requested
+  `https://www.googleapis.com/auth/pixelmerlin` scope (issued by MicroG, same scope advertised
+  by `oauth2.googleapis.com/tokeninfo`) was sent to
+  `pixelmerlin-pa.googleapis.com/google.internal.android.pixel.merlin.v1.MerlinService/ListFeedItemCategories`
+  and `ListFeedItems`. Both returned HTTP/2 200 with `grpc-status: 7` and
+  `grpc-message: Device authorization failed.` and an empty body, with no attestation,
+  empty attestation, or a fake attestation payload. Missing auth returns
+  `UNAUTHENTICATED` instead, so the token and scope are accepted and the server is rejecting
+  the device/Play Integrity side. No honest client patch can produce real Pixel hardware
+  attestation.
+
+Account-hook fix from the same investigation: on Android 16, MicroG's `AccountManager`
+returned zero accounts to the re-signed app until its exported
+`org.microg.gms.auth.AccountContentProvider` was called; calling
+`ContentResolver.call("content://app.morphe.android.gms.auth.accounts", "get_accounts",
+"app.morphe", null)` returned the signed-in `Account` and made it visible. `PixelStudioHooks`
+now asks that provider first and falls back to `AccountManager`, so the AANG account screen
+gets the account list and the token step can proceed instead of showing "Something went
+wrong". The hook still resolves the app's short default-package classes (`jxu`, `jxp`, `kti`,
+`jxi`, `jxk`, `jxj`); all still exist in 2.3.001, and account-list failures are logged and
+fall back to an empty list.
+
+Device evidence on the Android 16 x86_64 emulator with the same default patch set (installed
+under a diagnostic suffix package because the stock Google-signed package cannot be replaced
+in place without uninstalling it): the stock build crashes with `SuperNotCalledException`
+before drawing; the patched diagnostic build passes `PhaseAiMicrogPermissions` (GET_ACCOUNTS +
+`app.morphe.gms.EXTENDED_ACCESS`), logs `MorphePixelStudio: GoogleAuth accounts type=app.morphe
+count=1`, issues the `pixelmerlin` token, and opens `MainActivity` showing the Pixel Studio
+toolbar plus the Open Gemini maintenance page ("To create images and animations, try Nano
+Banana in the Gemini app" / "Open Gemini"). There is no `SuperNotCalledException` and no
+sign-in error screen; the screenshot-editing/projects entry remains, while the image feed is
+intentionally absent.
+
+Limit: the 2.3.001 target intentionally shows the Open Gemini page and cannot display the
+removed in-app image feed; the feed RPC is separately device-authorization gated. Older
+pre-2.3 versions are not in `PIXEL_STUDIO_COMPATIBILITY`, and the 2.3 APK cannot be installed
+over an existing Google-signed build (`INSTALL_FAILED_UPDATE_INCOMPATIBLE` with the Morphe
+test key), so stable-package device verification requires a fresh install on another
+profile/device or the user's explicit permission to replace the stock install.
 
 ## Verification notes
 

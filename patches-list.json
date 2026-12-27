@@ -4180,7 +4180,7 @@
     },
     {
       "name": "Enable on non-Pixel devices",
-      "description": "Marks the PIXEL_2024_EXPERIENCE manifest requirement optional and makes the single hfp.c() launch evaluator true on non-Pixel devices. The separate Pixel 2026 / midyear launcher-icon logic and all Phenotype flags are preserved. AiCore and model delivery still depend on device and server support.",
+      "description": "Marks the PIXEL_2024_EXPERIENCE manifest requirement optional and makes the single hfp.c() launch evaluator true on non-Pixel devices. The separate Pixel 2026 / midyear launcher-icon logic and all Phenotype flags are preserved. Pixel Studio 2.3 is Google's sunset build: the app intentionally replaces its image feed with the Open Gemini page, and the feed RPC rejects non-attested devices, so this enables launch and screenshot editing without restoring removed content or server access.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -5262,7 +5262,7 @@
     },
     {
       "name": "Google Sign-In support",
-      "description": "Enables native GmsCore account compatibility, original-certificate metadata, package visibility and account permissions for Pixel Studio after re-signing, and accepts the installed MicroG services in the bundled Google Play services availability/signature checks. Google and Pixel Studio server-side account and device checks still apply.",
+      "description": "Enables native GmsCore account compatibility, original-certificate metadata, package visibility and account permissions for Pixel Studio after re-signing, and accepts the installed MicroG services in the bundled Google Play services availability/signature checks. The GoogleAuth (AANG) fallback reads MicroG's account provider so the re-signed app can see the signed-in account. Google and Pixel Studio server-side account, device and feed checks still apply.",
       "default": true,
       "category": null,
       "compatiblePackages": [
