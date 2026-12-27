@@ -112,6 +112,25 @@ Targets updated/verified from the new drop without dropping previous builds:
 * **Glassdoor 13.18.1 (125682), Jooble 1.51.0 (295879), Skillshare 5.5.0 (7711):** newer
   genuine builds with unchanged signers; existing anchors apply statically (Skillshare's
   removed Sentry anchor is now optional).
+* **Pdb 2.145.0 (2800, APKS, minSdk 29):** deliberate from-scratch rebuild of the
+  Pdb support, replacing the legacy multi-version anchors, FAB/bubble and Extras
+  activity. Fresh audit confirmed license-check-only PairIP (no DEX VM/native
+  library), a local install-source/signature gate in an obfuscated
+  `LocalSecurityManager` class (server `/api/v2/integrity` Play Integrity stays),
+  ad SDK providers including Unity Ads startup, Firebase/AppMetrica third-party
+  telemetry, and Pdb's own `/metrics/ab` + `/metrics/user_events/batch/v2`
+  analytics. The new patch set targets 2.145.0 only: standalone split-less base,
+  PairIP bypass, first-party/third-party tracker cleanup, local integrity-gate fix,
+  adaptive app icon, honest client-only Mock Pro, native `Morphe settings` row +
+  launcher shortcut (no main-screen FAB), switchable visitor-limit and profile-ID
+  decoration, local Soul history, and hidden app preference controls. Static
+  `--validate` run applied 12/12 default patches with 0 failures; on an Android 16
+  x86_64 emulator with arm64 native bridge (patched base + re-signed arm64 split)
+  Pdb launched to `LoginActivity` with no FATAL, published the `morphe_settings`
+  shortcut, and opened `PdbSettingsActivity` from the shortcut. Email verification
+  remains the working patched sign-in; Google OAuth still fails Google's
+  package/SHA-1 check, and server-gated premium/Soul filters/coins/Play Integrity
+  remain server-authoritative.
 * **DeepSeek 2.11.1 (314):** both APKMirror APKM and APKPure XAPK match the official
   `com.deepseek.chat` package, label, dual signer set and already-declared target; both
   apply statically. **MiniMax Code 4.26.1 (42601)** is the existing `com.minimax.ai` target

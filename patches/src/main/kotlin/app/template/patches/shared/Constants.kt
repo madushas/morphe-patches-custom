@@ -11,20 +11,14 @@ object Constants {
     val PDB_COMPATIBILITY = Compatibility(
         name = "Pdb",
         packageName = "pdb.app",
-        apkFileType = ApkFileType.APK,
+        apkFileType = ApkFileType.APKS,
         appIconColor = 0x6C5CE7,
-        // Signer of the analyzed 2.144.0 base APK (CN=pdb, OU=16songs).
+        // Signer of the analyzed 2.145.0 base APK (CN=pdb, OU=16songs).
         signatures = setOf("1343aefb759cd892c9c84523d34544cae6881e6c01d2f7b162837b43c73723df"),
         targets = listOf(
-            AppTarget(version = "2.135.1", versionCode = 2709),
-            // 2.143.0 (versionCode 2785) — re-anchored: the app-scoped base
-            // activity moved Lez0; → Ljd1;, and the profile ⋮ menu row model,
-            // menu host, click dispatcher and chat icon id were all re-resolved
-            // (see patches/pdb/soul/ProfileChatAnchors.kt and PdbReanchorTest).
-            AppTarget(version = "2.143.0", versionCode = 2785),
-            // 2.144.0 (versionCode 2793), minSdk 29; new signer
-            // (CN=pdb, OU=16songs).
-            AppTarget(version = "2.144.0", versionCode = 2793, minSdk = 29)
+            // 2.145.0 (versionCode 2800), minSdk 29, APKS: base + config.arm64_v8a
+            // + density/locale splits. From-scratch anchor set in patches/pdb/.
+            AppTarget(version = "2.145.0", versionCode = 2800, minSdk = 29)
         )
     )
 
