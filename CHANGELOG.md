@@ -4,6 +4,15 @@ All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Run
 
 ## [Unreleased]
 
+### 🐛 Bug Fixes
+
+* **Shared:** Hide the Morphe settings "M" FAB on host main/home screens. Native in-app settings rows and the launcher long-press "Morphe settings" shortcut stay available, while the FAB is limited to native settings activities or explicit route-gated settings surfaces and removed immediately when leaving.
+* **Apneo:** Replace the persistent main-screen FAB fallback with the launcher long-press "Morphe settings" shortcut (the Capacitor WebView host has no native settings surface to attach it to).
+* **Stamina:** Replace the persistent main-screen FAB fallback with the launcher long-press "Morphe settings" shortcut (the React Native host has no native settings surface to attach it to).
+* **Sider:** Keep the Morphe settings FAB only on the Profile/settings tab and remove it as soon as the user returns to the main Home tab.
+* **MyDialog:** Limit the in-app Morphe settings FAB to the settings page's own markers so it no longer appears on main/menu screens that show a generic "Settings" label.
+* **Ninja VPN:** Stop installing the floating FAB controller on the Dashboard main screen; the native "Morphe settings" row in the app's own settings sheet and the launcher shortcut remain the entry points.
+
 ### 🚀 Updated App Support
 
 * **Pixel Studio:** Re-verify 2.3.001.1014772875.01 (versionCode 192741) APKM compatibility with the existing default patches and signer.

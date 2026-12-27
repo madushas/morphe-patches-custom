@@ -12,7 +12,7 @@
 |---|---|
 | **Disable trackers** | Disables Adjust attribution/analytics (Cordova plugin calls, referrer receiver and lifecycle provider), Google Analytics for Firebase collection (plugin methods, measurement components and documented opt-out flags), and Facebook auto app events/advertiser-ID collection while keeping Facebook login working. Removes AD_ID, install-referrer and AdServices advertising permissions. |
 | **Google Sign-In support** | Enables native MicroG/GmsCore Google Sign-In compatibility for Apneo after re-signing: original-certificate identity metadata, package visibility, account permissions and bundled Play Services availability checks. Requires an installed MicroG/gmsCore fork with a signed-in Google account; Google and Apneo server-side account checks still apply. |
-| **Morphe settings** | Adds the native-themed Morphe settings screen opened from the launcher long-press shortcut and a bottom-right Morphe 'M' FAB, with Telegram updates, pause, backup/restore and diagnostics. |
+| **Morphe settings** | Adds the native-themed Morphe settings screen opened from the launcher long-press shortcut, with Telegram updates, pause, backup/restore and diagnostics. |
 | **Unlock Apneo Pro (client-side)** | Forces the bundled Apneo web UI's profile subscription state to Subscribed and unlock state to Unlocked so locally gated Pro screens open. Experimental and client-side only: the Apneo account and receipt remain unsubscribed on the server, and server-checked actions may still be limited. |
 
 ---
@@ -24,7 +24,7 @@
 | Patch | Details |
 |---|---|
 | **Disable trackers** | Stops Microsoft Aria records and Adjust initialization, events, third-party sharing and ad-revenue uploads. Disables the Adjust install-referrer receiver, strips advertising permissions and applies Firebase analytics/Crashlytics opt-outs. Firebase core, notifications and account features are preserved. |
-| **Morphe settings** | Adds a Morphe settings menu with recovery, backup/restore and the Telegram updates link, opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen. |
+| **Morphe settings** | Adds a Morphe settings menu with recovery, backup/restore and the Telegram updates link, opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens. |
 | **Remove ads** | Suppresses Bing's native answer-card ad composables (AdsCardView, AdsCardContent, CompactAdsCardView, LegacyAdsCardView, HorizontalAdListView, MultimediaAdView and AdsSummaryView) before Compose starts, and strips advertising-ID / ad-services permissions. Server responses are left intact; native ad cards are not rendered (WebView/miniapp ads are outside this patch). |
 | **Show hidden debug tools** | Adds an optional 'Copilot Debug' launcher entry for Bing's built-in debug activity: feature switches, experiment and flight management, endpoint overrides, telemetry tools, mock location, build information and testing utilities. Off by default. |
 | **Show paid-tier features (UI only)** | Changes the local account tier used by Bing's user-settings mapper and client feature gates. Choose Copilot Pro, Microsoft 365 Personal or Microsoft 365 Premium. This does not create a subscription and does not bypass server-side entitlements, generation limits or quotas. Off by default.<br><sub>Options: Displayed account tier</sub> |
@@ -58,7 +58,7 @@
 | **Disable AppsFlyer** | No-ops AppsFlyer's start() and logEvent() entry points, so no install attribution or analytics events are sent. |
 | **Disable tracker components** | Disables the AppsFlyer install-referrer receiver/provider and any Google measurement component, turns Crashlytics and Firebase/Google-Analytics collection off, and removes the install-referrer permission. FCM push is kept. |
 | **Fix launcher theme (PairIP VM)** | Points the launcher activity at the AppCompat @style/AppTheme instead of the splash theme, whose runtime theme-swap lives in the removed PairIP VM. |
-| **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen. |
+| **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens. |
 | **Remove ads** | Removes the advertising-ID, ad-services and install-referrer permissions (and disables any ad-SDK init provider). Glassdoor ships no third-party ad SDK. |
 
 ---
@@ -88,7 +88,7 @@
 | Patch | Details |
 |---|---|
 | **Bypass PairIP license check** | Disables Grok Build's PairIP / Play licence verification, including repeated and custom-trial paths. This is only a re-signing compatibility patch: Play Integrity, hardware attestation and server-side account/quota decisions are not bypassed. |
-| **Morphe settings** | Adds a Morphe settings menu with recovery, backup/restore and the Telegram updates link, opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen. |
+| **Morphe settings** | Adds a Morphe settings menu with recovery, backup/restore and the Telegram updates link, opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens. |
 
 ---
 
@@ -102,7 +102,7 @@
 | **Disable SSL pinning** | Unpins the react-native-ssl-public-key-pinning OkHttp client so HTTPS traffic can be intercepted, drops the app's own certificate pin-set and trusts user-installed CAs (targetSdk 36). Normal TLS validation stays intact. |
 | **Disable security checks** | Stops Hutch from refusing to run on rooted, adb-enabled, developer-options or emulator devices. The device-integrity probes (jail-monkey + react-native-device-info) all answer "clean". |
 | **Disable trackers** | Disables Google Analytics for Firebase collection (the app's only third-party analytics) and removes the advertising-ID permissions. Push notifications keep working. |
-| **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen. |
+| **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens. |
 | **Remove ads** | Blocks Hutch's server-driven ads (the home banner carousel and the popup banner) by breaking their API routes in the Hermes bundle, so ad data is never fetched and the ad components render nothing. Hutch bundles no ad SDK; this covers the app's own ad delivery. |
 
 ---
@@ -115,7 +115,7 @@
 |---|---|
 | **Disable AppsFlyer** | No-ops AppsFlyer's start() and logEvent() entry points, so no install attribution or analytics events are sent. |
 | **Disable trackers** | Disables AppsFlyer/Facebook/Google measurement components, switches Facebook app events and Firebase/Crashlytics/Google-Analytics collection off, and removes the install-referrer permission. Push notifications are kept. |
-| **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen. |
+| **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens. |
 | **Remove ads** | Stops Google Mobile Ads from initialising (removes the AdMob app id) and strips the advertising-ID, ad-services and install-referrer permissions. Ad slots in the Flutter UI cannot be removed, but they no longer fill. |
 
 ---
@@ -164,7 +164,7 @@
 | **Bypass PairIP license check** | Disables Material Capsule's PairIP / Play licence verification so the app runs after Morphe re-signs it. Restores the real Application class (com.pryshedko.mtisland.App). |
 | **Disable trackers** | Disables Google Analytics for Firebase measurement and switches off Firebase Analytics / Advertising-ID data collection via the official opt-out flags. |
 | **Mock Pro (client-side)** | Forces the client-side Pro entitlement (custom colors, card/anim controls, full-size player, app search, widgets, gestures). Material Capsule's premium is a local flag derived from a Play purchase query and stored AES-encrypted on-device — it is NOT server-re-validated, so the whole set opens. No purchase is fabricated; real purchases and restore still work. |
-| **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen. |
+| **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens. |
 | **Remove ads** | Material Capsule ships no ad SDK or ad placement; this additionally disables any ad-SDK auto-init provider and removes the advertising-ID / ad-services permissions so no advertising ID is exposed. |
 
 ---
@@ -182,7 +182,7 @@
 | **Fix Microsoft account sign-in** | Restores the original Microsoft signing-certificate SHA-1 in Copilot's MSAL/OneAuth redirect URI so Microsoft account login no longer fails with invalid_request after Morphe re-signing. Account, MFA and M365 licensing checks stay native/server-side. |
 | **Google Sign-In support** | Enables native GmsCore account compatibility for Microsoft Copilot after re-signing (original-certificate identity metadata, package visibility, account permissions and Google package/action rewrites) and routes its Google ID-token Credential Manager requests through the installed MicroG account picker. Requires an installed MicroG/gmsCore fork with a signed-in Google account; Microsoft and Google server-side account checks still apply. |
 | **Hide upgrade nudges** | Suppresses client-side Copilot AI upsell nudges and the premium feature upsell bottom sheet. Does not unlock Copilot Pro/Cowork Premium or remove server-driven trial/upgrade banners. Off by default. |
-| **Morphe settings** | Adds a Morphe settings menu with recovery, backup/restore and the Telegram updates link, opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen. |
+| **Morphe settings** | Adds a Morphe settings menu with recovery, backup/restore and the Telegram updates link, opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens. |
 | **Show hidden developer settings** | Adds an optional 'Copilot dev settings' launcher entry for Copilot's built-in Fluid Developer Settings and Discover Diagnostics UI (client request overrides such as endpoint, force-generate and tier hints). It does not bypass Microsoft account or M365 entitlements. Off by default. |
 | **Skip Copilot onboarding** | Suppresses Copilot's first-run welcome/FRE decision pipeline. Privacy, sign-in, consent and legal screens are untouched; verify after app updates. Off by default. |
 | **Strip ad identifiers** | Removes Microsoft Copilot's advertising-ID and install-referrer permissions from the manifest. Static manifest change: does not disable the app's telemetry SDKs or advertising services. |
@@ -242,7 +242,7 @@
 | **Disable trackers** | Disables Adobe (Omniture) analytics by stopping the Adobe Experience Platform extension registration, so no tracking payload is built or sent. |
 | **Enable app-wide dark theme** | Extends Nike Run Club's dark theme to the View-based screens (top bar, toolbars, settings shell) by pointing the light theme alias at Nike's own shipped dark theme. Pairs with 'Enable dark mode', which covers the Compose surface. |
 | **Enable dark mode** | Turns on Nike Run Club's built-in dark theme by forcing the DefaultDesignManager colour-mode gate, so the Compose UI renders dark. |
-| **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen. |
+| **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens. |
 | **Nike obfuscator access-gate bypass** | Nike Run Club's libnike-obfuscator.so refuses to decrypt its client configuration when the APK is not signed with Nike's key, which breaks the OIDC login (accounts.nike.com answers HTTP 500). This patch forces the library's access gate to allow the transform in every ABI, so the OIDC client id decrypts correctly on re-signed builds. |
 | **Remove ads** | Nike Run Club ships no ad SDK or placement; this disables any ad-SDK auto-init provider and removes the advertising-ID / ad-services / referrer permissions so no advertising ID is exposed. |
 
@@ -312,7 +312,7 @@
 | **Bypass PairIP license check** | Disables Pluralsight's PairIP / Play licence verification (including its custom-trial re-check) so the app runs after Morphe re-signs it. Launch gate only — subscriptions and course access are validated by Pluralsight's servers. |
 | **Disable tracker components** | Disables Heap's two auto-init ContentProviders (behavioural session recording) and sets the Firebase analytics collection opt-outs. FCM push and remote config are kept. |
 | **Disable trackers** | No-ops Pluralsight's own Firebase Analytics event sink (pa1.a), so no usage event and no analytics user-id is sent. SDK components are disabled by 'Disable tracker components'. Mux video analytics is deliberately left alone (see the docs): it is reachable only through suspend wrappers. |
-| **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen. |
+| **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens. |
 
 ---
 
@@ -357,7 +357,7 @@
 | **Bypass PairIP** | Disables Shima+'s PairIP licence/trial verification, restores the real Application class and removes the licence activity. |
 | **Debloat** | Drops storage/Bluetooth permissions capped below minSdk 32 and disables the inert Google DataTransport components plus the exported baseline-profile install receiver. |
 | **Disable trackers** | Adds the official analytics/Crashlytics collection opt-out flags, disables any Google measurement component and removes the install-referrer permission. Shima+ itself ships no telemetry SDK. |
-| **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen. |
+| **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens. |
 | **Remove ads** | Shima+ ships no ad SDK or ad placement; this additionally disables any ad-SDK auto-init provider and removes the advertising-ID / ad-services / install-referrer permissions so no advertising ID is exposed. |
 | **Unlock Pro** | Unlocks Shima+ Pro locally: forces the 0.7.0 Pro state store to the lifetime plan (and the 0.5.1 pro_unlock membership tests to true). The signed purchase store and Google Play billing are left untouched.<br><sub>Options: Unlock Pro</sub> |
 
@@ -388,7 +388,7 @@
 |---|---|
 | **Disable Blueshift engagement SDK** | No-ops Blueshift's SDK initialisation, identification and event endpoints, so no campaign, push or in-app-message engagement data is sent. Off by default: Blueshift also drives rich push and the in-app inbox, so enabling this can stop in-app messages and inbox content from appearing. |
 | **Disable trackers** | No-ops the crash-reporting (Sentry on builds that ship it), attribution (Singular), the app-owned analytics event sink and the Crashlytics user-identity custom keys, so no crash report, install-attribution or usage event is sent and no username or membership flag is attached to crash reports. Firebase push and install-ID are left intact. |
-| **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen. |
+| **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens. |
 | **Remove ads** | Skillshare ships no ad SDK or ad placement; this additionally disables any ad-SDK auto-init provider and removes the advertising-ID / ad-services permissions so no advertising ID is exposed. |
 | **Unlock premium (client-side)** | Forces the app's client-side entitlement flags (isMember → true, isLocked → false) so premium badges, paywall CTAs and locked-lesson chrome are gone and every lesson row is playable/downloadable in the UI. Honestly: the video stream itself is served by Skillshare's backend, so premium lessons may still fail to play — that is a server-side check. |
 
@@ -403,7 +403,7 @@
 | **Bypass PairIP license check** | Disables Stamina's PairIP / Play licence verification so the app runs after Morphe re-signs it. Restores the real Application class (com.shuowang.stamina.MainApplication). |
 | **Debloat unused components** | Disables the unused Amazon IAP fallback receiver/activity bundled by RevenueCat and drops the unused SYSTEM_ALERT_WINDOW permission. Keeps DETECT_SCREEN_CAPTURE because expo-screen-capture requires it at startup. |
 | **Disable trackers** | Disables Facebook auto app events, manual event logging and advertiser-ID collection, neutralises PostHog session replay and points PostHog at a closed host, removes advertising-ID/AdServices/install-referrer permissions, and freezes Expo OTA updates so a later EAS update cannot replace the patched bundle or config. |
-| **Morphe settings** | Adds the native-themed Morphe settings screen opened from the launcher long-press shortcut and a bottom-right Morphe 'M' FAB, with Telegram updates, pause, backup/restore and diagnostics. |
+| **Morphe settings** | Adds the native-themed Morphe settings screen opened from the launcher long-press shortcut, with Telegram updates, pause, backup/restore and diagnostics. |
 
 ---
 
@@ -451,7 +451,7 @@
 | Patch | Details |
 |---|---|
 | **Bypass PairIP license check** | Disables We Love Deals' PairIP / Play licence verification (including its custom-trial re-check) so the app runs after Morphe re-signs it. Launch gate only — the Flutter deals logic and any server-side checks are untouched. |
-| **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen. |
+| **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens. |
 | **Remove ads** | We Love Deals ships no ad SDK, no ad placement and no advertising permission. This only disables any ad-SDK auto-init provider for future builds and removes the vestigial Play-licence permission. |
 | **Unlock premium** | Forces User.has_active_subscription to true in the Dart AOT snapshot (both JSON parse sites), the flag every premium gate branches on, and NOPs the redeem paywall's own branch (tbnz on the gate bool at 0x58eea0) so the redeem flow always runs. Vendor-issued redemption codes and anything the backend re-validates stay server-gated. |
 

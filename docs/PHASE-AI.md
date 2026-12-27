@@ -31,10 +31,14 @@ rebuild/reinstall from the current bundle.
 
 Every app has a Morphe settings activity registered in its manifest and a launcher long-press
 shortcut (`morphe_settings`) published via the shared `MorpheShortcut`. Hosts with a native
-settings seam (DeepSeek, Kimi) or a host-specific FAB hook (MiniMax) show an in-app entry/FAB;
-Compose/RN hosts without one (Grok, Liner, Sider, Pixel Studio) get the shared
-`MorpheMenuController` FAB installed by `PhaseAiInitProvider` (Sider limits it to the Compose
-profile/settings screen). Every settings screen renders the shared About section with the
+settings seam (DeepSeek, Kimi) or a host-specific settings-screen hook (MiniMax) show an in-app
+entry/FAB only on their settings surface. Sider route-gates the shared FAB to its
+Profile/settings tab and removes it when returning to Home; VPN by Google shows it on its
+native settings screen. Compose/RN/Flutter/WebView hosts without a detectable settings surface
+(for example Grok, Liner, Pixel Studio, Apneo and Stamina) rely on the launcher long-press
+shortcut instead of a main-screen FAB. `MorpheMenuController` never attaches a FAB on a host
+main/home/root screen, leaves no hidden placeholder view in the tree, and does no periodic
+view-tree scanning. Every settings screen renders the shared About section with the
 Telegram updates & discussions link. Bing uses the generic shared Morphe
 menu/Telegram screen, while Microsoft Copilot has its own `CopilotSettingsActivity` status/
 settings screen in the same host-style layout.

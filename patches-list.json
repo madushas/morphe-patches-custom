@@ -5969,7 +5969,7 @@
     },
     {
       "name": "Morphe settings",
-      "description": "Adds the native-themed Morphe settings screen opened from the launcher long-press shortcut and a bottom-right Morphe 'M' FAB, with Telegram updates, pause, backup/restore and diagnostics.",
+      "description": "Adds the native-themed Morphe settings screen opened from the launcher long-press shortcut, with Telegram updates, pause, backup/restore and diagnostics.",
       "default": true,
       "category": "Settings",
       "compatiblePackages": [
@@ -6003,7 +6003,7 @@
     },
     {
       "name": "Morphe settings",
-      "description": "Adds a Morphe settings menu with recovery, backup/restore and the Telegram updates link, opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen.",
+      "description": "Adds a Morphe settings menu with recovery, backup/restore and the Telegram updates link, opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens.",
       "default": true,
       "category": "Settings",
       "compatiblePackages": [
@@ -6043,7 +6043,7 @@
     },
     {
       "name": "Morphe settings",
-      "description": "Adds a Morphe settings menu with recovery, backup/restore and the Telegram updates link, opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen.",
+      "description": "Adds a Morphe settings menu with recovery, backup/restore and the Telegram updates link, opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens.",
       "default": true,
       "category": "Settings",
       "compatiblePackages": [
@@ -6124,7 +6124,7 @@
     },
     {
       "name": "Morphe settings",
-      "description": "Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen.",
+      "description": "Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens.",
       "default": true,
       "category": "Settings",
       "compatiblePackages": [
@@ -6231,7 +6231,7 @@
     },
     {
       "name": "Morphe settings",
-      "description": "Adds a Morphe settings menu with recovery, backup/restore and the Telegram updates link, opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen.",
+      "description": "Adds a Morphe settings menu with recovery, backup/restore and the Telegram updates link, opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens.",
       "default": true,
       "category": "Settings",
       "compatiblePackages": [
@@ -6262,7 +6262,7 @@
     },
     {
       "name": "Morphe settings",
-      "description": "Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen.",
+      "description": "Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens.",
       "default": true,
       "category": "Settings",
       "compatiblePackages": [
@@ -6320,7 +6320,7 @@
     },
     {
       "name": "Morphe settings",
-      "description": "Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen.",
+      "description": "Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens.",
       "default": true,
       "category": "Settings",
       "compatiblePackages": [
@@ -6460,7 +6460,7 @@
     },
     {
       "name": "Morphe settings",
-      "description": "Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen.",
+      "description": "Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens.",
       "default": true,
       "category": "Settings",
       "compatiblePackages": [
@@ -6619,7 +6619,7 @@
     },
     {
       "name": "Morphe settings",
-      "description": "Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen.",
+      "description": "Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens.",
       "default": true,
       "category": "Settings",
       "compatiblePackages": [
@@ -6726,7 +6726,7 @@
     },
     {
       "name": "Morphe settings",
-      "description": "Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen.",
+      "description": "Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens.",
       "default": true,
       "category": "Settings",
       "compatiblePackages": [
@@ -6816,7 +6816,7 @@
     },
     {
       "name": "Morphe settings",
-      "description": "Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen.",
+      "description": "Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens.",
       "default": true,
       "category": "Settings",
       "compatiblePackages": [
@@ -6902,7 +6902,7 @@
     },
     {
       "name": "Morphe settings",
-      "description": "Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen.",
+      "description": "Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens.",
       "default": true,
       "category": "Settings",
       "compatiblePackages": [
@@ -6948,7 +6948,7 @@
     },
     {
       "name": "Morphe settings",
-      "description": "Adds the native-themed Morphe settings screen opened from the launcher long-press shortcut and a bottom-right Morphe 'M' FAB, with Telegram updates, pause, backup/restore and diagnostics.",
+      "description": "Adds the native-themed Morphe settings screen opened from the launcher long-press shortcut, with Telegram updates, pause, backup/restore and diagnostics.",
       "default": true,
       "category": "Settings",
       "compatiblePackages": [
@@ -7013,7 +7013,7 @@
     },
     {
       "name": "Morphe settings",
-      "description": "Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen.",
+      "description": "Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut, plus a bottom-right Morphe 'M' FAB on native settings screens.",
       "default": true,
       "category": "Settings",
       "compatiblePackages": [

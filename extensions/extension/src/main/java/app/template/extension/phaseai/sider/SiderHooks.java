@@ -35,10 +35,20 @@ public final class SiderHooks {
     public static void onTab(Object tab) {
         try {
             String name = tab == null ? null : tab.getClass().getName();
-            settingsRouteVisible = "a8d".equals(name) || "h5d".equals(name);
+            settingsRouteVisible = isSettingsRouteName(name);
         } catch (Throwable ignored) {
             settingsRouteVisible = false;
         }
+        try {
+            app.template.extension.shared.settings.MorpheMenuController
+                    .setSettingsRouteVisible(settingsRouteVisible);
+        } catch (Throwable ignored) {
+            // Fail open: the launcher shortcut remains available.
+        }
+    }
+
+    static boolean isSettingsRouteName(String name) {
+        return "a8d".equals(name) || "h5d".equals(name);
     }
 
     public static boolean settingsRouteVisible() {
@@ -47,6 +57,11 @@ public final class SiderHooks {
 
     /** Entry point for Sider's patched MainActivity: publishes the long-press shortcut. */
     public static void publishLauncherShortcut(Context context) {
+        try {
+            app.template.extension.shared.settings.MorpheMenuController.resetSettingsRoute();
+        } catch (Throwable ignored) {
+            // Fail open.
+        }
         app.template.extension.phaseai.PhaseAiSettingsEntry.publishLauncherShortcut(
                 context, SiderSettingsActivity.class);
     }
