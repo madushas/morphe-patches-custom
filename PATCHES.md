@@ -50,7 +50,7 @@
 
 ## Glassdoor (com.glassdoor.app)
 
-**Supported versions:** `13.16.0` `13.15.1`
+**Supported versions:** `13.18.1` `13.16.0` `13.15.1`
 
 | Patch | Details |
 |---|---|
@@ -109,7 +109,7 @@
 
 ## Jooble (jooble.org)
 
-**Supported versions:** `1.49.0` `1.47.0`
+**Supported versions:** `1.51.0` `1.49.0` `1.47.0`
 
 | Patch | Details |
 |---|---|
@@ -122,7 +122,7 @@
 
 ## Kimi (com.moonshot.kimichat)
 
-**Supported versions:** `3.2.3` `3.2.5`
+**Supported versions:** `3.2.3` `3.2.5` `3.2.6`
 
 | Patch | Details |
 |---|---|
@@ -134,7 +134,7 @@
 | **Morphe settings entry** | Adds a Morphe settings entry on top of Kimi's own settings screen (Kimi's UI is Compose with her own navigator, so no native settings seam exists to inject into). The entry appears only on the settings screen and opens the Morphe settings screen; the launcher long-press shortcut stays available. |
 | **Show gated models (UI only)** | Wraps only Kimi's model availability predicate so locally present gated model options can appear when the Morphe settings toggle is on, while leaving the stock body untouched when off (including the free-tier checks). UI experiment only: membership, K2 access, Deep Research, storage, balances and generation quotas remain server-enforced; gated requests may still be rejected. |
 | **Strip ad identifiers** | Removes the AD_ID, AdServices and install-referrer permissions plus their attribution receivers, so install attribution and advertising-id reads have no manifest surface. Analytics suppression is separate (Disable trackers). |
-| **Suppress premium promotions** | Clears promotion_cache and returns Unit from the promotional-assets coroutine (jx/c.a) before the PromotionalAssetService/ListPromotionalAssets request. Stops remotely supplied promotional cards and banners without changing chat, history or account settings. |
+| **Suppress premium promotions** | Clears promotion_cache and returns Unit from the promotional-assets coroutine before the PromotionalAssetService/ListPromotionalAssets request. Stops remotely supplied promotional cards and banners without changing chat, history or account settings. |
 | **Unlock AB features (UI only)** | Reports Kimi's has_claw_group, plugin-list and audio_transcription_exp AB variables as enabled, so the Claw group entry, the plugin list and the Android recording-transcription entry become reachable when they are hidden. Also offers the ASR vendor switch (Aliyun instead of Tencent, restart to apply). UI access only: Kimi's server authorises what those entries actually do, and the features may still be rejected. Switchable from Morphe settings at runtime. |
 
 ---
@@ -365,7 +365,7 @@
 
 ## Sider (ai.sider.ChatGPT.android)
 
-**Supported versions:** `4.1.0`
+**Supported versions:** `4.2.1` `4.1.0`
 
 | Patch | Details |
 |---|---|
@@ -382,12 +382,12 @@
 
 ## Skillshare (com.skillshare.Skillshare)
 
-**Supported versions:** `5.4.81`
+**Supported versions:** `5.5.0` `5.4.81`
 
 | Patch | Details |
 |---|---|
 | **Disable Blueshift engagement SDK** | No-ops Blueshift's SDK initialisation, identification and event endpoints, so no campaign, push or in-app-message engagement data is sent. Off by default: Blueshift also drives rich push and the in-app inbox, so enabling this can stop in-app messages and inbox content from appearing. |
-| **Disable trackers** | No-ops the crash-reporting (Sentry), attribution (Singular), the app-owned analytics event sink and the Crashlytics user-identity custom keys, so no crash report, install-attribution or usage event is sent and no username or membership flag is attached to crash reports. Firebase push and install-ID are left intact. |
+| **Disable trackers** | No-ops the crash-reporting (Sentry on builds that ship it), attribution (Singular), the app-owned analytics event sink and the Crashlytics user-identity custom keys, so no crash report, install-attribution or usage event is sent and no username or membership flag is attached to crash reports. Firebase push and install-ID are left intact. |
 | **Morphe settings** | Adds a native-themed Morphe settings menu opened from the launcher icon long-press shortcut and a bottom-right Morphe 'M' FAB on the app's settings screen. |
 | **Remove ads** | Skillshare ships no ad SDK or ad placement; this additionally disables any ad-SDK auto-init provider and removes the advertising-ID / ad-services permissions so no advertising ID is exposed. |
 | **Unlock premium (client-side)** | Forces the app's client-side entitlement flags (isMember → true, isLocked → false) so premium badges, paywall CTAs and locked-lesson chrome are gone and every lesson row is playable/downloadable in the UI. Honestly: the video stream itself is served by Skillshare's backend, so premium lessons may still fail to play — that is a server-side check. |

@@ -11,31 +11,32 @@ import org.junit.Test
 
 class KimiTargetsTest {
     @Test
-    fun `compatibility targets both signers of the analyzed build`() {
+    fun `compatibility targets both signers of the analyzed builds`() {
         assertEquals("com.moonshot.kimichat", KIMI_COMPATIBILITY.packageName)
         assertEquals(ApkFileType.APKM, KIMI_COMPATIBILITY.apkFileType)
-        val target = KIMI_COMPATIBILITY.targets.first { it.version == "3.2.5" }
-        assertEquals(2, KIMI_COMPATIBILITY.targets.size)
-        assertEquals("3.2.5", target.version)
+        val targets = KIMI_COMPATIBILITY.targets.associateBy { it.version }
+        assertEquals(setOf("3.2.3", "3.2.5", "3.2.6"), targets.keys)
+        val target = targets.getValue("3.2.6")
         assertEquals(26, target.minSdk)
         assertEquals(
-            397,
+            398,
             target.versionCodes.orEmpty()[SupportedAbi.ARM64_V8A],
         )
+        assertEquals(397, targets.getValue("3.2.5").versionCodes.orEmpty()[SupportedAbi.ARM64_V8A])
         assertEquals(2, KIMI_COMPATIBILITY.signatures.orEmpty().size)
     }
 
     @Test
     fun `license and central telemetry anchors are exact`() {
         assertTrue(KIMI_PAIRIP_EXTRA_NO_OPS.any { it.second == "handleTrialEnd" })
-        assertFingerprint(kimiEventSink, "Luf/i;", "T", "V")
-        assertFingerprint(
-            kimiAppLogEventForwarder,
-            "Ljv/b;",
-            "h",
-            "V",
-            listOf("Ljava/lang/String;", "Lp00/i;"),
-        )
+        assertTrue(matchesKimiEventSink("Loq/w0;", "o", "V", emptyList()))
+        assertTrue(matchesKimiEventSink("Luf/i;", "T", "V", emptyList()))
+        assertTrue(matchesKimiAppLogEventForwarder(
+            "Lkv/b;", "h", "V", listOf("Ljava/lang/String;", "Lt00/h;"),
+        ))
+        assertTrue(matchesKimiAppLogEventForwarder(
+            "Ljv/b;", "h", "V", listOf("Ljava/lang/String;", "Lp00/i;"),
+        ))
         assertFingerprint(
             byteDanceAppLogEvent,
             "Lcom/bytedance/bdtracker/d;",
@@ -62,20 +63,18 @@ class KimiTargetsTest {
 
     @Test
     fun `promotional and model anchors have the verified types`() {
-        assertFingerprint(
-            promotionalAssets,
-            "Ljx/c;",
-            "a",
-            "Ljava/lang/Object;",
-            listOf("Z", "Ldb0/c;"),
-        )
-        assertFingerprint(
-            kimiModelAvailabilityGate,
-            "Ll0/g;",
-            "l",
-            "Z",
-            listOf("Lws/t2;", "Lxt/h2;"),
-        )
+        assertTrue(matchesPromotionalAssets(
+            "Llx/c;", "a", "Ljava/lang/Object;", listOf("Z", "Lrb0/c;"),
+        ))
+        assertTrue(matchesPromotionalAssets(
+            "Ljx/c;", "a", "Ljava/lang/Object;", listOf("Z", "Ldb0/c;"),
+        ))
+        assertTrue(matchesKimiModelAvailabilityGate(
+            "Ljq/t6;", "n", "Z", listOf("Lws/t2;", "Lxt/i2;"),
+        ))
+        assertTrue(matchesKimiModelAvailabilityGate(
+            "Ll0/g;", "l", "Z", listOf("Lws/t2;", "Lxt/h2;"),
+        ))
     }
 
     @Test
@@ -83,6 +82,8 @@ class KimiTargetsTest {
         val source = sourceFile(
             "patches/src/main/kotlin/app/template/patches/kimi/SuppressPremiumPromotionsPatch.kt",
         ).readText()
+        assertTrue(source.contains("Lu00/c;->b:Lmg/b;"))
+        assertTrue(source.contains("Lmg/b;->y(Ljava/lang/String;Ljava/lang/String;)Z"))
         assertTrue(source.contains("Lq00/b;->b:Lm00/a;"))
         assertTrue(source.contains("Lm00/a;->t(Ljava/lang/String;Ljava/lang/String;)Z"))
         assertFalse(source.contains("Lr00/b;->b:Lwf/g;"))
@@ -107,8 +108,10 @@ class KimiTargetsTest {
         assertFingerprint(kimiAbPluginEnabledGate, "Lcom/moonshot/kimichat/abconfig/a;", "c", "Z")
         assertFingerprint(kimiAudioTranscriptionGate, "Lcom/moonshot/kimichat/abconfig/a;", "b", "Z")
         assertFingerprint(kimiAbClawGroupGate, "Lcom/moonshot/kimichat/abconfig/a;", "d", "Z")
-        assertFingerprint(kimiInternalFlavor, "Lh00/d;", "e", "Z")
-        assertFingerprint(kimiAsrDebugPanel, "Lvv/v1;", "a", "Z")
+        assertTrue(matchesKimiInternalFlavor("Ll00/c;", "e", "Z", emptyList()))
+        assertTrue(matchesKimiInternalFlavor("Lh00/d;", "e", "Z", emptyList()))
+        assertTrue(matchesKimiAsrDebugPanel("Lwv/m2;", "a", "Z", emptyList()))
+        assertTrue(matchesKimiAsrDebugPanel("Lvv/v1;", "a", "Z", emptyList()))
     }
 
     @Test
@@ -119,29 +122,36 @@ class KimiTargetsTest {
         // operations the remove signal.
         val fpSource = sourceFile("patches/src/main/kotlin/app/template/patches/kimi/Fingerprints.kt").readText()
         assertTrue(fpSource.contains("Lp50/u1;") && fpSource.contains("Lp50/t1;"))
+        assertTrue(fpSource.contains("Lt50/b;") && fpSource.contains("Lka/c0;"))
         assertTrue(fpSource.contains("Lka/o;") && fpSource.contains("Lkao;"))
         assertTrue(fpSource.contains("Lka/b0;") && fpSource.contains("Lka/l;"))
         assertFingerprint(kimiMainActivityOnCreate, "Lcom/moonshot/kimichat/MainActivity;", "onCreate", "V")
     }
 
     @Test
-    fun `google sign-in anchors target the h6 and i6 credential types`() {
-        assertFingerprint(
-            kimiFrameworkCredentialGet,
-            "Lh6/n;",
-            "onGetCredential",
-            "V",
+    fun `google sign-in anchors target the h6 credential types across releases`() {
+        assertTrue(matchesKimiFrameworkCredentialGet(
+            "Lh6/m;", "onGetCredential", "V",
+            listOf("Landroid/content/Context;", "Lh6/p;", "Landroid/os/CancellationSignal;",
+                "Ljava/util/concurrent/Executor;", "Lh6/i;"),
+        ))
+        assertTrue(matchesKimiFrameworkCredentialGet(
+            "Lh6/n;", "onGetCredential", "V",
             listOf("Landroid/content/Context;", "Lh6/q;", "Landroid/os/CancellationSignal;",
                 "Ljava/util/concurrent/Executor;", "Lh6/j;"),
-        )
-        assertFingerprint(
-            kimiPlayServicesCredentialGet,
+        ))
+        assertTrue(matchesKimiPlayServicesCredentialGet(
             "Landroidx/credentials/playservices/CredentialProviderPlayServicesImpl;",
-            "onGetCredential",
-            "V",
+            "onGetCredential", "V",
+            listOf("Landroid/content/Context;", "Lh6/p;", "Landroid/os/CancellationSignal;",
+                "Ljava/util/concurrent/Executor;", "Lh6/i;"),
+        ))
+        assertTrue(matchesKimiPlayServicesCredentialGet(
+            "Landroidx/credentials/playservices/CredentialProviderPlayServicesImpl;",
+            "onGetCredential", "V",
             listOf("Landroid/content/Context;", "Lh6/q;", "Landroid/os/CancellationSignal;",
                 "Ljava/util/concurrent/Executor;", "Lh6/j;"),
-        )
+        ))
     }
 
     private fun sourceFile(relative: String): java.io.File {

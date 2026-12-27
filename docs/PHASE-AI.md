@@ -86,6 +86,33 @@ Targets added without dropping previous builds: Bing / Copilot 34.7.441218006, K
 Anchors were re-resolved against the new dex; all eight fixtures apply statically with the
 full default patch set.
 
+## v1.5.0 APK refresh (2026-12-27)
+
+Targets updated/verified from the new drop without dropping previous builds:
+
+* **Pixel Studio:** the supplied 2.3.001.1014772875.01-release (192741) APKM is the same
+  target version/signature already declared; Disable trackers, Enable on non-Pixel devices,
+  Google Sign-In support, Morphe settings and both Phenotype patches apply statically with
+  no re-anchor needed. The empty-content device investigation is deferred.
+* **Kimi:** adds 3.2.6 (398); dual-release anchors cover the moved event sink
+  (`Loq/w0;.o`), event forwarder (`Lkv/b;.h`), promotion coroutine (`Llx/c;.a` with
+  `Lu00/c;->b:Lmg/b;`), model/AB/debug/ASR gates (`Ljq/t6;.n`, `Ll00/c;.e`, `Lwv/m2;.a`),
+  hub-row constructor (`Lt50/b`), and Credential Manager types (`h6/m`, `h6/i`, `h6/p`).
+* **Sider:** adds 4.2.1 (172, minSdk 26); dual-release anchors cover the moved Firebase
+  Scion runner (`Lsfh;.a`), AppsFlyer start/listener, Credential Manager providers
+  (`Ld25;` + named play-services), tab route (`Lq1b;.t(Lfn7;)` with `a8d`), and upgrade
+  nav/intent seams (`Lky9;` + `Lrrh;.U`); extension reflection resolves both releases.
+* **Glassdoor 13.18.1 (125682), Jooble 1.51.0 (295879), Skillshare 5.5.0 (7711):** newer
+  genuine builds with unchanged signers; existing anchors apply statically (Skillshare's
+  removed Sentry anchor is now optional).
+* **DeepSeek 2.11.1 (314):** both APKMirror APKM and APKPure XAPK match the official
+  `com.deepseek.chat` package, label, dual signer set and already-declared target; both
+  apply statically. **MiniMax Code 4.26.1 (42601)** is the existing `com.minimax.ai` target
+  with the same signer. **Bing 34.7.441218006** and **Shima 0.7.0 (18)** match existing
+  targets. The APKPure `com.microsoft.copilot` 30.0.441021001 XAPK is the separate legacy
+  package `Copilot (Legacy)` (same Microsoft Bing signer), not the supported
+  `com.microsoft.office.officehubrow` host, and is not added.
+
 ## Pixel Studio GoogleAuth AANG fallback (2026-12-21)
 
 Pixel Studio's TikTok/OneGoogle account layer does not use GoogleSignInAccount directly: after

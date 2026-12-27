@@ -1,8 +1,8 @@
 # Glassdoor patches
 
-**App:** Glassdoor — Jobs & Careers (`com.glassdoor.app`) · **version 13.16.0** ·
-versionCode `125340` · minSdk 32 / targetSdk 36 · XAPK bundle
-(base + `config.arm64_v8a` + `config.en` + `config.mdpi` splits).
+**App:** Glassdoor — Jobs & Careers (`com.glassdoor.app`) · **targets 13.18.1** (versionCode
+`125682`, minSdk 32 / targetSdk 36) alongside 13.16.0 (125340) and 13.15.1 (125125) · XAPK
+bundle (base + `config.arm64_v8a` + `config.en` + `config.mdpi` splits).
 
 **Signer (SHA-256):** `417fbc259ee23a858641efaed3229cdca31cd9b514086c91fbe041b5c15fa952`.
 
@@ -83,6 +83,15 @@ narrow, documented boundary rather than a fingerprint failure.
 - **Device (RootEmu):** installs, launches, `topResumedActivity` =
   `com.glassdoor.app/.presentation.ui.MainActivity`, process alive, **0 `Fatal signal`,
   0 `FATAL EXCEPTION`**; the empty content is the documented VM-only residual above.
+
+## 13.18.1 target re-verification (2026-12-27)
+
+`GLASSDOOR_COMPATIBILITY` adds 13.18.1 (versionCode 125682, minSdk 32) with the unchanged
+Glassdoor signer (`417fbc25…5fa952`). Static apply of the 13.18.1 XAPK with the default patch
+set succeeds: PairIP bypass (`callerMethods=20 cleared=20`), Disable AppsFlyer, Disable tracker
+components, Morphe settings and Remove ads all apply with `failedPatches: []`. The stale
+`restorePairIpHolders` holder is already optional and logs a skip. No device verification is
+claimed for 13.18.1.
 
 ## Independent 13.16.0 audit (2026-12-08)
 

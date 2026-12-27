@@ -2,6 +2,17 @@
 
 All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Runna and other supported apps). The Manager reads this file to show per-app update hints and the in-app changelog.
 
+## [Unreleased]
+
+### 🚀 Updated App Support
+
+* **Pixel Studio:** Re-verify 2.3.001.1014772875.01 (versionCode 192741) APKM compatibility with the existing default patches and signer.
+* **Kimi:** Support 3.2.6 (versionCode 398) alongside 3.2.5 and 3.2.3 with dual-release event, promotion, model, AB, debug-panel, settings-entry and Google Sign-In anchors.
+* **Sider:** Support 4.2.1 (versionCode 172) alongside 4.1.0 with dual-release telemetry, AppsFlyer, upgrade-prompt, Profile-tab and Google Sign-In anchors.
+* **Glassdoor:** Support 13.18.1 (versionCode 125682) alongside 13.16.0 and 13.15.1 with the existing PairIP and tracker anchors re-verified.
+* **Jooble:** Support 1.51.0 (versionCode 295879) alongside 1.49.0 and 1.47.0 with the existing ad and tracker anchors re-verified.
+* **Skillshare:** Support 5.5.0 (versionCode 7711) alongside 5.4.81 with the existing entitlement and tracker anchors and optional Sentry handling.
+
 ## [1.4.3](https://github.com/madushas/morphe-patches-custom/compare/v1.4.2...v1.4.3) (2026-12-25)
 
 ### 🐛 Bug Fixes

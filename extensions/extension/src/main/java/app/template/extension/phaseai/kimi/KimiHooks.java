@@ -307,8 +307,9 @@ public final class KimiHooks {
     }
 
     /**
-     * Builds Kimi's androidx response: h6.o is the CustomCredential (data + type) and
-     * h6.r wraps it for the h6.j.onResult callback. The credential type must equal
+     * Builds Kimi's androidx response: on 3.2.6 h6.n is the CustomCredential (data + type)
+     * and h6.q wraps it for the h6.i callback; on 3.2.3/3.2.5 those were h6.o and h6.r
+     * with the h6.j callback. The credential type must equal
      * TYPE_GOOGLE_ID_TOKEN_CREDENTIAL and the googleid bundle must carry the ID and
      * ID token values. Account values come from the standard play-services getters.
      */
@@ -329,11 +330,35 @@ public final class KimiHooks {
                     android.net.Uri.parse(accountData.photoUri));
         }
 
-        Class<?> credentialClass = Class.forName("h6.o");
+        Class<?> credentialClass = findCredentialClass();
         Object credential = credentialClass.getConstructor(Bundle.class, String.class)
                 .newInstance(data, TYPE_GOOGLE_ID_TOKEN_CREDENTIAL);
-        Class<?> responseClass = Class.forName("h6.r");
+        String responseName = "h6.n".equals(credentialClass.getName()) ? "h6.q" : "h6.r";
+        Class<?> responseClass = Class.forName(responseName);
         return responseClass.getConstructor(credentialClass.getSuperclass()).newInstance(credential);
+    }
+
+    /**
+     * Locates the app's CustomCredential class without relying on a single release's
+     * obfuscated name: 3.2.6 uses h6.n and 3.2.3/3.2.5 used h6.o. On old builds h6.n
+     * exists as the framework provider, so match the (Bundle, String) credential ctor.
+     */
+    private static Class<?> findCredentialClass() throws Exception {
+        for (String name : new String[]{"h6.n", "h6.o"}) {
+            try {
+                Class<?> candidate = Class.forName(name);
+                for (Constructor<?> ctor : candidate.getDeclaredConstructors()) {
+                    Class<?>[] parameters = ctor.getParameterTypes();
+                    if (parameters.length == 2 && parameters[0] == Bundle.class
+                            && parameters[1] == String.class) {
+                        return candidate;
+                    }
+                }
+            } catch (ClassNotFoundException ignored) {
+                // Try the next release name.
+            }
+        }
+        throw new ClassNotFoundException("No Kimi GoogleIdTokenCredential class found");
     }
 
     private static String requiredValue(String value, String what) {
@@ -356,14 +381,15 @@ public final class KimiHooks {
         throw new NoSuchMethodException("No matching i6 exception constructor");
     }
 
-    /** The Credential Manager callback is h6.j (onResult/d), so invoke both by name. */
+    /** The Credential Manager callback is h6.i (onResult/a on 3.2.6) or h6.j (onResult/d
+     *  on 3.2.3/3.2.5), so invoke both by name. */
     private static void invokeResult(Object callback, Object response) throws Exception {
         invokeCallback(callback, "onResult", response);
     }
 
     private static void invokeError(Object callback, Object failure) throws Exception {
         NoSuchMethodException lastFailure = null;
-        for (String name : new String[]{"d", "p", "onError"}) {
+        for (String name : new String[]{"a", "d", "p", "onError"}) {
             try {
                 invokeCallback(callback, name, failure);
                 return;
