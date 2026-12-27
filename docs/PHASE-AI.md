@@ -2,8 +2,9 @@
 
 The `phase/ai-v1.3` branch carries the shared Phase AI runtime for **Bing / Copilot**,
 **DeepSeek**, **Grok**, **Kimi**, **Liner**, **MiniMax**, **Pixel Studio**,
-**Sider**, **Microsoft Copilot** (`com.microsoft.office.officehubrow`) and
-**VPN by Google** (`com.google.android.apps.privacy.wildlife`). `patches-list.json` is the
+**Sider**, **Microsoft Copilot** (`com.microsoft.office.officehubrow`),
+**Claude** (`com.anthropic.claude`) and **VPN by Google**
+(`com.google.android.apps.privacy.wildlife`). `patches-list.json` is the
 ground truth for the exact patches and supported versions.
 
 ## Shared runtime
@@ -33,8 +34,9 @@ Every app has a Morphe settings activity registered in its manifest and a launch
 shortcut (`morphe_settings`) published via the shared `MorpheShortcut`. Hosts with a native
 settings seam (DeepSeek, Kimi) or a host-specific settings-screen hook (MiniMax) show an in-app
 entry/FAB only on their settings surface. Sider route-gates the shared FAB to its
-Profile/settings tab and removes it when returning to Home; VPN by Google shows it on its
-native settings screen. Compose/RN/Flutter/WebView hosts without a detectable settings surface
+Profile/settings tab and removes it when returning to Home; Claude route-gates the shared FAB
+to its own settings navigation destination and removes it on any other destination; VPN by
+Google shows it on its native settings screen. Compose/RN/Flutter/WebView hosts without a detectable settings surface
 (for example Grok, Liner, Pixel Studio, Apneo and Stamina) rely on the launcher long-press
 shortcut instead of a main-screen FAB. `MorpheMenuController` never attaches a FAB on a host
 main/home/root screen, leaves no hidden placeholder view in the tree, and does no periodic
@@ -413,3 +415,31 @@ action opens Android's `Settings$VpnSettingsActivity` on the non-Pixel device; a
 granting the MicroG `GET_ACCOUNTS`/`EXTENDED_ACCESS` permissions the `Next` button opens the
 MicroG account-add screen with no security exception. Signing into a Google account / VPN
 provisioning was not performed and remains server/Play-Integrity gated.
+
+
+## Claude 1.261225.19 (2026-12-27)
+
+`CLAUDE_COMPATIBILITY` adds `com.anthropic.claude` 1.261225.19 (versionCode 26122519, APKS
+split bundle, minSdk 29), signed with Google Play app-signing certificate
+`305a1e8a…b64a0` and carrying a Google Play Source Stamp. Claude is a Kotlin/Compose app with
+no PairIP launch gate or ads. Its privacy-relevant SDKs are Sentry crash/ANR reporting, Datadog
+RUM/profiling/tracing and its own WorkManager observability flush worker (exposures and health
+metrics); there is no Firebase Analytics, AppsFlyer, Adjust, Amplitude, Segment, Braze or
+CleverTap. `Disable trackers` gates Sentry and Datadog initialization and returns success from
+the observability worker, disables the Sentry/Datadog startup content providers and strips the
+install-referrer permission; `Debloat manifest` removes the API-28-capped storage permission
+and disables WorkManager's exported diagnostics receiver. `Morphe settings` injects a settings
+entry FAB only while `com.anthropic.claude.settings.navigation.Settings` (and its sheet/overlay
+variants) is composed, plus the shared launcher shortcut, and never on the main/home screen.
+`Google Sign-In support` routes Claude's Credential Manager Google ID-token request (on both
+the Android 14+ framework provider and the Play Services provider) through MicroG's account
+authenticator via `AccountManager`; Claude's APK omits classic `GoogleSignInOptions`, so the
+adapter uses the MicroG account picker and the `audience:server:client_id:<clientId>` token
+type. Email magic-link sign-in, non-Google credential requests and Claude's server-side
+account/subscription checks stay unchanged. Static apply on the supplied APKS passed all four
+patches (`failedPatches: []`) with the intended manifest/DEX changes; on emulator-5554 the
+patched build launched cleanly, published the `morphe_settings` shortcut, showed the MicroG
+account picker and reached `GmsAuthenticator` with the audience token type, but the emulator
+had no internet DNS, so the token exchange and an authenticated Claude session were not
+device-verified. See `docs/claude.md` for evidence and limits. Claude Pro/Max, Claude Code, model access and
+billing remain server-authoritative; no client unlock is attempted.

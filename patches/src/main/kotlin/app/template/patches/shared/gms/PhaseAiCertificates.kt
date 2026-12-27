@@ -9,6 +9,7 @@ package app.template.patches.shared.gms
  */
 internal val PHASE_AI_ORIGINAL_CERT_SHA1 = mapOf(
     "ai.x.grok" to "42CDE14DA713B364F9713357CD88B04AD4C03534",
+    "com.anthropic.claude" to "A2FC9DB5A6A9FE2E3694A33CF32AAA9941FD5A1D",
     "com.deepseek.chat" to "CA2378D73740D0010D2C4BCE7EEF948B32FEF14B",
     "com.getliner.liner" to "1274C2CD750EDFCBBCA3C108B3B22F47D2795764",
     "com.google.android.apps.pixel.creativeassistant" to "7E0780659ACF87D33F371C18ABE78FB456BB4FED",

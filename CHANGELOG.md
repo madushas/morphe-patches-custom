@@ -4,6 +4,10 @@ All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Run
 
 ## [Unreleased]
 
+### ✨ New Features
+
+* **Claude:** Add new app support for `com.anthropic.claude` 1.261225.19 (versionCode 26122519, APKS, minSdk 29) with `Morphe settings` (settings-destination-only FAB plus launcher long-press shortcut, runtime telemetry toggles, pause/safe mode, backup/restore and diagnostics), `Disable trackers` (Sentry crash reporting and Datadog RUM/profiling/tracing initialization, the scheduled observability upload worker, Sentry/Datadog startup providers and the install-referrer permission), `Debloat manifest` (API-28-only storage permission and WorkManager diagnostics receiver), and `Google Sign-In support` (routes Claude's Credential Manager Google ID-token flow through the installed MicroG account authenticator on both the framework and Play Services providers; email magic-link sign-in and other credential requests stay stock). Claude Pro/Max, Claude Code, model access and billing stay server-authoritative; no entitlement unlock is added.
+
 ### 🐛 Bug Fixes
 
 * **Shared:** Hide the Morphe settings "M" FAB on host main/home screens. Native in-app settings rows and the launcher long-press "Morphe settings" shortcut stay available, while the FAB is limited to native settings activities or explicit route-gated settings surfaces and removed immediately when leaving.

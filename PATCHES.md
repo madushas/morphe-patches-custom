@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.4.3** (`main`) · **220 patches** across **27 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.4.3** (`main`) · **224 patches** across **28 apps** · back to [README](README.md)
 
 ---
 
@@ -28,6 +28,19 @@
 | **Remove ads** | Suppresses Bing's native answer-card ad composables (AdsCardView, AdsCardContent, CompactAdsCardView, LegacyAdsCardView, HorizontalAdListView, MultimediaAdView and AdsSummaryView) before Compose starts, and strips advertising-ID / ad-services permissions. Server responses are left intact; native ad cards are not rendered (WebView/miniapp ads are outside this patch). |
 | **Show hidden debug tools** | Adds an optional 'Copilot Debug' launcher entry for Bing's built-in debug activity: feature switches, experiment and flight management, endpoint overrides, telemetry tools, mock location, build information and testing utilities. Off by default. |
 | **Show paid-tier features (UI only)** | Changes the local account tier used by Bing's user-settings mapper and client feature gates. Choose Copilot Pro, Microsoft 365 Personal or Microsoft 365 Premium. This does not create a subscription and does not bypass server-side entitlements, generation limits or quotas. Off by default.<br><sub>Options: Displayed account tier</sub> |
+
+---
+
+## Claude (com.anthropic.claude)
+
+**Supported versions:** `1.261225.19`
+
+| Patch | Details |
+|---|---|
+| **Debloat manifest** | Removes Claude's API-28-only WRITE_EXTERNAL_STORAGE permission declaration (inert on minSdk 29) and disables WorkManager's exported diagnostics receiver. Chat, media, sharing, widgets, notifications, Health Connect, billing and sign-in are untouched. |
+| **Disable trackers** | Stops Sentry crash/ANR initialization, Datadog RUM/profiling/tracing initialization and Claude's scheduled observability upload worker (exposures and health metrics); switchable from Morphe settings at runtime. Disables the Sentry and Datadog startup providers and removes the install-referrer permission. Chat, sync, notifications, sign-in and Firebase Messaging are preserved; no first-party server requests are blocked. |
+| **Google Sign-In support** | Routes Claude's Credential Manager Google ID-token flow (framework and Play Services providers) through the installed MicroG account authenticator via AccountManager, with original-certificate metadata, package visibility and account permissions after re-signing. Non-Google credential requests and email magic-link sign-in stay stock; Google and Claude server-side account checks still apply. |
+| **Morphe settings** | Adds a bottom-right Morphe 'M' FAB only on Claude's own settings screen and a long-press launcher shortcut opening Morphe Settings. Runtime telemetry controls, pause/safe mode, backup/restore and diagnostics live there. Static compatibility changes remain built in; Claude Pro/Max, Claude Code and account entitlements stay server-side. |
 
 ---
 
@@ -296,8 +309,8 @@
 |---|---|
 | **Disable trackers** | Returns an already-completed future from Primes' Clearcut snapshot transmitter, drops the Apps Framework ClientLoggingBackend Clearcut log call, and disables LifeboatReceiver, preventing those metrics uploads and the separate primes_lifeboat process; switchable from Morphe settings at runtime. AiCore, accounts and model-delivery services are preserved. |
 | **Enable external editing** | Forces Phenotype flag 45704442 true so ikf can enable the exported ExternalEditActivity integration. No other device or feature flag is changed. Verify the Google Photos / external-editor flow and AiCore model support on device. |
-| **Enable on non-Pixel devices** | Marks the PIXEL_2024_EXPERIENCE manifest requirement optional and makes the single hfp.c() launch evaluator true on non-Pixel devices. The separate Pixel 2026 / midyear launcher-icon logic and all Phenotype flags are preserved. AiCore and model delivery still depend on device and server support. |
-| **Google Sign-In support** | Enables native GmsCore account compatibility, original-certificate metadata, package visibility and account permissions for Pixel Studio after re-signing, and accepts the installed MicroG services in the bundled Google Play services availability/signature checks. Google and Pixel Studio server-side account and device checks still apply. |
+| **Enable on non-Pixel devices** | Marks the PIXEL_2024_EXPERIENCE manifest requirement optional and makes the single hfp.c() launch evaluator true on non-Pixel devices. The separate Pixel 2026 / midyear launcher-icon logic and all Phenotype flags are preserved. Pixel Studio 2.3 is Google's sunset build: the app intentionally replaces its image feed with the Open Gemini page, and the feed RPC rejects non-attested devices, so this enables launch and screenshot editing without restoring removed content or server access. |
+| **Google Sign-In support** | Enables native GmsCore account compatibility, original-certificate metadata, package visibility and account permissions for Pixel Studio after re-signing, and accepts the installed MicroG services in the bundled Google Play services availability/signature checks. The GoogleAuth (AANG) fallback reads MicroG's account provider so the re-signed app can see the signed-in account. Google and Pixel Studio server-side account, device and feed checks still apply. |
 | **Morphe settings** | Adds a long-press launcher shortcut opening Morphe Settings and patch information. No home-screen icon is added. Static compatibility changes remain built in; Google and Pixel Studio server-side checks still apply. |
 | **Override Phenotype flags** | Overrides selected numeric Phenotype flag IDs in pma.a(package, flagId). Use comma-separated force-true and force-false lists; matching flags return Nwu.P and every other flag follows the stock implementation. Off by default; incorrect flags can break models or crash the app.<br><sub>Options: Force-true flag IDs, Force-false flag IDs</sub> |
 
