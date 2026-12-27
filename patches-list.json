@@ -168,6 +168,14 @@
       "options": []
     },
     {
+      "name": "Block Play Store updates",
+      "description": "Detaches the app from Play Store updates by setting the manifest versionCode to Int.MAX_VALUE (2147483647). Rewrites in-app PackageInfo.versionCode field reads and getLongVersionCode() calls to return the original version code (preserving versionCodeMajor in the upper 32 bits of long reads) so in-app version checks keep working. Incompatible with later downgrades or stock updates and with root-mount setups; off by default because it changes install/update behaviour.",
+      "default": false,
+      "category": "Quality of life",
+      "compatiblePackages": null,
+      "options": []
+    },
+    {
       "name": "Bypass PairIP",
       "description": "Disables Glassdoor's PairIP integrity/licence verification (full VM + native check), restores the real Application class, removes the licence activity, and restores the runtime strings the VM would have provided.",
       "default": true,

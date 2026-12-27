@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.4.3** (`main`) · **223 patches** across **28 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.4.3** (`main`) · **224 patches** across **28 apps** · back to [README](README.md)
 
 ---
 
@@ -473,6 +473,7 @@
 
 | Patch | Details |
 |---|---|
+| **Block Play Store updates** | Detaches the app from Play Store updates by setting the manifest versionCode to Int.MAX_VALUE (2147483647). Rewrites in-app PackageInfo.versionCode field reads and getLongVersionCode() calls to return the original version code (preserving versionCodeMajor in the upper 32 bits of long reads) so in-app version checks keep working. Incompatible with later downgrades or stock updates and with root-mount setups; off by default because it changes install/update behaviour. |
 | **Disable PairIP license check** | Disables PairIP license verification, VM checks, and repeated background checks. |
 | **Disable root checks (RootBeer)** | Forces the RootBeer library's detection methods to report a non-rooted device, for apps that use it to refuse to run. Only affects RootBeer; app-specific root checks are not covered. |
 | **Fix Firebase after re-signing** | Fixes Firebase services (push notifications, Remote Config, Firebase Auth) that break after Morphe re-signs the app with a different certificate. Apply with Original app certificate patch — no other config needed. |

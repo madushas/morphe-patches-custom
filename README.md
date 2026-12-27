@@ -23,7 +23,7 @@ and the app notes say so plainly instead of pretending otherwise.
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.4.3](https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**223 patches** across **28 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.4.3](https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**224 patches** across **28 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -55,7 +55,7 @@ and the app notes say so plainly instead of pretending otherwise.
 | 26 | [**Strava**](PATCHES.md#strava-comstrava) | 13 | `486.9`, `486.11`, `490.15`, `494.14` | [`com.strava`](https://play.google.com/store/apps/details?id=com.strava) |
 | 27 | [**VPN by Google**](PATCHES.md#vpn-by-google-comgoogleandroidappsprivacywildlife) | 6 | `2026.12.12.1042813214.0-release` | [`com.google.android.apps.privacy.wildlife`](https://play.google.com/store/apps/details?id=com.google.android.apps.privacy.wildlife) |
 | 28 | [**We Love Deals**](PATCHES.md#we-love-deals-comthinawelovedeals) | 4 | `1.2.0` | [`com.thina.welovedeals`](https://play.google.com/store/apps/details?id=com.thina.welovedeals) |
-| 29 | [**Universal**](PATCHES.md#universal) | 10 | — | — |
+| 29 | [**Universal**](PATCHES.md#universal) | 11 | — | — |
 <!-- PATCHES_END -->
 
 &nbsp;
