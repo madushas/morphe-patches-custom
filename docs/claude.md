@@ -57,6 +57,7 @@ cross-checked against a separately published Anthropic fingerprint.
 | `Disable trackers` | on | Runtime-switchable gates for Sentry initialization, Datadog initialization and the observability flush worker (returns WorkManager success without uploading; queued events stay local). Disables the Sentry/Datadog startup content providers and strips the install-referrer (`BIND_GET_INSTALL_REFERRER_SERVICE`) permission. Chat, sync, notifications, sign-in, Firebase Messaging and billing are untouched. |
 | `Debloat manifest` | on | Removes `WRITE_EXTERNAL_STORAGE` only when the manifest caps it at API 28 (inert on minSdk 29) and disables WorkManager's exported `DiagnosticsReceiver`. |
 | `Google Sign-In support` | on | Depends on `GmsCore support (MicroG)`. Routes Claude's Google ID-token `GetCredentialRequest` on both the Android 14+ framework provider and the Play Services provider to the installed MicroG account authenticator: Claude's bundled APK does not include classic `GoogleSignInOptions`, so the adapter asks the user to pick a MicroG account and requests the ID token through `AccountManager`'s `audience:server:client_id:<clientId>` token type, then returns the standard Credential Manager Google ID-token response. Non-Google credential requests (passkeys, passwords, restore) keep the stock path. Google and Claude server-side account checks still apply. |
+| `Multi-account switching` | on | Adds an **Accounts** section to Morphe settings (runtime toggle, default on). Snapshots the active account UUID plus Claude's session cookie jars (`user_cookies_<uuid>` and `user_cookies_login`, including `sessionKey`) encrypted with AndroidKeyStore AES-GCM in the app's no-backup directory, with email/name labels read from `account_prefs<uuid>` (fallback "Account N"). **Add another account** saves the current sign-in, clears only live account/session state and restarts to sign-in; **Switch** saves current, restores the chosen account id/cookies and restarts; **Remove** deletes only the local snapshot after confirmation. Chats, local databases, `account_prefs<uuid>` profile/settings and server accounts are never modified beyond switching which session the app loads. |
 
 Static compatibility changes (manifest cleanup, the MicroG manifest/cert rewrite and the
 extension provider/activity entries) remain installed when the runtime switches are turned
@@ -98,6 +99,24 @@ classes: `onMainActivityCreate` (MainActivity.onCreate), `onDestination` (`l35.b
 `handleGoogleSignIn` in both library credential providers, `sentryDisabled` (`j56.c4.B`),
 `datadogDisabled` (`h00.c.V`) and `analyticsDisabled` plus `c13.b0.C` success in
 `EventFlushWorker.H`.
+
+**Multi-account static apply (2026-12-28, build `patches-1.4.3.mpp`):** re-applied the full default
+patch set including `Multi-account switching` to the Claude `1.261225.19` base APK with
+`morphe-desktop patch --unsigned`; the result reported `success: true` with zero failed
+patches and five applied patches. DEX inspection (`dexdump`) confirmed the injected
+`ClaudeAccounts.onAppStart(Context)` at the start of `ClaudeApplication.onCreate`,
+`ClaudeAccounts.onMainActivityCreate()` at the start of `MainActivity.onCreate`, and
+`ClaudeAccounts.onAccountSelected(String)` before the return of `g78.b8.C0(String)`
+(app_last_account_id setter). The manifest still registers one `PhaseAiInitProvider` and
+`ClaudeSettingsActivity`. Storage evidence from the decompiled APK: `g78.b8.C0` writes
+`app_last_account_id` (the production environment returns keys unprefixed from `g78.b8.P`);
+`i58.g.B` maps the production environment to `user_cookies_login` (null account) and
+`user_cookies_<uuid>`; `i58.f.B` opens those prefs; `d60.tm` checks
+`user_cookies_`; `d63.f`/`d64.d` open `account_prefs<uuid>`; `i54.cf` reads the `Cookie`
+header's `sessionKey`; `i58.q` clears session state on logout. Account switching was not
+device-tested end-to-end (two-account login was not available; installing the test-signed
+APK over stock Claude is a signer conflict and was not attempted). Unit tests cover cookie
+snapshot codec/version/validation, session-cookie detection and label parsing.
 
 **Device smoke (emulator-5554, Android 16/API 36 x86_64, arm64 translation):** the patched
 APK installed with `install -r`, cold-launched `com.anthropic.claude/.mainactivity.MainActivity`

@@ -73,6 +73,13 @@ class ClaudeTargetsTest {
             "H",
             "Ljava/lang/Object;",
         )
+        assertFingerprint(
+            claudeApplicationOnCreate,
+            "Lcom/anthropic/claude/application/ClaudeApplication;",
+            "onCreate",
+            "V",
+        )
+        assertFingerprint(claudeAccountSelection, "Lg78/b8;", "C0", "V")
         assertTrue(CLAUDE_TRACKER_COMPONENTS.containsAll(
             setOf(
                 "io.sentry.android.core.SentryInitProvider",

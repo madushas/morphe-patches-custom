@@ -11,6 +11,7 @@ public final class ClaudeSettingsActivity extends PhaseAiSettingsActivity {
         boolean sentry = ClaudeSettingsStatus.sentry();
         boolean datadog = ClaudeSettingsStatus.datadog();
         boolean analytics = ClaudeSettingsStatus.analytics();
+        boolean accountSwitcher = ClaudeSettingsStatus.accountSwitcher();
 
         if (sentry || datadog || analytics) {
             section("Privacy");
@@ -26,7 +27,17 @@ public final class ClaudeSettingsActivity extends PhaseAiSettingsActivity {
                     analytics, true);
         }
 
-        if (!sentry && !datadog && !analytics) {
+        if (accountSwitcher) {
+            app.template.extension.phaseai.accounts.AccountSwitcher switcher = null;
+            try {
+                switcher = ClaudeAccounts.switcher(this);
+            } catch (Throwable ignored) {
+                // Fail closed: the section reports unavailability instead of crashing.
+            }
+            accountsControls(switcher, true, "Claude");
+        }
+
+        if (!sentry && !datadog && !analytics && !accountSwitcher) {
             note("No runtime feature patches are selected; static compatibility changes are active.");
         }
 

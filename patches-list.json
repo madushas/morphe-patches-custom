@@ -7224,6 +7224,90 @@
       "options": []
     },
     {
+      "name": "Multi-account switching",
+      "description": "Saves encrypted local snapshots of signed-in Claude accounts in Morphe settings so another account can be added by signing in, and saved accounts can be switched without logging out of each. Add/switch restarts the app. Snapshots cover the active account id and session cookies and use AndroidKeyStore AES-GCM; chats and other local data are left untouched and removing a saved account does not delete the server account.",
+      "default": true,
+      "category": "Accounts",
+      "compatiblePackages": [
+        {
+          "packageName": "com.anthropic.claude",
+          "name": "Claude",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#D97757",
+          "signatures": [
+            "305a1e8a432e5ec0c612b2465359c3b88e3c95d6253599ac6088562b818b64a0"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.261225.19",
+              "versionCodes": {
+                "ARM64_V8A": 26122519,
+                "ARMEABI_V7A": 26122519,
+                "X86_64": 26122519,
+                "X86": 26122519
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Multi-account switching",
+      "description": "Saves encrypted local snapshots of signed-in DeepSeek accounts in Morphe settings so another account can be added by signing in, and saved accounts can be switched without logging out of each. Add/switch restarts the app. Saved sessions use AndroidKeyStore AES-GCM; chats and local data are left untouched and removing a saved account does not delete the server account.",
+      "default": true,
+      "category": "Accounts",
+      "compatiblePackages": [
+        {
+          "packageName": "com.deepseek.chat",
+          "name": "DeepSeek",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#3D5AFE",
+          "signatures": [
+            "c6893c5368f7b5122fecdafc6c4ecf49e0b3dc4e42bd166cdb646907788c7ffa",
+            "1eecc46fdc2173437d70140f163aaa97941d41b04d91da3eb689aec4f339abeb"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2.10.0",
+              "versionCodes": {
+                "ARM64_V8A": 302
+              },
+              "isExperimental": false,
+              "minSdk": 24,
+              "description": null
+            },
+            {
+              "version": "2.10.4",
+              "versionCodes": {
+                "ARM64_V8A": 310
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2.11.1",
+              "versionCodes": {
+                "ARM64_V8A": 314
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Neutralize JavaScript event trackers",
       "description": "Points Runna's in-app JavaScript event uploader at a dead endpoint so app events never leave the device. The Snowplow endpoint is resolved at runtime and cannot be rewritten statically. Works as soon as you patch it in, with no switch.",
       "default": true,

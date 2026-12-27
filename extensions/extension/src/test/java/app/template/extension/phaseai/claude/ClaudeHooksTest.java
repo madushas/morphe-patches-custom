@@ -21,7 +21,8 @@ public class ClaudeHooksTest {
     public void setUp() {
         PhaseAiSettings.init(store);
         PhaseAiSettings.reset();
-        for (String status : new String[]{"sentry", "datadog", "analytics"}) {
+        for (String status : new String[]{
+                "sentry", "datadog", "analytics", "accountSwitcher"}) {
             ClaudeSettingsStatus.setInstalledForTests(status, false);
         }
     }

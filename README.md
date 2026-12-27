@@ -23,14 +23,14 @@ and the app notes say so plainly instead of pretending otherwise.
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.4.3](https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**224 patches** across **28 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.4.3](https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**226 patches** across **28 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
 | 1 | [**Apneo**](PATCHES.md#apneo-comvmiapneoandroid) | 4 | `1.5.13827` | [`com.vmi.apneo.android`](https://play.google.com/store/apps/details?id=com.vmi.apneo.android) |
 | 2 | [**Bing / Copilot**](PATCHES.md#bing--copilot-commicrosoftbing) | 5 | `34.7.441217022`, `34.7.441218006` | [`com.microsoft.bing`](https://play.google.com/store/apps/details?id=com.microsoft.bing) |
-| 3 | [**Claude**](PATCHES.md#claude-comanthropicclaude) | 4 | `1.261225.19` | [`com.anthropic.claude`](https://play.google.com/store/apps/details?id=com.anthropic.claude) |
-| 4 | [**DeepSeek**](PATCHES.md#deepseek-comdeepseekchat) | 8 | `2.10.0`, `2.10.4`, `2.11.1` | [`com.deepseek.chat`](https://play.google.com/store/apps/details?id=com.deepseek.chat) |
+| 3 | [**Claude**](PATCHES.md#claude-comanthropicclaude) | 5 | `1.261225.19` | [`com.anthropic.claude`](https://play.google.com/store/apps/details?id=com.anthropic.claude) |
+| 4 | [**DeepSeek**](PATCHES.md#deepseek-comdeepseekchat) | 9 | `2.10.0`, `2.10.4`, `2.11.1` | [`com.deepseek.chat`](https://play.google.com/store/apps/details?id=com.deepseek.chat) |
 | 5 | [**Glassdoor**](PATCHES.md#glassdoor-comglassdoorapp) | 6 | `13.18.1`, `13.16.0`, `13.15.1` | [`com.glassdoor.app`](https://play.google.com/store/apps/details?id=com.glassdoor.app) |
 | 6 | [**Grok**](PATCHES.md#grok-aixgrok) | 9 | `1.2.66-release.00`, `1.2.60-release.01`, `1.2.67-release.01` | [`ai.x.grok`](https://play.google.com/store/apps/details?id=ai.x.grok) |
 | 7 | [**Grok Build**](PATCHES.md#grok-build-aixgrokbuild) | 2 | `0.6.0` | [`ai.x.grok.build`](https://play.google.com/store/apps/details?id=ai.x.grok.build) |

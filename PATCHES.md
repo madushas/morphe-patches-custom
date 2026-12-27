@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.4.3** (`main`) · **224 patches** across **28 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.4.3** (`main`) · **226 patches** across **28 apps** · back to [README](README.md)
 
 ---
 
@@ -41,6 +41,7 @@
 | **Disable trackers** | Stops Sentry crash/ANR initialization, Datadog RUM/profiling/tracing initialization and Claude's scheduled observability upload worker (exposures and health metrics); switchable from Morphe settings at runtime. Disables the Sentry and Datadog startup providers and removes the install-referrer permission. Chat, sync, notifications, sign-in and Firebase Messaging are preserved; no first-party server requests are blocked. |
 | **Google Sign-In support** | Routes Claude's Credential Manager Google ID-token flow (framework and Play Services providers) through the installed MicroG account authenticator via AccountManager, with original-certificate metadata, package visibility and account permissions after re-signing. Non-Google credential requests and email magic-link sign-in stay stock; Google and Claude server-side account checks still apply. |
 | **Morphe settings** | Adds a bottom-right Morphe 'M' FAB only on Claude's own settings screen and a long-press launcher shortcut opening Morphe Settings. Runtime telemetry controls, pause/safe mode, backup/restore and diagnostics live there. Static compatibility changes remain built in; Claude Pro/Max, Claude Code and account entitlements stay server-side. |
+| **Multi-account switching** | Saves encrypted local snapshots of signed-in Claude accounts in Morphe settings so another account can be added by signing in, and saved accounts can be switched without logging out of each. Add/switch restarts the app. Snapshots cover the active account id and session cookies and use AndroidKeyStore AES-GCM; chats and other local data are left untouched and removing a saved account does not delete the server account. |
 
 ---
 
@@ -57,6 +58,7 @@
 | **Local settings knobs** | Lets Morphe settings adjust DeepSeek's client-side knobs: upload size and file-count limits, `$...$` markdown handling, plain-text copy, in-app web-content reporting, server alert/banner suppression, and files-with-search. Client-side validation only — DeepSeek's servers still enforce their own limits. |
 | **Morphe settings** | Adds a long-press launcher shortcut opening Morphe Settings: telemetry controls and patch information. No home-screen icon is added. Static compatibility changes remain built in; DeepSeek server-side quota checks still apply. |
 | **Morphe settings entry** | Adds a Morphe settings entry on top of DeepSeek's own settings page (DeepSeek is Compose-only, so no native settings seam exists to inject into). The entry appears only on the settings page and opens the Morphe settings screen; the launcher long-press shortcut stays available. |
+| **Multi-account switching** | Saves encrypted local snapshots of signed-in DeepSeek accounts in Morphe settings so another account can be added by signing in, and saved accounts can be switched without logging out of each. Add/switch restarts the app. Saved sessions use AndroidKeyStore AES-GCM; chats and local data are left untouched and removing a saved account does not delete the server account. |
 | **Show Expert and Vision models** | Lists the Expert and Vision models in the model picker. UI experiment only: server-side model access, credits and generation quotas remain enforced. Switchable from Morphe settings. Off by default. |
 
 ---

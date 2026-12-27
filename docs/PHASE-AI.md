@@ -57,6 +57,33 @@ settings screen in the same host-style layout.
   Applies cleanly to the 2.10.0 fixture.
 * **Shared — Clear old cached images:** cross-app cache maintenance built into the runtime
   provider and settings UI instead of a single-app patch.
+* **Shared + DeepSeek/Claude — Multi-account switching:** reimplemented from the hxreborn
+  DeepSeek account-switcher concept (GPL-3.0; no code copied verbatim) as a shared
+  `app.template.extension.phaseai.accounts` package (`AccountSession`, `SessionCipher`,
+  `KeystoreSessionCipher`, `AccountStore`, `PendingStore`, `AccountHost`, `AccountSwitcher`,
+  `AccountRestart`) plus host adapters. Saved snapshots are AES-256-GCM encrypted with a
+  non-exportable AndroidKeyStore key (AAD binds key alias + account id), written atomically
+  under `<app no_backup>/phase_ai_accounts/<app>/`, and verified by reading back after write;
+  failures fail closed without changing the live session. A pending add/switch marker is
+  applied once before the host reads its session at app start; add clears only live
+  sign-in, switch restores a validated snapshot, remove deletes only the local snapshot.
+  **DeepSeek:** snapshots the default MMKV `key_user_info` JSON (`id`, `token`; label from
+  email/masked mobile/first `id_profiles` entry), hooked after `MMKV->s(App)` initialization
+  and after the `MMKV.q(String,String)` `key_user_info` save call; the anchors use MMKV
+  call filters rather than the obfuscated store class name and were static-verified on
+  DeepSeek 2.11.1 (2.10.x was not re-tested for this new patch). **Claude:** snapshots `app_last_account_id`
+  from `app_prefs` plus the `user_cookies_<uuid>` and `user_cookies_login` cookie jars
+  (`sessionKey`), labels from `account_prefs<uuid>/known_account` (`email`/`name`, then
+  `display_email`, then "Account N"), hooked at `ClaudeApplication.onCreate`,
+  `MainActivity.onCreate` and after `g78.b8.C0(String)`; restore also reconciles
+  `app_known_account_ids`/`app_held_sign_in_account_ids` and removes
+  `app_last_account_switch`. Chats, local databases and per-account profile
+  SharedPreferences are not archived or modified; DeepSeek's local per-account personal
+  settings archive from the reference is not implemented. Both hosts expose an Accounts
+  section in their existing Morphe settings activity (no new FAB, existing settings entry
+  points unchanged) with a default-on, switchable `Multi-account switching` toggle.
+  Unit-tested with fake cipher/host/prefs; static-applied with zero failed patches and DEX
+  hooks inspected. Full two-account login/switch was not device-verified.
 * **Shared — Installed-patch metadata and safe mode:** per-app status registries and the
   process-start crash counter follow the selected-patches-only UI and pause-after-crash model.
 * **DeepSeek local knobs, trackers and Google Sign-In** remain the existing phase-line
