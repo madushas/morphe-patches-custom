@@ -57,10 +57,6 @@ public final class PhaseAiInitProvider extends ContentProvider {
                 "app.template.extension.phaseai.copilot.CopilotSettingsActivity");
         SHARED_MENU_CONTROLLER_TARGETS.put("com.google.android.apps.privacy.wildlife",
                 "app.template.extension.phaseai.wildlife.WildlifeSettingsActivity");
-        SHORTCUT_TARGETS.put("com.anthropic.claude",
-                "app.template.extension.phaseai.claude.ClaudeSettingsActivity");
-        SHARED_MENU_CONTROLLER_TARGETS.put("com.anthropic.claude",
-                "app.template.extension.phaseai.claude.ClaudeSettingsActivity");
     }
 
     /** Target settings Activity for hosts that use the shared menu controller, or null. */

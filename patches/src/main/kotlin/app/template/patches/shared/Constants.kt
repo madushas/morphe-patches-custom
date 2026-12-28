@@ -256,21 +256,6 @@ object Constants {
         )
     )
 
-    val CLAUDE_COMPATIBILITY = Compatibility(
-        name = "Claude",
-        packageName = "com.anthropic.claude",
-        // APKS split bundle: base + arm64-v8a + language/density splits, minSdk 29.
-        apkFileType = ApkFileType.APKS,
-        appIconColor = 0xD97757,
-        // Google Play app-signing certificate (CN=Android, OU=Android, O=Google Inc.)
-        // of the analyzed 1.261225.19 base APK; the APK also carries a Google
-        // Play Source Stamp (SHA-256 3257d599a49d2c961a471ca9843f59d341a405884583fc087df4237b733bbd6d).
-        signatures = setOf("305a1e8a432e5ec0c612b2465359c3b88e3c95d6253599ac6088562b818b64a0"),
-        targets = listOf(
-            AppTarget(version = "1.261225.19", versionCode = 26122519, minSdk = 29)
-        )
-    )
-
     val DEEPSEEK_COMPATIBILITY = Compatibility(
         name = "DeepSeek",
         packageName = "com.deepseek.chat",

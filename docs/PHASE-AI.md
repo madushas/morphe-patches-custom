@@ -2,9 +2,8 @@
 
 The `phase/ai-v1.3` branch carries the shared Phase AI runtime for **Bing / Copilot**,
 **DeepSeek**, **Grok**, **Kimi**, **Liner**, **MiniMax**, **Pixel Studio**,
-**Sider**, **Microsoft Copilot** (`com.microsoft.office.officehubrow`),
-**Claude** (`com.anthropic.claude`) and **VPN by Google**
-(`com.google.android.apps.privacy.wildlife`). `patches-list.json` is the
+**Sider**, **Microsoft Copilot** (`com.microsoft.office.officehubrow`)
+and **VPN by Google** (`com.google.android.apps.privacy.wildlife`). `patches-list.json` is the
 ground truth for the exact patches and supported versions.
 
 ## Shared runtime
@@ -34,9 +33,8 @@ Every app has a Morphe settings activity registered in its manifest and a launch
 shortcut (`morphe_settings`) published via the shared `MorpheShortcut`. Hosts with a native
 settings seam (DeepSeek, Kimi) or a host-specific settings-screen hook (MiniMax) show an in-app
 entry/FAB only on their settings surface. Sider route-gates the shared FAB to its
-Profile/settings tab and removes it when returning to Home; Claude route-gates the shared FAB
-to its own settings navigation destination and removes it on any other destination; VPN by
-Google shows it on its native settings screen. Compose/RN/Flutter/WebView hosts without a detectable settings surface
+Profile/settings tab and removes it when returning to Home; VPN by Google shows it on its
+native settings screen. Compose/RN/Flutter/WebView hosts without a detectable settings surface
 (for example Grok, Liner, Pixel Studio, Apneo and Stamina) rely on the launcher long-press
 shortcut instead of a main-screen FAB. `MorpheMenuController` never attaches a FAB on a host
 main/home/root screen, leaves no hidden placeholder view in the tree, and does no periodic
@@ -57,31 +55,25 @@ settings screen in the same host-style layout.
   Applies cleanly to the 2.10.0 fixture.
 * **Shared — Clear old cached images:** cross-app cache maintenance built into the runtime
   provider and settings UI instead of a single-app patch.
-* **Shared + DeepSeek/Claude — Multi-account switching:** reimplemented from the hxreborn
+* **Shared + DeepSeek — Multi-account switching:** reimplemented from the hxreborn
   DeepSeek account-switcher concept (GPL-3.0; no code copied verbatim) as a shared
   `app.template.extension.phaseai.accounts` package (`AccountSession`, `SessionCipher`,
   `KeystoreSessionCipher`, `AccountStore`, `PendingStore`, `AccountHost`, `AccountSwitcher`,
-  `AccountRestart`) plus host adapters. Saved snapshots are AES-256-GCM encrypted with a
-  non-exportable AndroidKeyStore key (AAD binds key alias + account id), written atomically
-  under `<app no_backup>/phase_ai_accounts/<app>/`, and verified by reading back after write;
-  failures fail closed without changing the live session. A pending add/switch marker is
-  applied once before the host reads its session at app start; add clears only live
+  `AccountRestart`) plus the DeepSeek host adapter. Saved snapshots are AES-256-GCM encrypted
+  with a non-exportable AndroidKeyStore key (AAD binds key alias + account id), written
+  atomically under `<app no_backup>/phase_ai_accounts/<app>/`, and verified by reading back
+  after write; failures fail closed without changing the live session. A pending add/switch
+  marker is applied once before the host reads its session at app start; add clears only live
   sign-in, switch restores a validated snapshot, remove deletes only the local snapshot.
   **DeepSeek:** snapshots the default MMKV `key_user_info` JSON (`id`, `token`; label from
   email/masked mobile/first `id_profiles` entry), hooked after `MMKV->s(App)` initialization
   and after the `MMKV.q(String,String)` `key_user_info` save call; the anchors use MMKV
   call filters rather than the obfuscated store class name and were static-verified on
-  DeepSeek 2.11.1 (2.10.x was not re-tested for this new patch). **Claude:** snapshots `app_last_account_id`
-  from `app_prefs` plus the `user_cookies_<uuid>` and `user_cookies_login` cookie jars
-  (`sessionKey`), labels from `account_prefs<uuid>/known_account` (`email`/`name`, then
-  `display_email`, then "Account N"), hooked at `ClaudeApplication.onCreate`,
-  `MainActivity.onCreate` and after `g78.b8.C0(String)`; restore also reconciles
-  `app_known_account_ids`/`app_held_sign_in_account_ids` and removes
-  `app_last_account_switch`. Chats, local databases and per-account profile
-  SharedPreferences are not archived or modified; DeepSeek's local per-account personal
-  settings archive from the reference is not implemented. Both hosts expose an Accounts
-  section in their existing Morphe settings activity (no new FAB, existing settings entry
-  points unchanged) with a default-on, switchable `Multi-account switching` toggle.
+  DeepSeek 2.11.1 (2.10.x was not re-tested for this new patch). Chats, local databases and
+  per-account profile SharedPreferences are not archived or modified; DeepSeek's local
+  per-account personal settings archive from the reference is not implemented. The host
+  exposes an Accounts section in its existing Morphe settings activity (no new FAB, existing
+  settings entries unchanged) with a default-on, switchable `Multi-account switching` toggle.
   Unit-tested with fake cipher/host/prefs; static-applied with zero failed patches and DEX
   hooks inspected. Full two-account login/switch was not device-verified.
 * **Shared — Installed-patch metadata and safe mode:** per-app status registries and the
@@ -461,31 +453,3 @@ action opens Android's `Settings$VpnSettingsActivity` on the non-Pixel device; a
 granting the MicroG `GET_ACCOUNTS`/`EXTENDED_ACCESS` permissions the `Next` button opens the
 MicroG account-add screen with no security exception. Signing into a Google account / VPN
 provisioning was not performed and remains server/Play-Integrity gated.
-
-
-## Claude 1.261225.19 (2026-12-27)
-
-`CLAUDE_COMPATIBILITY` adds `com.anthropic.claude` 1.261225.19 (versionCode 26122519, APKS
-split bundle, minSdk 29), signed with Google Play app-signing certificate
-`305a1e8a…b64a0` and carrying a Google Play Source Stamp. Claude is a Kotlin/Compose app with
-no PairIP launch gate or ads. Its privacy-relevant SDKs are Sentry crash/ANR reporting, Datadog
-RUM/profiling/tracing and its own WorkManager observability flush worker (exposures and health
-metrics); there is no Firebase Analytics, AppsFlyer, Adjust, Amplitude, Segment, Braze or
-CleverTap. `Disable trackers` gates Sentry and Datadog initialization and returns success from
-the observability worker, disables the Sentry/Datadog startup content providers and strips the
-install-referrer permission; `Debloat manifest` removes the API-28-capped storage permission
-and disables WorkManager's exported diagnostics receiver. `Morphe settings` injects a settings
-entry FAB only while `com.anthropic.claude.settings.navigation.Settings` (and its sheet/overlay
-variants) is composed, plus the shared launcher shortcut, and never on the main/home screen.
-`Google Sign-In support` routes Claude's Credential Manager Google ID-token request (on both
-the Android 14+ framework provider and the Play Services provider) through MicroG's account
-authenticator via `AccountManager`; Claude's APK omits classic `GoogleSignInOptions`, so the
-adapter uses the MicroG account picker and the `audience:server:client_id:<clientId>` token
-type. Email magic-link sign-in, non-Google credential requests and Claude's server-side
-account/subscription checks stay unchanged. Static apply on the supplied APKS passed all four
-patches (`failedPatches: []`) with the intended manifest/DEX changes; on emulator-5554 the
-patched build launched cleanly, published the `morphe_settings` shortcut, showed the MicroG
-account picker and reached `GmsAuthenticator` with the audience token type, but the emulator
-had no internet DNS, so the token exchange and an authenticated Claude session were not
-device-verified. See `docs/claude.md` for evidence and limits. Claude Pro/Max, Claude Code, model access and
-billing remain server-authoritative; no client unlock is attempted.

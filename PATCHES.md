@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.4.3** (`main`) · **226 patches** across **28 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.4.3** (`main`) · **221 patches** across **27 apps** · back to [README](README.md)
 
 ---
 
@@ -28,20 +28,6 @@
 | **Remove ads** | Suppresses Bing's native answer-card ad composables (AdsCardView, AdsCardContent, CompactAdsCardView, LegacyAdsCardView, HorizontalAdListView, MultimediaAdView and AdsSummaryView) before Compose starts, and strips advertising-ID / ad-services permissions. Server responses are left intact; native ad cards are not rendered (WebView/miniapp ads are outside this patch). |
 | **Show hidden debug tools** | Adds an optional 'Copilot Debug' launcher entry for Bing's built-in debug activity: feature switches, experiment and flight management, endpoint overrides, telemetry tools, mock location, build information and testing utilities. Off by default. |
 | **Show paid-tier features (UI only)** | Changes the local account tier used by Bing's user-settings mapper and client feature gates. Choose Copilot Pro, Microsoft 365 Personal or Microsoft 365 Premium. This does not create a subscription and does not bypass server-side entitlements, generation limits or quotas. Off by default.<br><sub>Options: Displayed account tier</sub> |
-
----
-
-## Claude (com.anthropic.claude)
-
-**Supported versions:** `1.261225.19`
-
-| Patch | Details |
-|---|---|
-| **Debloat manifest** | Removes Claude's API-28-only WRITE_EXTERNAL_STORAGE permission declaration (inert on minSdk 29) and disables WorkManager's exported diagnostics receiver. Chat, media, sharing, widgets, notifications, Health Connect, billing and sign-in are untouched. |
-| **Disable trackers** | Stops Sentry crash/ANR initialization, Datadog RUM/profiling/tracing initialization and Claude's scheduled observability upload worker (exposures and health metrics); switchable from Morphe settings at runtime. Disables the Sentry and Datadog startup providers and removes the install-referrer permission. Chat, sync, notifications, sign-in and Firebase Messaging are preserved; no first-party server requests are blocked. |
-| **Google Sign-In support** | Routes Claude's Credential Manager Google ID-token flow (framework and Play Services providers) through the installed MicroG account authenticator via AccountManager, with original-certificate metadata, package visibility and account permissions after re-signing. Non-Google credential requests and email magic-link sign-in stay stock; Google and Claude server-side account checks still apply. |
-| **Morphe settings** | Adds a bottom-right Morphe 'M' FAB only on Claude's own settings screen and a long-press launcher shortcut opening Morphe Settings. Runtime telemetry controls, pause/safe mode, backup/restore and diagnostics live there. Static compatibility changes remain built in; Claude Pro/Max, Claude Code and account entitlements stay server-side. |
-| **Multi-account switching** | Saves encrypted local snapshots of signed-in Claude accounts in Morphe settings so another account can be added by signing in, and saved accounts can be switched without logging out of each. Add/switch restarts the app. Snapshots cover the active account id and session cookies and use AndroidKeyStore AES-GCM; chats and other local data are left untouched and removing a saved account does not delete the server account. |
 
 ---
 

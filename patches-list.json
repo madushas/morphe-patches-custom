@@ -1300,40 +1300,6 @@
     },
     {
       "name": "Debloat manifest",
-      "description": "Removes Claude's API-28-only WRITE_EXTERNAL_STORAGE permission declaration (inert on minSdk 29) and disables WorkManager's exported diagnostics receiver. Chat, media, sharing, widgets, notifications, Health Connect, billing and sign-in are untouched.",
-      "default": true,
-      "category": "Debloat",
-      "compatiblePackages": [
-        {
-          "packageName": "com.anthropic.claude",
-          "name": "Claude",
-          "description": null,
-          "apkFileType": "APKS",
-          "appIconColor": "#D97757",
-          "signatures": [
-            "305a1e8a432e5ec0c612b2465359c3b88e3c95d6253599ac6088562b818b64a0"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.261225.19",
-              "versionCodes": {
-                "ARM64_V8A": 26122519,
-                "ARMEABI_V7A": 26122519,
-                "X86_64": 26122519,
-                "X86": 26122519
-              },
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Debloat manifest",
       "description": "Disables the exported Compose preview tooling activity in the manifest. Keeps Copilot document, Lens, Teams, Intune and accounting components untouched.",
       "default": true,
       "category": "Debloat",
@@ -3025,40 +2991,6 @@
               },
               "isExperimental": false,
               "minSdk": 30,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Disable trackers",
-      "description": "Stops Sentry crash/ANR initialization, Datadog RUM/profiling/tracing initialization and Claude's scheduled observability upload worker (exposures and health metrics); switchable from Morphe settings at runtime. Disables the Sentry and Datadog startup providers and removes the install-referrer permission. Chat, sync, notifications, sign-in and Firebase Messaging are preserved; no first-party server requests are blocked.",
-      "default": true,
-      "category": "Privacy",
-      "compatiblePackages": [
-        {
-          "packageName": "com.anthropic.claude",
-          "name": "Claude",
-          "description": null,
-          "apkFileType": "APKS",
-          "appIconColor": "#D97757",
-          "signatures": [
-            "305a1e8a432e5ec0c612b2465359c3b88e3c95d6253599ac6088562b818b64a0"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.261225.19",
-              "versionCodes": {
-                "ARM64_V8A": 26122519,
-                "ARMEABI_V7A": 26122519,
-                "X86_64": 26122519,
-                "X86": 26122519
-              },
-              "isExperimental": false,
-              "minSdk": 29,
               "description": null
             }
           ]
@@ -4942,40 +4874,6 @@
     },
     {
       "name": "Google Sign-In support",
-      "description": "Routes Claude's Credential Manager Google ID-token flow (framework and Play Services providers) through the installed MicroG account authenticator via AccountManager, with original-certificate metadata, package visibility and account permissions after re-signing. Non-Google credential requests and email magic-link sign-in stay stock; Google and Claude server-side account checks still apply.",
-      "default": true,
-      "category": "Authentication",
-      "compatiblePackages": [
-        {
-          "packageName": "com.anthropic.claude",
-          "name": "Claude",
-          "description": null,
-          "apkFileType": "APKS",
-          "appIconColor": "#D97757",
-          "signatures": [
-            "305a1e8a432e5ec0c612b2465359c3b88e3c95d6253599ac6088562b818b64a0"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.261225.19",
-              "versionCodes": {
-                "ARM64_V8A": 26122519,
-                "ARMEABI_V7A": 26122519,
-                "X86_64": 26122519,
-                "X86": 26122519
-              },
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Google Sign-In support",
       "description": "Enables native GmsCore account compatibility for Microsoft Copilot after re-signing (original-certificate identity metadata, package visibility, account permissions and Google package/action rewrites) and routes its Google ID-token Credential Manager requests through the installed MicroG account picker. Requires an installed MicroG/gmsCore fork with a signed-in Google account; Microsoft and Google server-side account checks still apply.",
       "default": true,
       "category": null,
@@ -5976,40 +5874,6 @@
               },
               "isExperimental": false,
               "minSdk": 30,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Morphe settings",
-      "description": "Adds a bottom-right Morphe 'M' FAB only on Claude's own settings screen and a long-press launcher shortcut opening Morphe Settings. Runtime telemetry controls, pause/safe mode, backup/restore and diagnostics live there. Static compatibility changes remain built in; Claude Pro/Max, Claude Code and account entitlements stay server-side.",
-      "default": true,
-      "category": "Settings",
-      "compatiblePackages": [
-        {
-          "packageName": "com.anthropic.claude",
-          "name": "Claude",
-          "description": null,
-          "apkFileType": "APKS",
-          "appIconColor": "#D97757",
-          "signatures": [
-            "305a1e8a432e5ec0c612b2465359c3b88e3c95d6253599ac6088562b818b64a0"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.261225.19",
-              "versionCodes": {
-                "ARM64_V8A": 26122519,
-                "ARMEABI_V7A": 26122519,
-                "X86_64": 26122519,
-                "X86": 26122519
-              },
-              "isExperimental": false,
-              "minSdk": 29,
               "description": null
             }
           ]
@@ -7216,40 +7080,6 @@
               },
               "isExperimental": false,
               "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Multi-account switching",
-      "description": "Saves encrypted local snapshots of signed-in Claude accounts in Morphe settings so another account can be added by signing in, and saved accounts can be switched without logging out of each. Add/switch restarts the app. Snapshots cover the active account id and session cookies and use AndroidKeyStore AES-GCM; chats and other local data are left untouched and removing a saved account does not delete the server account.",
-      "default": true,
-      "category": "Accounts",
-      "compatiblePackages": [
-        {
-          "packageName": "com.anthropic.claude",
-          "name": "Claude",
-          "description": null,
-          "apkFileType": "APKS",
-          "appIconColor": "#D97757",
-          "signatures": [
-            "305a1e8a432e5ec0c612b2465359c3b88e3c95d6253599ac6088562b818b64a0"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.261225.19",
-              "versionCodes": {
-                "ARM64_V8A": 26122519,
-                "ARMEABI_V7A": 26122519,
-                "X86_64": 26122519,
-                "X86": 26122519
-              },
-              "isExperimental": false,
-              "minSdk": 29,
               "description": null
             }
           ]
