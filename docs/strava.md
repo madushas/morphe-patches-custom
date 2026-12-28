@@ -12,7 +12,7 @@ it also has an arm64-v8a image and the ABI split is included).
 | **Remove upsells & promos** | ✅ | Modular-UI upsells (upsell-shape predicate), subscription bottom-sheet upsells (one chokepoint), and the dedicated upsell screens. See below. |
 | **Google Sign-In support** | ✅ | Classic `SignInHubActivity` Google sign-in through MicroG/GmsCore: original certificate `0B2B63B14D04BD13FC14C75AADC1B1FA0E446337`, package visibility, account permissions and GoogleApiAvailability success. Requires an installed MicroG/gmsCore fork with a signed-in account. |
 | **Remove telemetry** | ✅ | GA4 + first-party Room analytics + Mapbox telemetry. |
-| **Extra settings screen / resources** | ✅ | Native-style in-app screen (accent, upsell toggles, touch lock, share-overlay unlock). |
+| **Extra settings screen / resources** | ✅ | Native-style in-app screen (accent, upsell toggles, touch lock, share-overlay unlock). The recording-screen touch lock dims the whole screen with a dark scrim while locked so the lock state and **Tap to unlock** pill are unmistakable. |
 | **AMOLED dark theme**, **Custom app name** | ✅ | Theme/branding resources. |
 
 
