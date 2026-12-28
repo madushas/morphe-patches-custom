@@ -96,8 +96,11 @@ internal fun MutableMethod.instrumentKimiNativeSignIn() {
     addInstructions(
         0,
         """
-        invoke-static/range {p1 .. p5}, Lapp/template/extension/phaseai/kimi/KimiHooks;->startNativeSignIn(Landroid/content/Context;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V
+        invoke-static/range {p1 .. p5}, Lapp/template/extension/phaseai/kimi/KimiHooks;->handleGoogleSignIn(Landroid/content/Context;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Z
+        move-result v0
+        if-nez v0, :kimi_stock_credential
         return-void
+        :kimi_stock_credential
         """.trimIndent(),
     )
 }

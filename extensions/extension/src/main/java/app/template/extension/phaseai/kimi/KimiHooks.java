@@ -123,6 +123,7 @@ public final class KimiHooks {
 
     private static Object pendingCallback;
     private static Executor pendingExecutor;
+    private static String pendingClientId;
     private static String pendingNonce;
 
     private KimiHooks() {}
@@ -253,20 +254,44 @@ public final class KimiHooks {
         }
     }
 
-    public static void startNativeSignIn(
+    /** True when Kimi is asking for a Google ID token through Credential Manager. */
+    static boolean isKimiGoogleSignInRequest(Object request) {
+        try {
+            return app.template.extension.phaseai.shared.GoogleAccountBridge
+                    .isGoogleIdTokenRequest(request);
+        } catch (Throwable failure) {
+            return false;
+        }
+    }
+
+    /**
+     * Entry point for Kimi's framework and Play Services credential providers.
+     * Returns true when the Google ID-token request was handed to MicroG, and false so
+     * every other Credential Manager request (passkeys, restore, clear) stays stock.
+     * The server client id and nonce come from the request itself so a Kimi release that
+     * changes either value does not silently send a stale hardcoded token audience.
+     */
+    public static boolean handleGoogleSignIn(
             Context context,
             Object request,
             Object cancellationSignal,
             Object executor,
             Object callback) {
-        if (context == null || callback == null) return;
+        if (context == null || callback == null) return false;
+        if (!isKimiGoogleSignInRequest(request)) return false;
         try {
             pendingCallback = callback;
-            pendingNonce = null;
             pendingExecutor = executor instanceof Executor
                     ? (Executor) executor : new android.os.Handler(android.os.Looper.getMainLooper())::post;
-            pendingNonce = app.template.extension.phaseai.shared.GoogleAccountBridge
-                    .requestClientAndNonce(request)[1];
+            String[] clientAndNonce = app.template.extension.phaseai.shared.GoogleAccountBridge
+                    .requestClientAndNonce(request);
+            pendingClientId = clientAndNonce[0];
+            pendingNonce = clientAndNonce[1];
+            if (pendingClientId == null || pendingClientId.isEmpty()) {
+                deliverNativeSignInResult(Activity.RESULT_CANCELED, null,
+                        "Google sign-in request has no server client id");
+                return true;
+            }
             Intent intent = new Intent().setClassName(
                     context.getPackageName(), KimiGoogleSignInActivity.class.getName());
             if (!(context instanceof Activity)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -276,6 +301,7 @@ public final class KimiHooks {
                     failure.getMessage() == null
                             ? "Google sign-in could not be started" : failure.getMessage());
         }
+        return true;
     }
 
     /** Called by the adapter activity; MicroG embeds the nonce hash in the ID token. */
@@ -283,9 +309,15 @@ public final class KimiHooks {
         return pendingNonce;
     }
 
+    /** Server client id read from Kimi's Credential Manager request. */
+    public static String readPendingClientId() {
+        return pendingClientId;
+    }
+
     public static void deliverNativeSignInResult(int resultCode, Intent data, String error) {
         Object callback = pendingCallback;
         Executor executor = pendingExecutor;
+        pendingClientId = null;
         pendingNonce = null;
         pendingCallback = null;
         pendingExecutor = null;
@@ -301,7 +333,13 @@ public final class KimiHooks {
                             error == null ? "Google sign-in was not completed" : error));
                 }
             } catch (Throwable failure) {
-                // Fail open: never crash the host app's credential callback path.
+                try {
+                    invokeError(callback, createCredentialException(false,
+                            failure.getMessage() == null
+                                    ? "Google sign-in could not be completed" : failure.getMessage()));
+                } catch (Throwable ignored) {
+                    // Fail open: never crash the host app's credential callback path.
+                }
             }
         });
     }
@@ -333,9 +371,13 @@ public final class KimiHooks {
         Class<?> credentialClass = findCredentialClass();
         Object credential = credentialClass.getConstructor(Bundle.class, String.class)
                 .newInstance(data, TYPE_GOOGLE_ID_TOKEN_CREDENTIAL);
-        String responseName = "h6.n".equals(credentialClass.getName()) ? "h6.q" : "h6.r";
-        Class<?> responseClass = Class.forName(responseName);
+        Class<?> responseClass = Class.forName(responseClassName(credentialClass.getName()));
         return responseClass.getConstructor(credentialClass.getSuperclass()).newInstance(credential);
+    }
+
+    /** 3.2.6: h6.n credential -> h6.q response; 3.2.3/3.2.5: h6.o -> h6.r. */
+    static String responseClassName(String credentialClassName) {
+        return "h6.n".equals(credentialClassName) ? "h6.q" : "h6.r";
     }
 
     /**
@@ -343,7 +385,7 @@ public final class KimiHooks {
      * obfuscated name: 3.2.6 uses h6.n and 3.2.3/3.2.5 used h6.o. On old builds h6.n
      * exists as the framework provider, so match the (Bundle, String) credential ctor.
      */
-    private static Class<?> findCredentialClass() throws Exception {
+    static Class<?> findCredentialClass() throws Exception {
         for (String name : new String[]{"h6.n", "h6.o"}) {
             try {
                 Class<?> candidate = Class.forName(name);

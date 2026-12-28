@@ -129,6 +129,56 @@ class KimiTargetsTest {
     }
 
     @Test
+    fun `google sign-in instrumentation keeps non-Google requests stock and uses the request client id`() {
+        val patch = sourceFile(
+            "patches/src/main/kotlin/app/template/patches/kimi/GoogleSignInPatch.kt",
+        ).readText()
+        assertTrue(patch.contains("KimiHooks;->handleGoogleSignIn"))
+        assertTrue(patch.contains("move-result v0"))
+        assertTrue(patch.contains("if-nez v0, :kimi_stock_credential"))
+        assertTrue(patch.contains("return-void"))
+        assertFalse(patch.contains("startNativeSignIn"))
+    }
+
+    @Test
+    fun `kimi sign-in activity resolves the patched microg vendor and request client id`() {
+        val activity = sourceFile(
+            "extensions/extension/src/main/java/app/template/extension/phaseai/kimi/KimiGoogleSignInActivity.java",
+        ).readText()
+        assertTrue(activity.contains("GmsCoreSupportPatch.getGmsCorePackageName()"))
+        assertTrue(activity.contains("KimiHooks.readPendingClientId()"))
+        assertFalse(activity.contains("app.revanced.android.gms"))
+        assertFalse(activity.contains("app.morphe.android.gms"))
+        assertFalse(activity.contains("626581754197-"))
+        val sharedVendor = sourceFile(
+            "patches/src/main/kotlin/app/template/patches/shared/gms/GmsCoreSupportPatch.kt",
+        ).readText()
+        assertTrue(sharedVendor.contains("const val DEFAULT_GMS_CORE_VENDOR = \"app.morphe.android.gms\""))
+    }
+
+    @Test
+    fun `google sign-in anchors reject mismatched credential layouts`() {
+        val newParams = listOf("Landroid/content/Context;", "Lh6/p;",
+            "Landroid/os/CancellationSignal;", "Ljava/util/concurrent/Executor;", "Lh6/i;")
+        val oldParams = listOf("Landroid/content/Context;", "Lh6/q;",
+            "Landroid/os/CancellationSignal;", "Ljava/util/concurrent/Executor;", "Lh6/j;")
+        assertTrue(matchesKimiFrameworkCredentialGet("Lh6/m;", "onGetCredential", "V", newParams))
+        assertFalse(matchesKimiFrameworkCredentialGet("Lh6/n;", "onGetCredential", "V", newParams))
+        assertFalse(matchesKimiFrameworkCredentialGet("Lh6/m;", "onGetCredential", "Z", newParams))
+        assertTrue(matchesKimiPlayServicesCredentialGet(
+            "Landroidx/credentials/playservices/CredentialProviderPlayServicesImpl;",
+            "onGetCredential", "V", oldParams,
+        ))
+        assertFalse(matchesKimiPlayServicesCredentialGet(
+            "Landroidx/credentials/playservices/CredentialProviderPlayServicesImpl;",
+            "onClearCredential", "V", oldParams,
+        ))
+        assertFalse(matchesKimiPlayServicesCredentialGet(
+            "Lsome/Other;", "onGetCredential", "V", oldParams,
+        ))
+    }
+
+    @Test
     fun `google sign-in anchors target the h6 credential types across releases`() {
         assertTrue(matchesKimiFrameworkCredentialGet(
             "Lh6/m;", "onGetCredential", "V",

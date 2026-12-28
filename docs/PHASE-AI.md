@@ -453,3 +453,52 @@ action opens Android's `Settings$VpnSettingsActivity` on the non-Pixel device; a
 granting the MicroG `GET_ACCOUNTS`/`EXTENDED_ACCESS` permissions the `Next` button opens the
 MicroG account-add screen with no security exception. Signing into a Google account / VPN
 provisioning was not performed and remains server/Play-Integrity gated.
+
+## Kimi Google Sign-In / MicroG 8.0 fix (2026-12-28)
+
+**Report:** GitHub issue #4 ("Kimi not working") and its 2026-12-27 comment: Kimi v3.2.5
+patched with bundle 1.4.3 (10 patches applied) showed `Login failed` after
+`Continue with Google`; the reporter said they "updated everything". No device model,
+MicroG version or logcat was supplied in the issue.
+
+**Root cause (bundle-side):** The 1.4.3 bundle still defaulted the GMS vendor to
+`app.revanced.android.gms` (MicroG 7.x) and `KimiGoogleSignInActivity` hardcoded that
+package for the MicroG `auth.GOOGLE_SIGN_IN` intent. Morphe MicroG 8.0+ renamed its
+package to `app.morphe.android.gms`, so on a device with only MicroG 8.0 the adapter threw
+`ActivityNotFoundException`, delivered a canceled credential result, and Kimi showed
+`Login failed`. PR #9 (merged in this branch) changed the default vendor to
+`app.morphe.android.gms` and made every Phase AI sign-in activity resolve the package via
+`GmsCoreSupportPatch.getGmsCorePackageName()`; static apply on Kimi 3.2.6 now produces a
+vendor-consistent manifest (`app.morphe.android.gms` queries, `app.morphe.gms.EXTENDED_ACCESS`,
+spoof metadata, `MICROG_PACKAGE_NAME`) and no `app.revanced.android.gms` references.
+
+**3.2.6 decompile check:** Kimi 3.2.6 (398) still uses Credential Manager with the
+framework provider `h6/m.onGetCredential(Context, h6/p, CancellationSignal, Executor, h6/i)`
+and the Play Services provider `CredentialProviderPlayServicesImpl.onGetCredential(...)`;
+both are instrumented. The request wraps option classes `tq/a` (classic Google ID-token
+bundle keys) or `tq/b` (SIWG `.siwg.` bundle keys) with the same server client ID
+`626581754197-v82pavblj7tgk6ap9ouqbi9lv821l6qo.apps.googleusercontent.com` and a per-login
+nonce; the credential/response types moved to `h6/n`/`h6/q`, and exceptions are `i6/d`
+(canceled) / `i6/j` (no credential). The response bundle keys Kimi parses are unchanged
+(`com.google.android.libraries.identity.googleid.BUNDLE_KEY_ID` / `BUNDLE_KEY_ID_TOKEN` /
+names / photo). Kimi 3.2.3 still matches the legacy `h6/n` provider, `h6/o` credential,
+`h6/r` response and `h6/j` callback anchors.
+
+**Additional hardening in this branch:** Kimi's hook now handles only Google ID-token
+requests (`handleGoogleSignIn` returns false so non-Google Credential Manager requests stay
+stock), propagates the request's server client ID as well as the nonce (removing the
+hardcoded client ID from the adapter), and fails the credential callback with an error
+instead of leaving Kimi waiting if a response cannot be built. All matching is unchanged
+for 3.2.3/3.2.5/3.2.6.
+
+**Verification:** static apply of the rebuilt bundle to the 3.2.6 base APK applied 10/10
+default patches with `failedPatches: []`; patched DEX has the conditional hook in both
+providers and the activity resolves `GmsCoreSupportPatch.getGmsCorePackageName()`; unit
+tests cover request gating, 3.2.6/legacy callback/exception dispatch and response mapping;
+fixture-aware tests (opt-in env paths) verify the decoded 3.2.6 and 3.2.3 anchors plus the
+patched manifest vendor consistency; `scripts/check-microg-contract` passes against Morphe
+MicroG 8.0.1. Device sign-in with a real Google account was **not** re-run in this pass (the
+only phone was busy); Kimi's server-side Google ID-token/nonce and account checks remain
+unchanged and are not bypassed. Users on 1.4.3 must update to the new bundle and repatch,
+and the installed MicroG must match the patch's MicroG package option.
+>>>>>>> e93d07a (fix(Kimi): harden Google sign-in for MicroG 8.0 and 3.2.6)
