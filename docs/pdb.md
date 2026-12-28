@@ -16,6 +16,7 @@ Only **2.145.0** (versionCode **2800**) is targeted now. Previous targets
 | minSdk / targetSdk | 29 / 37 |
 | Input | APKS: `base.apk` + `split_config.arm64_v8a.apk` + density/locale splits |
 | Signer SHA-256 | `1343aefb759cd892c9c84523d34544cae6881e6c01d2f7b162837b43c73723df` (`CN=pdb, OU=16songs`) |
+| Signer SHA-1 | `C2E08ED0BC51BAFE0576E317336F2C244335577E` (used by MicroG identity metadata) |
 | Source of the target | Local APKS fixture (verified against the metadata above; not in git) |
 
 ## Fresh 2.145.0 analysis
@@ -43,8 +44,10 @@ Only **2.145.0** (versionCode **2800**) is targeted now. Previous targets
   still exists and stays server-authoritative.
 * Backend hosts: `api.personality-database.com` / `personality-database.com` and
   `metrics.personality-database.com`; realtime chat uses Centrifugo WebSocket
-  (`chatCentrifugoWsUrl`), push via Firebase Messaging. Auth is Google OAuth
-  (`GoogleSignIn` / `GoogleIdToken` client `8908001419-itkbgv691koanuk7s290fqeih9e86n5.apps.googleusercontent.com`)
+  (`chatCentrifugoWsUrl`), push via Firebase Messaging. Auth is classic Google
+  Sign-In (`GoogleSignInOptions` with `requestIdToken` for server client
+  `525360879715-3kfn0tge3t1nouvk9ol5jgaiv2rtp0s9.apps.googleusercontent.com`,
+  launching `SignInHubActivity` through `GoogleSignInClient.getSignInIntent`)
   plus **email verification** (available behind the login screen's *More* button).
 * Native code: base APK bundles MMKV as `assets/libmmkv_32.so` / `assets/libmmkv_64.so`
   (ARM32/AArch64) and copies `libmmkv_64.so` to `files/mmkv_1_3_14_64.so` at startup;
@@ -54,14 +57,24 @@ Only **2.145.0** (versionCode **2800**) is targeted now. Previous targets
 
 ### Auth (honest limits)
 
-**Use email verification on a patched install.** Pdb requests a Google ID token;
-Google checks the calling package name and the signing certificate SHA-1 on
-Google's servers (inside Play Services / Google's token endpoint). Re-signing changes
-the certificate, so *Continue with Google* fails with the OAuth client registration
-error. The shared *Spoof app signature* patch only changes reads inside Pdb's own
-process and cannot satisfy Google's server / Play Services check. MicroG can spoof
-signatures at ROM level, but it is not a bundled guarantee; email verification works
-without it.
+Pdb uses classic Play Services Google Sign-In (`GoogleSignInOptions` +
+`SignInHubActivity`), not Android 14 Credential Manager. The patched build includes
+the default-on **Google Sign-In support** patch, which composes the shared
+`GmsCore support (MicroG)` patch (original-certificate SHA-1 metadata
+`C2E08ED0BC51BAFE0576E317336F2C244335577E`, package visibility, account permissions
+and GMS package/action rewrites) and returns success from Pdb's bundled Play
+Services availability check so `GoogleSignInClient.getSignInIntent()` opens MicroG's
+account picker.
+
+Requirements and limits:
+
+* Install a MicroG/gmsCore fork (`app.morphe.android.gms` by default) with a
+  signed-in Google account and grant the requested account permissions. Without
+  MicroG, *Continue with Google* still fails after re-signing because real GMS
+  rejects the new signing identity.
+* Google and Pdb server-side token/account checks still apply; no server-side unlock
+  or account bypass is shipped.
+* **Email verification** remains an independent fallback and works without MicroG.
 
 ### Monetization / premium boundary
 
@@ -130,6 +143,7 @@ All default patches are selected by default; the optional ones are off by defaul
 | **Disable local install & signature gate** | ✅ | Neutralises `LocalSecurityManager`'s install-source and `getApkContentsSigners` probes so re-signed builds do not self-flag as tampered. Server `/api/v2/integrity` is untouched. |
 | **Disable third-party trackers** | ✅ | Disables Google Analytics measurement and AppMetrica components, applies Firebase analytics/perf/Crashlytics/IAM opt-out meta-data, and removes ad-identifier/attribution permissions. Keeps Firebase Messaging/FirebaseInitProvider. |
 | **Fix app icon** | ✅ | Restores a visible adaptive icon: the base ships `<foreground android:drawable="@null">`; points `ic_logo`/`ic_logo_round` at Pdb's own `@drawable/img_big_logo`. |
+| **Google Sign-In support** | ✅ | Composes shared `GmsCore support (MicroG)` (original cert SHA-1, package visibility, account permissions, GMS rewrites, startup check) and forces Pdb's Play Services availability check to return success so classic `SignInHubActivity` opens MicroG's account picker. Requires MicroG with a signed-in Google account; server-side account checks still apply. |
 | **Mock Pro (client-side)** | ✅ | Forces `isProUser()` true, all zero-arg boolean `ProStatus` getters true, and writes `mockIsProUser=true` at startup only while installed/unpaused. Client-side only; server entitlements still refuse. |
 | **Morphe settings** | ✅ | Injects a native `Morphe settings` `ActionCell` row at the top of `fragment_app_setting.xml`, registers `PdbSettingsActivity`/`SoulHistoryActivity`/`PdbInitProvider` only (no main-screen FAB, no FAB controller), and publishes the launcher long-press shortcut. |
 | **No profile-visitor limit** | ✅ | Swaps Pdb's `viewCount >= 3 \|\| clickCount >= 3` visitor comparison for `PdbLimits.visitorLimitReached`, controlled by the default-off Morphe switch. Client-side only. |
@@ -154,7 +168,11 @@ Following `docs/SETTINGS-ENTRY-POINTS.md`:
   framework signature).
 * **Launcher:** dynamic long-press shortcut `morphe_settings` published by
   `PdbInitProvider` (verified via `cmd shortcut get-shortcuts`), opening
-  `app.template.extension.pdb.PdbSettingsActivity`.
+  `app.template.extension.pdb.PdbSettingsActivity`. The shared `MorpheShortcut`
+  compares an existing `morphe_settings` shortcut's action/component against the
+  current target and republishes it (and best-effort updates a pinned copy) when the
+  activity changes, so upgraded installs no longer keep the removed
+  `PdbExtrasActivity` target.
 * **No FAB on Pdb's main/home/login screen.** The shared FAB controller/provider is
   deliberately not registered for Pdb.
 
@@ -187,12 +205,20 @@ compiled into patches.
   field is read from the original method's own return tail.
 * `LocalSecurityManager` is the app's own log-tag string in the obfuscated security
   helper; the two probes are identified by their framework method references.
+* Google Sign-In availability is matched by method shape `(int, Context) -> int`
+  plus GMS metadata literals (`com.google.app.id`,
+  `com.google.android.gms.version`, `This should never happen.`,
+  `MetadataValueReader`) rather than the R8-renamed class/method name; the literals
+  survive the shared GmsCore DEX rewrite.
 
 ## Signing in
 
-Use **email verification** (More on the login screen). Google OAuth fails on a
-re-signed build because Google's server checks the package + certificate SHA-1; the
-shared signature spoof only affects Pdb's process, not Google's servers.
+With **Google Sign-In support** installed and MicroG/gmsCore signed in, *Continue with
+Google* goes through MicroG's account picker. Google and Pdb server-side account
+checks still apply. Without MicroG, use **email verification** (More on the login
+screen); Google OAuth fails on a re-signed build because Google checks the package +
+certificate SHA-1, and the shared signature spoof only affects reads inside Pdb's
+process, not Google's servers.
 
 ## Device notes
 
@@ -215,16 +241,27 @@ arm64 split is not required for MMKV). On an x86_64 emulator (even one that repo
 
 ## Verification (2.145.0)
 
-* `morphe-desktop patch --unsigned --validate` on the base APK: **12/12 default
+* `morphe-desktop patch --unsigned --validate` on the base APK: **13/13 default
   patches applied, 0 failed**; result JSON has `failedPatches: []`. Patched manifest
   has no `pairip`/`CHECK_LICENSE`/`requiredSplitTypes`, restores `pdb.app.App`,
   registers `PdbSettingsActivity`/`SoulHistoryActivity`/`PdbInitProvider`, no
-  `MorpheMenuProvider`; `res/layout/fragment_app_setting.xml` contains the injected
+  `MorpheMenuProvider`, adds `GmsCoreInitProvider`
+  (`pdb.app.morphe.gmscore.init`), `app.morphe.android.gms` package visibility,
+  `app.morphe.android.gms.SPOOFED_PACKAGE_NAME=pdb.app`,
+  `app.morphe.android.gms.SPOOFED_PACKAGE_SIGNATURE=C2E08ED0BC51BAFE0576E317336F2C244335577E`,
+  `app.morphe.MICROG_PACKAGE_NAME=app.morphe.android.gms` and the MicroG account/GSF
+  permissions; `res/layout/fragment_app_setting.xml` contains the injected
   `Morphe settings` row; adaptive icon foreground points at `@drawable/img_big_logo`.
-* Local Android 16/API 36 x86_64 emulator (native bridge enabled):
-  installed the signed patched base + re-signed arm64 split, cold launch reached
-  `pdb.app/.login.LoginActivity` with no FATAL/ANR; `PdbStartup` applied preferences;
-  `cmd shortcut get-shortcuts --user 0 pdb.app` publishes `morphe_settings`;
-  long-press Pdb icon exposes `Morphe settings`, which opens
-  `PdbSettingsActivity` and renders the settings rows with no crash. Not verified:
-  authenticated flows, IAP, push, or server-side entitlements (no account used).
+  Patched DEX returns `0` from Pdb's availability check, rewrites GMS actions to
+  `app.morphe.android.gms`, and embeds the shortcut migration (`needsPublish`,
+  `replaceExisting`, `morphe_phaseai_settings` cleanup, `requestPinShortcut`).
+* Static apply covers the new Google Sign-In patch and shortcut migration only;
+  Google Sign-In through MicroG is not yet exercised on-device with an account.
+* Previous baseline local Android 16/API 36 x86_64 emulator (native bridge enabled)
+  run before the new patch: installed the signed patched base + re-signed arm64
+  split, cold launch reached `pdb.app/.login.LoginActivity` with no FATAL/ANR;
+  `PdbStartup` applied preferences; `cmd shortcut get-shortcuts --user 0 pdb.app`
+  publishes `morphe_settings`; long-press Pdb icon exposes
+  `Morphe settings`, which opens `PdbSettingsActivity` and renders the settings rows
+  with no crash. Not verified: authenticated flows, IAP, push, or server-side
+  entitlements (no account used).

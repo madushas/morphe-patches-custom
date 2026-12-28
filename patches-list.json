@@ -5126,6 +5126,40 @@
     },
     {
       "name": "Google Sign-In support",
+      "description": "Enables native MicroG/GmsCore Google Sign-In compatibility for Pdb after re-signing: original-certificate identity metadata, package visibility, account permissions and the bundled Play Services availability check. Requires an installed MicroG/gmsCore fork with a signed-in Google account; Google and Pdb server-side account checks still apply.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "pdb.app",
+          "name": "Pdb",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#6C5CE7",
+          "signatures": [
+            "1343aefb759cd892c9c84523d34544cae6881e6c01d2f7b162837b43c73723df"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2.145.0",
+              "versionCodes": {
+                "ARM64_V8A": 2800,
+                "ARMEABI_V7A": 2800,
+                "X86_64": 2800,
+                "X86": 2800
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Google Sign-In support",
       "description": "Enables native GmsCore account compatibility, original-certificate metadata, package visibility and account permissions for Pixel Studio after re-signing, and accepts the installed MicroG services in the bundled Google Play services availability/signature checks. The GoogleAuth (AANG) fallback reads MicroG's account provider so the re-signed app can see the signed-in account. Google and Pixel Studio server-side account, device and feed checks still apply.",
       "default": true,
       "category": null,

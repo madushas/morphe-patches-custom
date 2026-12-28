@@ -146,10 +146,16 @@ Targets updated/verified from the new drop without dropping previous builds:
   `--validate` run applied 12/12 default patches with 0 failures; on an Android 16
   x86_64 emulator with arm64 native bridge (patched base + re-signed arm64 split)
   Pdb launched to `LoginActivity` with no FATAL, published the `morphe_settings`
-  shortcut, and opened `PdbSettingsActivity` from the shortcut. Email verification
-  remains the working patched sign-in; Google OAuth still fails Google's
-  package/SHA-1 check, and server-gated premium/Soul filters/coins/Play Integrity
-  remain server-authoritative.
+  shortcut, and opened `PdbSettingsActivity` from the shortcut. The default-on
+  `Google Sign-In support` patch now composes shared `GmsCore support (MicroG)`
+  with Pdb cert SHA-1 `C2E08ED0BC51BAFE0576E317336F2C244335577E`, package
+  visibility, account permissions and a Play Services availability success override
+  for classic `SignInHubActivity`; MicroG with a signed-in Google account is
+  required, and Google/Pdb server-side token/account checks plus server-gated
+  premium/Soul filters/coins/Play Integrity remain authoritative. Email verification
+  remains the no-MicroG fallback. The shared launcher shortcut helper also
+  republishes `morphe_settings` when its target activity changes, fixing stale
+  `PdbExtrasActivity` shortcuts on upgraded installs.
 * **DeepSeek 2.11.1 (314):** both APKMirror APKM and APKPure XAPK match the official
   `com.deepseek.chat` package, label, dual signer set and already-declared target; both
   apply statically. **MiniMax Code 4.26.1 (42601)** is the existing `com.minimax.ai` target
