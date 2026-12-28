@@ -122,7 +122,8 @@ class KimiFixtureTest {
         val playServices = file(dir, "androidx/credentials/playservices/CredentialProviderPlayServicesImpl.smali").readText()
         for (source in listOf(framework, playServices)) {
             assertTrue(source.contains("KimiHooks;->handleGoogleSignIn"))
-            assertTrue(Regex("""if-nez v0, :[A-Za-z0-9_]+""").containsMatchIn(source))
+            assertTrue(Regex("""if-eqz v0, :[A-Za-z0-9_]+""").containsMatchIn(source))
+            assertFalse(Regex("""if-nez v0, :[A-Za-z0-9_]+""").containsMatchIn(source))
             assertTrue(source.contains("return-void"))
             assertFalse(source.contains("KimiHooks;->startNativeSignIn"))
         }

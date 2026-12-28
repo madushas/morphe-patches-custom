@@ -135,8 +135,15 @@ class KimiTargetsTest {
         ).readText()
         assertTrue(patch.contains("KimiHooks;->handleGoogleSignIn"))
         assertTrue(patch.contains("move-result v0"))
-        assertTrue(patch.contains("if-nez v0, :kimi_stock_credential"))
+        // if-eqz: value 0 (not handled) jumps to stock; handled (true) returns before it.
+        assertTrue(patch.contains("if-eqz v0, :kimi_stock_credential"))
+        assertFalse(patch.contains("if-nez v0, :kimi_stock_credential"))
         assertTrue(patch.contains("return-void"))
+        val handledReturn = patch.indexOf("if-eqz v0, :kimi_stock_credential")
+        val returnVoid = patch.indexOf("return-void", handledReturn)
+        val stockLabel = patch.indexOf(":kimi_stock_credential\n", returnVoid + 1)
+        assertTrue(handledReturn >= 0 && returnVoid > handledReturn)
+        assertTrue(stockLabel > returnVoid)
         assertFalse(patch.contains("startNativeSignIn"))
     }
 

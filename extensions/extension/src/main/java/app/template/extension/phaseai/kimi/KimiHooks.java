@@ -9,6 +9,7 @@ import java.util.concurrent.Executor;
 
 /** Bridges Kimi's framework Credential Manager request to native MicroG sign-in. */
 public final class KimiHooks {
+    private static final String TAG = "MorpheKimiAuth";
     private static final String GOOGLEID_PREFIX = "com.google.android.libraries.identity.googleid.";
     private static final String TYPE_GOOGLE_ID_TOKEN_CREDENTIAL =
             GOOGLEID_PREFIX + "TYPE_GOOGLE_ID_TOKEN_CREDENTIAL";
@@ -121,6 +122,7 @@ public final class KimiHooks {
         });
     }
 
+    private static final Object AUTH_LOCK = new Object();
     private static Object pendingCallback;
     private static Executor pendingExecutor;
     private static String pendingClientId;
@@ -265,6 +267,35 @@ public final class KimiHooks {
     }
 
     /**
+     * Registers the active Google sign-in request. Returns true when the same callback is
+     * already pending, so a second provider hook for one request cannot launch a duplicate
+     * picker. A newer request supersedes the old one and cancels it with TYPE_USER_CANCELED
+     * instead of overwriting its pending callback silently.
+     */
+    static boolean registerPendingRequest(
+            Object callback, Executor executor, String clientId, String nonce) {
+        Object supersededCallback = null;
+        Executor supersededExecutor = null;
+        synchronized (AUTH_LOCK) {
+            if (pendingCallback == callback) return true;
+            if (pendingCallback != null) {
+                supersededCallback = pendingCallback;
+                supersededExecutor = pendingExecutor;
+            }
+            pendingCallback = callback;
+            pendingExecutor = executor;
+            pendingClientId = clientId;
+            pendingNonce = nonce;
+        }
+        if (supersededCallback != null && supersededExecutor != null) {
+            logWarning("New Google sign-in request supersedes an in-flight request");
+            deliverResultTo(supersededCallback, supersededExecutor, Activity.RESULT_CANCELED,
+                    null, "Google sign-in was superseded by a newer request");
+        }
+        return false;
+    }
+
+    /**
      * Entry point for Kimi's framework and Play Services credential providers.
      * Returns true when the Google ID-token request was handed to MicroG, and false so
      * every other Credential Manager request (passkeys, restore, clear) stays stock.
@@ -280,18 +311,27 @@ public final class KimiHooks {
         if (context == null || callback == null) return false;
         if (!isKimiGoogleSignInRequest(request)) return false;
         try {
-            pendingCallback = callback;
-            pendingExecutor = executor instanceof Executor
-                    ? (Executor) executor : new android.os.Handler(android.os.Looper.getMainLooper())::post;
-            String[] clientAndNonce = app.template.extension.phaseai.shared.GoogleAccountBridge
-                    .requestClientAndNonce(request);
-            pendingClientId = clientAndNonce[0];
-            pendingNonce = clientAndNonce[1];
-            if (pendingClientId == null || pendingClientId.isEmpty()) {
+            String[] clientAndNonce = new String[]{null, null};
+            try {
+                clientAndNonce = app.template.extension.phaseai.shared.GoogleAccountBridge
+                        .requestClientAndNonce(request);
+            } catch (Throwable ignored) {
+                // Leave client id null so the callback gets a clear error below.
+            }
+            Executor callbackExecutor = executor instanceof Executor
+                    ? (Executor) executor
+                    : new android.os.Handler(android.os.Looper.getMainLooper())::post;
+            if (registerPendingRequest(callback, callbackExecutor,
+                    clientAndNonce[0], clientAndNonce[1])) {
+                logInfo("Duplicate Google sign-in hook for in-flight request; ignoring");
+                return true;
+            }
+            if (clientAndNonce[0] == null || clientAndNonce[0].isEmpty()) {
                 deliverNativeSignInResult(Activity.RESULT_CANCELED, null,
                         "Google sign-in request has no server client id");
                 return true;
             }
+            logInfo("Handling Google ID-token request; launching MicroG sign-in");
             Intent intent = new Intent().setClassName(
                     context.getPackageName(), KimiGoogleSignInActivity.class.getName());
             if (!(context instanceof Activity)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -306,22 +346,53 @@ public final class KimiHooks {
 
     /** Called by the adapter activity; MicroG embeds the nonce hash in the ID token. */
     public static String readPendingNonce() {
-        return pendingNonce;
+        synchronized (AUTH_LOCK) {
+            return pendingNonce;
+        }
     }
 
     /** Server client id read from Kimi's Credential Manager request. */
     public static String readPendingClientId() {
-        return pendingClientId;
+        synchronized (AUTH_LOCK) {
+            return pendingClientId;
+        }
     }
 
     public static void deliverNativeSignInResult(int resultCode, Intent data, String error) {
-        Object callback = pendingCallback;
-        Executor executor = pendingExecutor;
-        pendingClientId = null;
-        pendingNonce = null;
-        pendingCallback = null;
-        pendingExecutor = null;
+        Object callback;
+        Executor executor;
+        synchronized (AUTH_LOCK) {
+            callback = pendingCallback;
+            executor = pendingExecutor;
+            pendingClientId = null;
+            pendingNonce = null;
+            pendingCallback = null;
+            pendingExecutor = null;
+        }
         if (callback == null || executor == null) return;
+        deliverResultTo(callback, executor, resultCode, data, error);
+    }
+
+    private static void logInfo(String message) {
+        try {
+            android.util.Log.i(TAG, message);
+        } catch (Throwable ignored) {
+            // Unit tests run against the unmocked android.jar Log stub.
+        }
+    }
+
+    private static void logWarning(String message) {
+        try {
+            android.util.Log.w(TAG, message);
+        } catch (Throwable ignored) {
+            // Unit tests run against the unmocked android.jar Log stub.
+        }
+    }
+
+    private static void deliverResultTo(
+            Object callback, Executor executor, int resultCode, Intent data, String error) {
+        logInfo("Delivering MicroG sign-in result code=" + resultCode
+                + (error == null ? "" : " error=" + error));
         executor.execute(() -> {
             try {
                 Object account = data == null ? null : data.getParcelableExtra("googleSignInAccount");

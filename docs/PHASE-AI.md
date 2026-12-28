@@ -501,4 +501,40 @@ MicroG 8.0.1. Device sign-in with a real Google account was **not** re-run in th
 only phone was busy); Kimi's server-side Google ID-token/nonce and account checks remain
 unchanged and are not bypassed. Users on 1.4.3 must update to the new bundle and repatch,
 and the installed MicroG must match the patch's MicroG package option.
->>>>>>> e93d07a (fix(Kimi): harden Google sign-in for MicroG 8.0 and 3.2.6)
+
+### Follow-up: real-device login still failed after the 3.2.6 build (fixed)
+
+Real-device verification on Android 15 with Kimi 3.2.6 + MicroG 8.0.0 showed the earlier
+pass was incomplete: tapping `Continue with Google` opened three MicroG account pickers
+plus the stock `com.google.android.gms` CredentialChooser/GoogleSignInActivity overlay, and
+selecting MicroG accounts returned to Kimi's login screen. Stock GMS logged
+`GetGoogleIdOperation failed [28444]` / `UNREGISTERED_ON_API_CONSOLE`, while no
+`MorpheKimiAuth` logs appeared.
+
+**Root cause (decompile + logcat):** Kimi calls `wd.a.N` -> `b5.b.b`, which selects the
+framework provider `h6/m.onGetCredential` on API 34+ (Android 15 here) instead of
+`CredentialProviderPlayServicesImpl`; Kimi's `b30.j` retries up to three Google requests
+(classic `tq/a` then SIWG `tq/b`). The hook smali emitted
+`if-nez v0, :kimi_stock_credential; return-void; :kimi_stock_credential` — the condition
+was inverted. `handleGoogleSignIn` returning true (handled) jumped into the stock
+framework Credential Manager body and started the stock GMS provider overlay, while a
+return value of false returned early without running stock. The stock GMS request failed
+fast for the re-signed package, Kimi retried, and each retry launched another MicroG
+picker; the callback was eventually overwritten/failed so Kimi stayed on login.
+
+**Fix:** emit `if-eqz v0, :kimi_stock_credential` so handled Google ID-token requests
+return before the stock provider, and only unhandled/non-Google requests fall through to
+stock. `KimiHooks.registerPendingRequest` ignores a duplicate hook for the same in-flight
+callback, cancels a superseded pending request with `TYPE_USER_CANCELED`, synchronizes
+pending state and logs under `MorpheKimiAuth`. Tests assert the exact `if-eqz` ordering
+and exercise duplicate/supersede behavior. Older 3.2.3/3.2.5 anchors share the same
+instrumentation and stay compatible.
+
+**Device verification (2026-12-28, Android 15, Kimi 3.2.6 + MicroG 8.0.0):** rebuilt
+signed merged APK (base+arm64_v8a+xxhdpi, same Morphe cert) installed with `-r`
+(`firstInstallTime` preserved); after signing out, one tap on `Continue with Google`
+opened exactly one MicroG `AuthSignInActivity` chooser with no stock GMS
+CredentialChooser/GoogleSignIn overlay and no `UNREGISTERED_ON_API_CONSOLE` error.
+Selecting the Madusha account returned to Kimi home
+(`Hi Madusha Sandaruwan...`, `Upgrade Plan`) and survived a force-stop/relaunch; no
+`Login failed` or fatal exception occurred.

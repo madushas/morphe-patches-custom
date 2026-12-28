@@ -204,6 +204,48 @@ public class KimiHooksTest {
     }
 
     @Test
+    public void duplicateHookForSameRequestKeepsPendingAndDoesNotSupersede() throws Exception {
+        RecordingCallback callback = new RecordingCallback();
+        assertFalse(KimiHooks.registerPendingRequest(
+                callback, directExecutor(), "client.apps.googleusercontent.com", "nonce"));
+        assertTrue(KimiHooks.registerPendingRequest(
+                callback, directExecutor(), "client.apps.googleusercontent.com", "nonce"));
+
+        assertFalse(callback.delivered);
+        assertSame(callback, pending("pendingCallback"));
+        assertEquals("client.apps.googleusercontent.com", pending("pendingClientId"));
+        assertEquals("nonce", pending("pendingNonce"));
+    }
+
+    @Test
+    public void newRequestSupersedesOldCallbackWithCanceledError() throws Exception {
+        RecordingCallback oldCallback = new RecordingCallback();
+        RecordingCallback newCallback = new RecordingCallback();
+        assertFalse(KimiHooks.registerPendingRequest(
+                oldCallback, directExecutor(), "client.apps.googleusercontent.com", "old"));
+        assertFalse(KimiHooks.registerPendingRequest(
+                newCallback, directExecutor(), "client.apps.googleusercontent.com", "new"));
+
+        assertTrue(oldCallback.delivered);
+        assertTrue(oldCallback.error instanceof i6.d);
+        assertEquals("Google sign-in was superseded by a newer request",
+                ((Throwable) oldCallback.error).getMessage());
+        assertFalse(newCallback.delivered);
+        assertSame(newCallback, pending("pendingCallback"));
+        assertEquals("new", pending("pendingNonce"));
+    }
+
+    @Test
+    public void googleRequestDoesNotGetStockPathWhenHookHandlesIt() throws Exception {
+        // Mirrors the smali gate: if-eqz v0, :kimi_stock_credential; return-void.
+        String source = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(
+                "src/main/java/app/template/extension/phaseai/kimi/KimiHooks.java")),
+                java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(source.contains("if (registerPendingRequest(callback, callbackExecutor,"));
+        assertTrue(source.contains("Duplicate Google sign-in hook for in-flight request; ignoring"));
+    }
+
+    @Test
     public void unselectedPatchesKeepStockBehaviorEvenWithSavedSettings() {
         for (String key : new String[]{
                 PhaseAiSettings.KIMI_CLAW_GROUP,
