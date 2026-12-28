@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.4.3** (`main`) · **221 patches** across **27 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.4.3** (`main`) · **222 patches** across **27 apps** · back to [README](README.md)
 
 ---
 
@@ -278,6 +278,7 @@
 | **Disable local install &amp; signature gate** | Neutralises Pdb's client-side install-source/signing-certificate probes that flag re-signed builds as tampered (Invalid Device/BannedAlert). The server's /api/v2/integrity Play Integrity attestation still runs; no server response is spoofed. |
 | **Disable third-party trackers** | Disables Google Analytics measurement and Yandex AppMetrica components, turns off Firebase Analytics/Performance/Crashlytics/In-App Messaging collection via official opt-out flags, and removes AD_ID/AdServices/install-referrer permissions. Firebase Messaging and Pdb's own account/chat endpoints stay intact. |
 | **Fix app icon** | Restores a visible launcher icon: points the base APK's adaptive ic_logo/ic_logo_round foreground at Pdb's own brand logo bitmap (the stock base ships a null foreground; theme aliases would normally supply the icon). |
+| **Google Sign-In support** | Enables native MicroG/GmsCore Google Sign-In compatibility for Pdb after re-signing: original-certificate identity metadata, package visibility, account permissions and the bundled Play Services availability check. Requires an installed MicroG/gmsCore fork with a signed-in Google account; Google and Pdb server-side account checks still apply. |
 | **Mock Pro (client-side)** | Forces Pdb's client-side pro predicate (isProUser -&gt; true) and the local ProStatus getters to true, and writes the app's mockIsProUser backdoor preference at startup. CLIENT-SIDE ONLY: premium-badge UI and client-gated perks change, but server-validated features (premium Soul filters, coins/boosts, type unlocks, some AI limits) still check the real subscription and can refuse. No real subscription is granted. |
 | **Morphe settings** | Adds a native 'Morphe settings' row at the top of Pdb's Settings screen and a launcher long-press shortcut. The settings screen provides runtime switches, hidden app options, limit tools, Soul history, pause, backup/restore, diagnostics and About/Telegram. No floating button is added to Pdb's main/home screen. |
 | **No profile-visitor limit** | Lifts Pdb's client-side cap of 3 profile-visitor views/card clicks per hour ('slow down' sheet). Switchable in Morphe settings (default off); client-side only — server-side premium Soul filters and paid budgets stay server-enforced. |

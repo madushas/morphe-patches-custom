@@ -23,7 +23,7 @@ and the app notes say so plainly instead of pretending otherwise.
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.4.3](https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**221 patches** across **27 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.4.3](https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**222 patches** across **27 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -43,7 +43,7 @@ and the app notes say so plainly instead of pretending otherwise.
 | 14 | [**MyDialog**](PATCHES.md#mydialog-netomobiodialogsc) | 17 | `18.7.3`, `18.7.2`, `18.7.0`, `18.6.5` | [`net.omobio.dialogsc`](https://play.google.com/store/apps/details?id=net.omobio.dialogsc) |
 | 15 | [**Nike Run Club**](PATCHES.md#nike-run-club-comnikeplusgps) | 7 | `4.80.0`, `4.80.1` | [`com.nike.plusgps`](https://play.google.com/store/apps/details?id=com.nike.plusgps) |
 | 16 | [**Ninja VPN**](PATCHES.md#ninja-vpn-appninjavpnandroid) | 8 | `1.4.8` | [`app.ninjavpn.android`](https://play.google.com/store/apps/details?id=app.ninjavpn.android) |
-| 17 | [**Pdb**](PATCHES.md#pdb-pdbapp) | 13 | `2.145.0` | [`pdb.app`](https://play.google.com/store/apps/details?id=pdb.app) |
+| 17 | [**Pdb**](PATCHES.md#pdb-pdbapp) | 14 | `2.145.0` | [`pdb.app`](https://play.google.com/store/apps/details?id=pdb.app) |
 | 18 | [**Pixel Studio**](PATCHES.md#pixel-studio-comgoogleandroidappspixelcreativeassistant) | 6 | `2.3.001.1014772875.01-release` | [`com.google.android.apps.pixel.creativeassistant`](https://play.google.com/store/apps/details?id=com.google.android.apps.pixel.creativeassistant) |
 | 19 | [**Pluralsight**](PATCHES.md#pluralsight-compluralsight) | 4 | `2026.11.05` | [`com.pluralsight`](https://play.google.com/store/apps/details?id=com.pluralsight) |
 | 20 | [**Runna**](PATCHES.md#runna-comrunbuddyprod) | 23 | `8.63.0`, `9.0.0`, `9.1.0` | [`com.runbuddy.prod`](https://play.google.com/store/apps/details?id=com.runbuddy.prod) |
