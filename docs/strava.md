@@ -57,6 +57,22 @@ the shared-patch fix, no `GmsClient`/`API_UNAVAILABLE` errors; MicroG registered
 high-accuracy GPS request and a mock-GPS walk recorded 0.13 km, the Mapbox map rendered
 and suggested routes appeared under "From your location".
 
+## MicroG 8 runtime location permission prerequisite (2026-12-28)
+
+Switching the default vendor to `app.morphe.android.gms` (Morphe MicroG 8.0) routes Strava's
+fused-location client to the namespaced action
+`app.morphe.android.location.internal.GoogleLocationManagerService.START`, which MicroG 8
+declares. A second, host-side failure mode remains on Android 14+: if MicroG 8 itself has not
+been granted `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`, and
+`ACCESS_BACKGROUND_LOCATION`, its `LocationManager.ensurePermissions()` tries to start its
+non-exported `AskPermissionActivity` from the bound service, Android blocks the background
+activity launch, and Strava stays on "Acquiring GPS" with no prompt. The host app cannot grant
+another package's runtime permissions, so the shared GmsCore extension now detects a
+location-using host whose MicroG package lacks those grants and shows a one-time dialog with
+an **Open MicroG settings** shortcut. Granting Location (and "Allow all the time" for
+background recording) to MicroG fixes acquisition. MicroG RE 7.6.2 with pre-granted
+permissions is unaffected.
+
 ## The upsell leak (v4, 2026-11-11) — root cause and fix
 
 The v3 gate only removed a **fixed list of five** module types and, crucially,

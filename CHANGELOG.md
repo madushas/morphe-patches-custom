@@ -12,6 +12,7 @@ All notable changes to Madusha's Morphe patch bundle (Pdb, MyDialog, Strava, Run
 
 ### 🐛 Bug Fixes
 
+* **Shared:** Detect when a location-using host app is routed to a MicroG/GmsCore package that lacks Android location runtime permissions and show a prompt with an **Open MicroG settings** shortcut, instead of leaving location apps such as Strava stuck on "Acquiring GPS" after MicroG 8's own background permission activity is blocked by Android 14+.
 * **Shared:** Hide the Morphe settings "M" FAB on host main/home screens. Native in-app settings rows and the launcher long-press "Morphe settings" shortcut stay available, while the FAB is limited to native settings activities or explicit route-gated settings surfaces and removed immediately when leaving.
 * **Apneo:** Replace the persistent main-screen FAB fallback with the launcher long-press "Morphe settings" shortcut (the Capacitor WebView host has no native settings surface to attach it to).
 * **Stamina:** Replace the persistent main-screen FAB fallback with the launcher long-press "Morphe settings" shortcut (the React Native host has no native settings surface to attach it to).

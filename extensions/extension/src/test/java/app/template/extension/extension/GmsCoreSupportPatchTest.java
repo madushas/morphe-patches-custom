@@ -31,4 +31,35 @@ public class GmsCoreSupportPatchTest {
         assertEquals("app.morphe.gms.EXTENDED_ACCESS", GmsCoreSupportPatch.resolveExtendedAccessPermission(""));
         assertEquals("app.morphe.gms.EXTENDED_ACCESS", GmsCoreSupportPatch.resolveExtendedAccessPermission(null));
     }
+
+    @Test
+    public void detectsHostLocationDeclaration() {
+        org.junit.Assert.assertTrue(GmsCoreSupportPatch.hostDeclaresLocationPermission(
+                new String[]{"android.permission.INTERNET", "android.permission.ACCESS_FINE_LOCATION"}));
+        org.junit.Assert.assertTrue(GmsCoreSupportPatch.hostDeclaresLocationPermission(
+                new String[]{"android.permission.ACCESS_COARSE_LOCATION"}));
+        org.junit.Assert.assertFalse(GmsCoreSupportPatch.hostDeclaresLocationPermission(
+                new String[]{"android.permission.INTERNET"}));
+        org.junit.Assert.assertFalse(GmsCoreSupportPatch.hostDeclaresLocationPermission(null));
+    }
+
+    @Test
+    public void microgLocationPermissionsTrackAndroidVersionAndMissingGrants() {
+        assertEquals(2, GmsCoreSupportPatch.requiredMicrogLocationPermissions(28).length);
+        assertEquals(3, GmsCoreSupportPatch.requiredMicrogLocationPermissions(29).length);
+        assertEquals(3, GmsCoreSupportPatch.requiredMicrogLocationPermissions(35).length);
+
+        int granted = android.content.pm.PackageManager.PERMISSION_GRANTED;
+        int denied = android.content.pm.PackageManager.PERMISSION_DENIED;
+        org.junit.Assert.assertFalse(GmsCoreSupportPatch.isMicrogLocationPermissionMissing(
+                new int[]{granted, granted, granted}, 35));
+        org.junit.Assert.assertTrue(GmsCoreSupportPatch.isMicrogLocationPermissionMissing(
+                new int[]{denied, denied, denied}, 35));
+        org.junit.Assert.assertTrue(GmsCoreSupportPatch.isMicrogLocationPermissionMissing(
+                new int[]{granted, granted, denied}, 35));
+        org.junit.Assert.assertFalse(GmsCoreSupportPatch.isMicrogLocationPermissionMissing(
+                new int[]{granted, granted}, 28));
+        org.junit.Assert.assertFalse(GmsCoreSupportPatch.isMicrogLocationPermissionMissing(
+                null, 35));
+    }
 }
