@@ -7,6 +7,53 @@ import org.junit.Test;
 public class GmsCoreSupportPatchTest {
 
     @Test
+    public void stockGmsNameIsBuiltAtRuntime() {
+        org.junit.Assert.assertEquals(
+                "com.google.android.gms", GmsCoreSupportPatch.getStockGmsPackageName());
+        org.junit.Assert.assertTrue(GmsCoreSupportPatch.isStockGmsPackage("com.google.android.gms"));
+        org.junit.Assert.assertFalse(GmsCoreSupportPatch.isStockGmsPackage("app.morphe.android.gms"));
+        org.junit.Assert.assertFalse(GmsCoreSupportPatch.isStockGmsPackage(null));
+    }
+
+    @Test
+    public void locationNoticeShowsForMorpheMicroGWithMissingGrants() {
+        int granted = android.content.pm.PackageManager.PERMISSION_GRANTED;
+        int denied = android.content.pm.PackageManager.PERMISSION_DENIED;
+
+        // Regression: the DEX string rewrite must not turn the vendor into "stock GMS"
+        // and suppress the notice for app.morphe.android.gms.
+        org.junit.Assert.assertTrue(GmsCoreSupportPatch.shouldShowLocationPermissionNotice(
+                "app.morphe.android.gms", 35, true, true,
+                new int[]{denied, denied, denied}));
+        org.junit.Assert.assertTrue(GmsCoreSupportPatch.shouldShowLocationPermissionNotice(
+                "app.morphe.android.gms", 35, true, true,
+                new int[]{granted, granted, denied}));
+        org.junit.Assert.assertFalse(GmsCoreSupportPatch.shouldShowLocationPermissionNotice(
+                "app.morphe.android.gms", 35, true, true,
+                new int[]{granted, granted, granted}));
+        org.junit.Assert.assertTrue(GmsCoreSupportPatch.shouldShowLocationPermissionNotice(
+                "app.revanced.android.gms", 33, true, true,
+                new int[]{denied, denied, denied}));
+
+        // Stock GMS, no host location grant/declaration, old SDK and null package stay quiet.
+        org.junit.Assert.assertFalse(GmsCoreSupportPatch.shouldShowLocationPermissionNotice(
+                "com.google.android.gms", 35, true, true,
+                new int[]{denied, denied, denied}));
+        org.junit.Assert.assertFalse(GmsCoreSupportPatch.shouldShowLocationPermissionNotice(
+                "app.morphe.android.gms", 35, false, true,
+                new int[]{denied, denied, denied}));
+        org.junit.Assert.assertFalse(GmsCoreSupportPatch.shouldShowLocationPermissionNotice(
+                "app.morphe.android.gms", 35, true, false,
+                new int[]{denied, denied, denied}));
+        org.junit.Assert.assertFalse(GmsCoreSupportPatch.shouldShowLocationPermissionNotice(
+                "app.morphe.android.gms", 22, true, true,
+                new int[]{denied, denied}));
+        org.junit.Assert.assertFalse(GmsCoreSupportPatch.shouldShowLocationPermissionNotice(
+                null, 35, true, true,
+                new int[]{denied, denied, denied}));
+    }
+
+    @Test
     public void defaultsTargetMorpheMicroG8() {
         assertEquals("app.morphe", GmsCoreSupportPatch.getGmsCoreVendorGroupId());
         assertEquals("app.morphe.android.gms", GmsCoreSupportPatch.getGmsCorePackageName());

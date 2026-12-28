@@ -106,6 +106,26 @@ public final class GmsCoreSupportPatch {
     private static boolean locationPermissionNoticeShown = false;
     private static Activity resumedActivity = null;
 
+    /**
+     * Stock Google Play Services package name, built at runtime.
+     *
+     * Do NOT replace this with a string literal: the GmsCore bytecode patch rewrites every
+     * {@code "com.google.android.gms"} / {@code "com.google"} string constant in the merged
+     * extension to the selected MicroG vendor. A literal here turns the stock-GMS guard below
+     * into vendor == vendor, silently disabling the location permission notice.
+     */
+    public static String getStockGmsPackageName() {
+        return new String(new char[]{
+                'c', 'o', 'm', '.', 'g', 'o', 'o', 'g', 'l', 'e',
+                '.', 'a', 'n', 'd', 'r', 'o', 'i', 'd', '.', 'g', 'm', 's',
+        });
+    }
+
+    /** True for genuine stock Google Play Services (not a MicroG/GmsCore fork). */
+    public static boolean isStockGmsPackage(String packageName) {
+        return packageName != null && packageName.equals(getStockGmsPackageName());
+    }
+
     /** Location permissions MicroG's own fused-location service requests at runtime. */
     public static String[] requiredMicrogLocationPermissions(int sdkInt) {
         if (sdkInt >= 29) {
@@ -175,6 +195,36 @@ public final class GmsCoreSupportPatch {
     }
 
     /**
+     * Pure decision helper for the location permission notice. Kept separate from Android
+     * framework calls so regression tests can verify the vendor/stock-GMS guard and SDK
+     * grant matrix on the JVM.
+     */
+    public static boolean shouldShowLocationPermissionNotice(
+            String gmsCorePackage,
+            int sdkInt,
+            boolean hostHasLocationGrant,
+            boolean hostDeclaresLocation,
+            int[] microgGrantResults) {
+        if (gmsCorePackage == null || gmsCorePackage.isEmpty()
+                || sdkInt < 23
+                || isStockGmsPackage(gmsCorePackage)
+                || !hostHasLocationGrant
+                || !hostDeclaresLocation) {
+            return false;
+        }
+        return isMicrogLocationPermissionMissing(microgGrantResults, sdkInt);
+    }
+
+    /**
+     * Process-start entry called from the manifest-registered startup provider. Registers
+     * the activity lifecycle hook before any Activity is created, so the notice does not
+     * depend on the transient launcher/Splash Activity still being resumed.
+     */
+    public static void onProcessStart(Context context) {
+        installLocationPermissionNotice(context);
+    }
+
+    /**
      * Called once from the patched app's main activity. Verifies that a MicroG/GmsCore
      * build is installed and usable, and warns the user if it is not — otherwise the
      * Google sign-in button appears to do nothing at all.
@@ -241,8 +291,12 @@ public final class GmsCoreSupportPatch {
                             if (locationPermissionNoticeShown) {
                                 return;
                             }
+                            // Resolve the current resumed Activity when the delay fires. If a
+                            // Splash activity finishes first, the next Activity's resume posts
+                            // another check and the latest resumed Activity wins.
                             new Handler(Looper.getMainLooper()).postDelayed(
-                                    () -> maybeShowLocationPermissionNotice(activity), 1200);
+                                    GmsCoreSupportPatch::maybeShowLocationPermissionNotice,
+                                    1200);
                         }
 
                         @Override
@@ -270,10 +324,10 @@ public final class GmsCoreSupportPatch {
         }
     }
 
-    private static void maybeShowLocationPermissionNotice(Activity activity) {
+    private static void maybeShowLocationPermissionNotice() {
+        Activity activity = resumedActivity;
         if (locationPermissionNoticeShown || activity == null
-                || resumedActivity != activity || activity.isFinishing()
-                || activity.isDestroyed()) {
+                || activity.isFinishing() || activity.isDestroyed()) {
             return;
         }
         try {
@@ -314,22 +368,35 @@ public final class GmsCoreSupportPatch {
     private static boolean needsMicrogLocationPermissionNotice(
             Context context, PackageManager pm, String gmsCorePackage) {
         try {
-            if (Build.VERSION.SDK_INT < 23
-                    || "com.google.android.gms".equals(gmsCorePackage)
-                    || !hostHasLocationGrant(context)) {
+            if (gmsCorePackage == null || gmsCorePackage.isEmpty()) {
+                return false;
+            }
+            boolean installed;
+            try {
+                pm.getApplicationInfo(gmsCorePackage, 0);
+                installed = true;
+            } catch (PackageManager.NameNotFoundException e) {
+                installed = false;
+            }
+            if (!installed) {
                 return false;
             }
             PackageInfo hostInfo = pm.getPackageInfo(
                     context.getPackageName(), PackageManager.GET_PERMISSIONS);
-            if (!hostDeclaresLocationPermission(hostInfo.requestedPermissions)) {
-                return false;
-            }
+            boolean declaresLocation =
+                    hostDeclaresLocationPermission(hostInfo.requestedPermissions);
+            boolean hostGranted = hostHasLocationGrant(context);
             String[] required = requiredMicrogLocationPermissions(Build.VERSION.SDK_INT);
             int[] grants = new int[required.length];
             for (int i = 0; i < required.length; i++) {
                 grants[i] = pm.checkPermission(required[i], gmsCorePackage);
             }
-            return isMicrogLocationPermissionMissing(grants, Build.VERSION.SDK_INT);
+            return shouldShowLocationPermissionNotice(
+                    gmsCorePackage,
+                    Build.VERSION.SDK_INT,
+                    hostGranted,
+                    declaresLocation,
+                    grants);
         } catch (Throwable t) {
             Log.w(TAG, "MicroG location permission check failed", t);
             return false;

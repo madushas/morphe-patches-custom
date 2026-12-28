@@ -67,11 +67,16 @@ been granted `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`, and
 `ACCESS_BACKGROUND_LOCATION`, its `LocationManager.ensurePermissions()` tries to start its
 non-exported `AskPermissionActivity` from the bound service, Android blocks the background
 activity launch, and Strava stays on "Acquiring GPS" with no prompt. The host app cannot grant
-another package's runtime permissions, so the shared GmsCore extension now detects a
+another package's runtime permissions, so the shared GmsCore extension detects a
 location-using host whose MicroG package lacks those grants and shows a one-time dialog with
-an **Open MicroG settings** shortcut. Granting Location (and "Allow all the time" for
-background recording) to MicroG fixes acquisition. MicroG RE 7.6.2 with pre-granted
-permissions is unaffected.
+an **Open MicroG settings** shortcut. The lifecycle hook is armed from the manifest-registered
+`GmsCoreInitProvider` before any Activity, so the notice no longer depends on Strava's
+transient `SplashActivity` still being resumed. The stock-GMS exclusion is built at runtime
+because the GmsCore bytecode patch rewrites `com.google.android.gms` string constants to the
+selected MicroG vendor; embedding that literal in the extension turned the guard into a
+vendor-vs-vendor check and silently disabled the notice for `app.morphe.android.gms`. Granting
+Location (and "Allow all the time" for background recording) to MicroG fixes acquisition.
+MicroG RE 7.6.2 with pre-granted permissions is unaffected.
 
 ## The upsell leak (v4, 2026-11-11) — root cause and fix
 
